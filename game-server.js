@@ -1,265 +1,346 @@
 'use strict';
 const crypto = require('crypto');
-const RULES = 'cr-full-1';
-const EQUIP = ['rage', 'winter', 'immortal', 'invis', 'clone', 'heal', 'vampire'];
-const SYNERGY = ['tanker', 'fight', 'angry', 'true', 'titan', 'dark', 'boss', 'spectre'];
+const { loadEngine } = require('./engine');
+const RULES = 'cr-v08';
+const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
 function createGameServer(io, opt = {}) {
-  const cfg = { prepMs: 45000, lockGraceMs: 5000, pauseMs: 7000, riftMs: 20000, countdownMs: 3000, tickMs: 100, maxTicks: 1800, graceMs: 30000, resultWaitMs: 60000, ...opt };
-  const rooms = new Map();
-  const queues = { pvp1: [], coop: [] };
+  const cfg = { searchMs: 30000, prepMs: 45000, lockGraceMs: 4000, pauseMs: 7000, riftMs: 15000, aiPickMs: 800,
+    countdownMs: 3000, tickMs: 100, coopHp: 35000, coopRounds: 12, ...opt };
+  const E = loadEngine(cfg.gameFile);
+  const queues = {}, rooms = new Map(), matches = new Set();
 
-  const int = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
-  const roomOf = s => rooms.get(s.data.room);
-  const send = (room, ev, data) => room.members.forEach(m => m.socket.emit(ev, data));
-  const view = r => ({ code: r.code, mode: r.mode, players: r.members.length, capacity: 2,
-    status: r.match ? 'bertanding' : 'menunggu', members: r.members.map(m => ({ name: m.name, ready: !!m.loadout })) });
-  const sync = r => send(r, 'room:state', view(r));
+  const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+  const rand = n => crypto.randomInt(n);
+  const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const rng32 = seed => { let a = seed >>> 0; return n => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return Math.floor(((t ^ t >>> 14) >>> 0) / 4294967296 * n); }; };
+  const cleanName = v => String(v || '').replace(/[<>&"'`\\\u0000-\u001f]/g, '').trim().slice(0, 14);
+  const fail = (s, message) => s.emit('err', { message });
 
   function cleanLoadout(l) {
     if (!l || !Array.isArray(l.robol) || l.robol.length !== 5) return null;
-    if (new Set(l.robol).size !== 5 || !l.robol.every(i => int(i, 0, 16))) return null;
-    if (!int(l.mecha, 0, 6) || !int(l.mechaLevel, 1, 10)) return null;
+    if (new Set(l.robol).size !== 5 || !l.robol.every(i => int(i, 0, E.R.length - 1))) return null;
+    if (!int(l.mecha, 0, E.MC.length - 1) || !int(l.mechaLevel, 1, 10)) return null;
     return { robol: [...l.robol], mecha: l.mecha, mechaLevel: l.mechaLevel, skin: l.skin === 'arSS' && l.mecha === 1 ? 'arSS' : '' };
   }
-  function cleanLayout(l) {
-    if (!l || !Array.isArray(l.robol) || l.robol.length !== 5) return null;
-    const all = [l.mecha, ...l.robol];
-    if (!all.every(i => int(i, 0, 19)) || new Set(all).size !== 6) return null;
-    return { mecha: l.mecha, robol: [...l.robol] };
-  }
-  const defaultLayout = () => ({ mecha: 17, robol: [5, 6, 7, 8, 9] });
-
-  function endMatch(room) {
-    if (!room.match) return;
-    clearTimeout(room.match.timer);
-    room.match = null;
-    room.members.forEach(m => { m.loadout = null; });
-    sync(room);
-  }
-  function abort(room, message) {
-    const id = room.match && room.match.id;
-    if (!id) return;
-    send(room, 'battle:aborted', { matchId: id, message });
-    endMatch(room);
-  }
-  function finish(room, verified, winnerSlot, message) {
-    send(room, 'match:over', { matchId: room.match.id, verified, winnerSlot, message });
-    endMatch(room);
-  }
-  const hps = match => match.players.map(p => ({ hp: p.hp }));
-  const later = (match, fn, ms) => { clearTimeout(match.timer); match.timer = setTimeout(fn, ms); };
-  const pickOne = a => a[crypto.randomInt(a.length)];
-  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const emptyBoard = () => ({ bd: Array(20).fill(null), mp: 17, sy: [] });
-
-  function cleanBoard(b) {
+  function cleanBoard(b, max) {
     if (!b || !Array.isArray(b.bd) || b.bd.length !== 20 || !int(b.mp, 0, 19) || b.bd[b.mp]) return null;
-    if (!Array.isArray(b.sy) || !b.sy.every(k => SYNERGY.includes(k)) || new Set(b.sy).size !== b.sy.length) return null;
+    const sys = Object.keys(E.SY), eqs = Object.keys(E.EQ);
+    if (!Array.isArray(b.sy) || new Set(b.sy).size !== b.sy.length || !b.sy.every(k => sys.includes(k))) return null;
     const bd = [];
     for (const u of b.bd) {
       if (u === null) { bd.push(null); continue; }
-      if (!u || !int(u.id, 0, 16) || !int(u.t, 1, 4) || !(u.q === null || EQUIP.includes(u.q))) return null;
+      if (!u || !int(u.id, 0, E.R.length - 1) || !int(u.t, 1, 4) || !(u.q === null || eqs.includes(u.q))) return null;
       bd.push({ id: u.id, t: u.t, q: u.q });
     }
-    if (bd.filter(Boolean).length > 10) return null;
-    return { bd, mp: b.mp, sy: [...b.sy] };
+    return bd.filter(Boolean).length > max ? null : { bd, mp: b.mp, sy: [...b.sy] };
   }
 
-  function startMatch(room) {
-    const match = room.match = { id: crypto.randomUUID(), phase: 'wait', round: 0,
-      players: room.members.map(m => ({ name: m.name, loadout: m.loadout, hp: 100, mcLast: null, board: emptyBoard(), locked: false })) };
-    room.members.forEach((m, slot) => m.socket.emit('match:start', {
-      matchId: match.id, slot, players: match.players.map(p => ({ name: p.name, loadout: p.loadout })) }));
-    nextRound(room);
-    sync(room);
+  /* ---------- antrean & room ---------- */
+  function playerInfo(socket, d) {
+    const loadout = cleanLoadout(d && d.loadout);
+    if (!d || !d.loadout || d.loadout.rules !== RULES) { fail(socket, 'Versi game tidak cocok. Muat ulang halaman.'); return null; }
+    if (!loadout) { fail(socket, 'Susunan tim tidak valid.'); return null; }
+    socket.data.name = cleanName(d.name) || 'Pemain-' + rand(9000);
+    socket.data.loadout = loadout;
+    return loadout;
+  }
+  function lobbyState(L) {
+    L.members.forEach((s, i) => s.emit('lobby:state', { kind: L.kind, code: L.code, need: SIZE[L.kind],
+      names: L.members.map(m => m.data.name), deadline: L.deadline, serverNow: Date.now(), host: !!L.code && i === 0 }));
+  }
+  function leaveLobby(socket) {
+    const L = socket.data.lobby;
+    socket.data.lobby = null;
+    if (!L) return;
+    L.members = L.members.filter(s => s !== socket);
+    if (L.members.length) return lobbyState(L);
+    clearTimeout(L.timer);
+    if (L.code) rooms.delete(L.code); else if (queues[L.kind] === L) delete queues[L.kind];
+  }
+  function enterLobby(socket, L) {
+    L.members.push(socket);
+    socket.data.lobby = L;
+    if (L.members.length >= SIZE[L.kind]) return launch(L);
+    lobbyState(L);
+  }
+  function launch(L) {
+    clearTimeout(L.timer);
+    if (L.code) rooms.delete(L.code); else if (queues[L.kind] === L) delete queues[L.kind];
+    L.members.forEach(s => { s.data.lobby = null; });
+    if (L.members.length) startMatch(L.kind, L.members);
   }
 
-  function nextRound(room) {
-    const match = room.match;
-    if (!match) return;
-    match.round++;
-    if (match.round % 6 === 0) return startRift(room);
-    match.phase = 'prep';
-    match.players.forEach(p => { p.locked = false; });
+  /* ---------- pertandingan ---------- */
+  function startMatch(kind, sockets) {
+    const n = SIZE[kind];
+    const avg = Math.round(sockets.reduce((a, s) => a + s.data.loadout.mechaLevel, 0) / sockets.length);
+    const names = shuffle(E.AN), mechas = shuffle([0, 1, 2, 3]), levels = shuffle([1, 2, 3, 4, 5, 6, 7, 8]);
+    const used = new Set();
+    const unique = x => { let y = x, i = 2; while (used.has(y)) y = x.slice(0, 12) + ' ' + i++; used.add(y); return y; };
+    const seats = [];
+    for (let i = 0; i < n; i++) {
+      const socket = sockets[i] || null, p = E.np(unique(socket ? socket.data.name : '🤖 ' + names[i % names.length]), 0);
+      if (socket) {
+        const l = socket.data.loadout;
+        p.mc = { id: l.mecha, lv: l.mechaLevel }; p.pl = [...l.robol]; p.skin = l.skin;
+      } else {
+        p.mc = { id: mechas[i % 4], lv: kind === 'ffa8' ? levels[i] : Math.max(1, Math.min(10, avg)) };
+        p.pl = shuffle([...Array(E.R.length).keys()]).slice(0, 5); p.skin = '';
+      }
+      p.al = 1;
+      if (kind === 'coop') p.dia = 15;
+      seats.push({ socket, p, locked: false });
+    }
+    const m = { id: crypto.randomUUID(), kind, seats, round: 0, phase: 'wait', timer: null, subs: new Set() };
+    if (kind === 'coop') m.boss = { hp: cfg.coopHp, max: cfg.coopHp, dmg: 0, tier: 1, minions: 3 };
+    matches.add(m);
+    seats.forEach((s, slot) => {
+      if (!s.socket) return;
+      s.socket.data.match = m;
+      s.socket.emit('match:start', { matchId: m.id, kind, slot, players: seats.map(x => ({ name: x.p.n, mc: { id: x.p.mc.id, lv: x.p.mc.lv } })) });
+    });
+    nextRound(m);
+  }
+  const humans = m => m.seats.filter(s => s.socket);
+  const state = m => ({ players: m.seats.map(s => ({ name: s.p.n, hp: Math.max(0, Math.round(s.p.hp)), al: !!s.p.al })),
+    boss: m.boss ? { hp: m.boss.hp, max: m.boss.max } : null });
+  const later = (m, fn, ms) => { clearTimeout(m.timer); m.timer = setTimeout(() => { if (matches.has(m)) fn(); }, ms); };
+  function endMatch(m) { clearTimeout(m.timer); matches.delete(m); humans(m).forEach(s => { s.socket.data.match = null; s.socket = null; }); }
+
+  function rewardOf(kind, win, rank, round) {
+    if (kind === 'pvp1') return win ? { coins: 150, xp: 40 } : { coins: 50, xp: 15 };
+    if (kind === 'coop') return win ? { coins: 300, xp: 60 } : { coins: 60, xp: 20 };
+    return { coins: (9 - rank) * 20 + (rank === 1 ? 100 : 0), xp: 30 + (9 - rank) * 10 };
+  }
+  function dismiss(m, seat, win, rank, message) {
+    const s = seat.socket;
+    if (!s) return;
+    s.emit('match:over', { matchId: m.id, win, rank, message, reward: rewardOf(m.kind, win, rank, m.round) });
+    s.data.match = null;
+    seat.socket = null;
+  }
+
+  function nextRound(m) {
+    if (!humans(m).length) return endMatch(m);
+    m.round++;
+    if (m.round % 6 === 0) return startRift(m);
+    m.phase = 'prep';
+    E.setRound(m.round, m.kind);
+    const alive = m.seats.filter(s => s.p.al);
+    alive.forEach(s => {
+      s.locked = false;
+      if (s.socket) return;
+      E.ai(s.p);
+      if (m.kind === 'coop') { const on = s.p.bd.map((u, i) => (u ? i : -1)).filter(i => i >= 0); on.slice(9).forEach(i => { s.p.bd[i] = null; }); }
+    });
+    if (m.kind === 'coop') {
+      m.pairs = [];
+      Object.assign(m.boss, { dmg: 70 + 25 * m.round, tier: m.round >= 8 ? 3 : m.round >= 4 ? 2 : 1, minions: Math.min(6, 2 + Math.ceil(m.round / 2)) });
+    } else {
+      const order = [...shuffle(alive.filter(s => s.p.lw)), ...shuffle(alive.filter(s => !s.p.lw))].map(s => m.seats.indexOf(s));
+      m.pairs = [];
+      for (let i = 0; i < order.length; i += 2) m.pairs.push([order[i], i + 1 < order.length ? order[i + 1] : -1]);
+    }
     const now = Date.now();
-    send(room, 'round:start', { matchId: match.id, round: match.round, serverNow: now, deadline: now + cfg.prepMs, players: hps(match) });
-    later(match, () => beginBattle(room), cfg.prepMs + cfg.lockGraceMs);
+    m.seats.forEach((s, i) => {
+      if (!s.socket) return;
+      const pair = m.pairs.find(p => p.includes(i));
+      s.socket.emit('round:start', { matchId: m.id, round: m.round, serverNow: now, deadline: now + cfg.prepMs,
+        opp: pair ? pair[0] === i ? pair[1] : pair[0] : -1, ...state(m) });
+    });
+    later(m, () => fight(m), cfg.prepMs + cfg.lockGraceMs);
+  }
+
+  const spec = s => ({ name: s.p.n, mc: { id: s.p.mc.id, lv: s.p.mc.lv, last: s.p.mc.last }, bd: s.p.bd.map(u => (u ? { id: u.id, t: u.t, q: u.q || null } : null)),
+    mp: s.p.mp, sy: Object.keys(s.p.sy), skin: s.p.skin });
+
+  /* server menghitung semua pertarungan; HP pemain hanya memutar ulang dengan seed yang sama */
+  function fight(m) {
+    if (m.phase !== 'prep') return;
+    m.phase = 'battle';
+    E.setRound(m.round, m.kind);
+    const you = m.seats.map(() => ({ win: false, bye: false, damage: 0, dia: 0, cleared: false }));
+    const startAt = Date.now() + cfg.countdownMs;
+    let longest = 0;
+    const run = (idx, boss) => {
+      const list = idx.map(i => spec(m.seats[i])), seed = crypto.randomBytes(4).readUInt32BE(0);
+      const bossNow = boss ? { ...boss } : null;
+      const r = E.crRun(m.kind, JSON.parse(JSON.stringify(list)), bossNow, m.round, rng32(seed));
+      idx.forEach((i, j) => {
+        m.seats[i].p.mc.last = r.mcLast[j] === null ? undefined : r.mcLast[j];
+        const s = m.seats[i].socket;
+        if (!s) return;
+        longest = Math.max(longest, r.ticks);
+        s.emit('battle:begin', { matchId: m.id, round: m.round, seed, serverNow: Date.now(), startAt, list, boss: bossNow, flip: m.kind !== 'coop' && j === 1 });
+      });
+      return r;
+    };
+    const damage = E.DMG[Math.min(m.round - 1, 19)];
+    const apply = [];
+    if (m.kind === 'coop') {
+      const r = run([0, 1], m.boss);
+      const dead = r.bossHp <= 0, cleared = r.win === 1;
+      apply.push(() => {
+        m.boss.hp = Math.ceil(r.bossHp);
+        m.seats.forEach((s, i) => {
+          const lost = dead || cleared ? 0 : 20;
+          s.p.hp = Math.max(0, s.p.hp - lost); s.p.dia += 10;
+          Object.assign(you[i], { win: dead, cleared, damage: lost, dia: 10 });
+        });
+      });
+    } else {
+      m.pairs.forEach(([a, b]) => {
+        if (b < 0) return apply.push(() => { m.seats[a].p.dia += 10; m.seats[a].p.lw = 1; Object.assign(you[a], { win: true, bye: true, dia: 10 }); });
+        const r = run([a, b]);
+        const w = r.win === 1 ? a : b, l = w === a ? b : a;
+        apply.push(() => {
+          const W = m.seats[w].p, L = m.seats[l].p;
+          W.dia += 10; W.lw = 1; L.dia += 5; L.lw = 0; L.hp = Math.max(0, L.hp - damage);
+          Object.assign(you[w], { win: true, dia: 10 }); Object.assign(you[l], { damage, dia: 5 });
+        });
+      });
+    }
+    m.resolve = () => { m.resolve = null; apply.forEach(f => f()); conclude(m, you); };
+    later(m, () => m.resolve(), cfg.countdownMs + longest * cfg.tickMs + 600);
+  }
+
+  function conclude(m, you) {
+    m.phase = 'between';
+    const before = m.seats.filter(s => s.p.al);
+    before.forEach(s => { if (m.kind !== 'coop' && s.p.hp <= 0) s.p.al = 0; });
+    const alive = m.seats.filter(s => s.p.al).length;
+    m.seats.forEach((s, i) => { if (s.socket && before.includes(s)) s.socket.emit('round:result', { matchId: m.id, round: m.round, you: you[i], ...state(m) }); });
+
+    if (m.kind === 'coop') {
+      const win = m.boss.hp <= 0;
+      if (win || m.seats[0].p.hp <= 0 || m.round >= cfg.coopRounds) {
+        const msg = win ? 'Titan-Prime dikalahkan pada ronde ' + m.round + '!' : m.seats[0].p.hp <= 0 ? 'HP tim habis.' : 'Batas ' + cfg.coopRounds + ' ronde tercapai.';
+        humans(m).forEach(s => dismiss(m, s, win, win ? 1 : 2, msg));
+        return endMatch(m);
+      }
+    } else {
+      before.filter(s => !s.p.al).forEach(s => dismiss(m, s, false, alive + 1, 'Base HP habis pada ronde ' + m.round + '.'));
+      if (alive <= 1) {
+        humans(m).forEach(s => dismiss(m, s, true, 1, 'Kamu pemain terakhir yang bertahan.'));
+        return endMatch(m);
+      }
+    }
+    if (!humans(m).length) return endMatch(m);
+    later(m, () => nextRound(m), cfg.pauseMs);
+  }
+
+  /* ---------- Dimensi Rift ---------- */
+  function startRift(m) {
+    const eqs = Object.keys(E.EQ), blocks = [];
+    for (let i = 0; i < 4; i++) blocks.push({ k: 'e', v: eqs[rand(eqs.length)] });
+    for (let i = 0; i < 4; i++) blocks.push({ k: 'u', v: rand(E.R.length), t: rand(10) < 3 ? 3 : 2 });
+    shuffle(Object.keys(E.SY)).slice(0, 4).forEach(v => blocks.push({ k: 's', v }));
+    const order = shuffle(m.seats.map((s, i) => i).filter(i => m.seats[i].p.al)).sort((a, b) => m.seats[b].p.hp - m.seats[a].p.hp);
+    m.phase = 'rift';
+    m.rift = { blocks: shuffle(blocks).map(b => ({ ...b, p: null })), order, turn: 0 };
+    riftTurn(m);
+  }
+  function riftTurn(m) {
+    const r = m.rift;
+    humans(m).filter(s => s.p.al).forEach(s => s.socket.emit('rift:state', { matchId: m.id, round: m.round, blocks: r.blocks, order: r.order, turn: r.turn, ...state(m) }));
+    if (r.turn >= r.order.length) { m.phase = 'between'; return later(m, () => nextRound(m), cfg.pauseMs); }
+    const seat = m.seats[r.order[r.turn]];
+    later(m, () => {
+      const free = r.blocks.map((b, i) => i).filter(i => r.blocks[i].p === null);
+      let pick = free[rand(free.length)];
+      if (!seat.socket) {
+        const score = i => { const b = r.blocks[i]; return (b.k === 's' ? (seat.p.sy[b.v] ? 1 : 5) : b.k === 'u' ? (b.t === 3 ? 6 : 4) : 2) + Math.random() * 4; };
+        pick = free.map(i => [i, score(i)]).sort((a, b) => b[1] - a[1])[0][0];
+      }
+      riftTake(m, pick);
+    }, seat.socket ? cfg.riftMs : cfg.aiPickMs);
+  }
+  function riftTake(m, index) {
+    const r = m.rift, i = r.order[r.turn], seat = m.seats[i];
+    r.blocks[index].p = i;
+    r.turn++;
+    E.setRound(m.round, m.kind);
+    if (!seat.socket) E.gain(seat.p, r.blocks[index]);
+    else if (r.blocks[index].k === 's') seat.p.sy[r.blocks[index].v] = 1;
+    riftTurn(m);
+  }
+
+  /* pemain keluar: kursinya diambil alih AI; di 1 vs 1 lawan langsung menang */
+  function leaveMatch(socket) {
+    const m = socket.data.match;
+    socket.data.match = null;
+    if (!m || !matches.has(m)) return;
+    const seat = m.seats.find(s => s.socket === socket);
+    if (!seat) return;
+    seat.socket = null;
+    if (!humans(m).length) return endMatch(m);
+    if (m.kind === 'pvp1') { humans(m).forEach(s => dismiss(m, s, true, 1, seat.p.n + ' keluar dari pertandingan.')); return endMatch(m); }
+    seat.p.n = '🤖 ' + seat.p.n.slice(0, 11);
+    seat.p.dia = Math.max(seat.p.dia, 10);
+    if (m.phase === 'prep' && humans(m).filter(s => s.p.al).every(s => s.locked)) fight(m);
+    else if (m.phase === 'rift' && m.rift.order[m.rift.turn] === m.seats.indexOf(seat)) riftTurn(m);
   }
 
   function boardChange(socket, d, lock) {
-    const room = roomOf(socket), match = room && room.match;
-    if (!match || match.phase !== 'prep' || !d || d.matchId !== match.id || d.round !== match.round) return;
-    const me = match.players[room.members.findIndex(m => m.socket === socket)];
-    if (!me || me.locked) return;
-    const board = cleanBoard(d.board);
-    if (board) me.board = board;
-    else socket.emit('battle:error', { message: 'Susunan arena tidak valid.' });
-    if (lock) me.locked = true;
-    if (match.players.every(p => p.locked)) beginBattle(room);
+    const m = socket.data.match;
+    if (!m || m.phase !== 'prep' || !d || d.matchId !== m.id || d.round !== m.round) return;
+    const seat = m.seats.find(s => s.socket === socket);
+    if (!seat || !seat.p.al || seat.locked) return;
+    const b = cleanBoard(d.board, m.kind === 'coop' ? 9 : 10);
+    if (b) { seat.p.bd = b.bd; seat.p.mp = b.mp; seat.p.sy = Object.fromEntries(b.sy.map(k => [k, 1])); }
+    else fail(socket, 'Susunan arena tidak valid.');
+    if (lock) seat.locked = true;
+    if (humans(m).filter(s => s.p.al).every(s => s.locked)) fight(m);
   }
-
-  function beginBattle(room) {
-    const match = room.match;
-    if (!match || match.phase !== 'prep') return;
-    match.phase = 'battle';
-    match.checks = new Map();
-    match.results = [null, null];
-    const now = Date.now();
-    match.startAt = now + cfg.countdownMs;
-    send(room, 'battle:begin', { matchId: match.id, round: match.round, seed: crypto.randomBytes(4).readUInt32BE(0),
-      serverNow: now, startAt: match.startAt,
-      players: match.players.map(p => ({ name: p.name, loadout: p.loadout, board: p.board, mcLast: p.mcLast, hp: p.hp })) });
-    later(match, () => abort(room, 'Waktu verifikasi habis. Pertandingan dibatalkan.'),
-      cfg.countdownMs + cfg.maxTicks * cfg.tickMs + cfg.graceMs);
-  }
-
-  function roundDone(room, result) {
-    const match = room.match, loser = 1 - result.winnerSlot;
-    const damage = 2 * Math.min(match.round, 20);
-    match.players[loser].hp = Math.max(0, match.players[loser].hp - damage);
-    match.players.forEach((p, i) => { p.mcLast = result.mcLast[i]; });
-    match.phase = 'between';
-    send(room, 'round:result', { matchId: match.id, round: match.round, winnerSlot: result.winnerSlot, damage, players: hps(match) });
-    if (match.players[loser].hp <= 0) return finish(room, true, result.winnerSlot, 'Base HP lawan habis pada ronde ' + match.round + '.');
-    later(match, () => nextRound(room), cfg.pauseMs);
-  }
-
-  function startRift(room) {
-    const match = room.match;
-    const blocks = [];
-    for (let i = 0; i < 4; i++) blocks.push({ k: 'e', v: pickOne(EQUIP) });
-    for (let i = 0; i < 4; i++) blocks.push({ k: 'u', v: crypto.randomInt(17), t: crypto.randomInt(10) < 3 ? 3 : 2 });
-    shuffle([...SYNERGY]).slice(0, 4).forEach(v => blocks.push({ k: 's', v }));
-    shuffle(blocks).forEach(b => { b.p = null; });
-    const order = shuffle([0, 1]).sort((a, b) => match.players[b].hp - match.players[a].hp);
-    match.phase = 'rift';
-    match.rift = { blocks, order, turn: 0 };
-    riftTurn(room);
-  }
-  function riftTurn(room) {
-    const match = room.match, r = match.rift;
-    send(room, 'rift:state', { matchId: match.id, round: match.round, blocks: r.blocks, order: r.order, turn: r.turn, players: hps(match) });
-    if (r.turn >= r.order.length) { match.phase = 'between'; return later(match, () => nextRound(room), cfg.pauseMs); }
-    later(match, () => riftTake(room, r.blocks.indexOf(pickOne(r.blocks.filter(b => b.p === null)))), cfg.riftMs);
-  }
-  function riftTake(room, index) {
-    const r = room.match.rift;
-    r.blocks[index].p = r.order[r.turn];
-    r.turn++;
-    riftTurn(room);
-  }
-
-  function battleContext(socket, d) {
-    const room = roomOf(socket), match = room && room.match;
-    if (!match || match.phase !== 'battle' || !d || d.matchId !== match.id || d.round !== match.round) return null;
-    if (!int(d.tick, 1, cfg.maxTicks) || typeof d.hash !== 'string' || d.hash.length > 16) return null;
-    if (Date.now() + 2000 < match.startAt + d.tick * cfg.tickMs) return null;
-    return { room, match, slot: room.members.findIndex(m => m.socket === socket) };
-  }
-  const DESYNC = 'Simulasi kedua perangkat berbeda (desync). Pertandingan tidak dihitung.';
-
-  function leave(socket, notify = true) {
-    for (const q of Object.values(queues)) { const i = q.indexOf(socket); if (i >= 0) q.splice(i, 1); }
-    const room = roomOf(socket);
-    socket.data.room = null;
-    if (!room) return;
-    room.members = room.members.filter(m => m.socket !== socket);
-    if (room.match) abort(room, 'Lawan keluar dari pertandingan.');
-    if (!room.members.length) rooms.delete(room.code);
-    else if (notify) sync(room);
-  }
-  function newCode() {
-    let c;
-    do c = crypto.randomBytes(3).toString('hex').toUpperCase(); while (rooms.has(c));
-    return c;
-  }
-  function createRoom(mode) {
-    const r = { code: newCode(), mode, members: [], match: null };
-    rooms.set(r.code, r);
-    return r;
-  }
-  function join(socket, room) {
-    socket.data.room = room.code;
-    room.members.push({ socket, name: socket.data.name, loadout: null });
-    socket.emit('room:joined', view(room));
-    sync(room);
-  }
-  const modeOf = d => (d && d.mode === 'coop' ? 'coop' : 'pvp1');
 
   io.on('connection', socket => {
-    const guest = String((socket.handshake.auth || {}).guestId || socket.id);
-    socket.data.name = 'Pemain-' + crypto.createHash('sha1').update(guest).digest('hex').slice(0, 4).toUpperCase();
-    socket.data.room = null;
+    socket.data.lobby = null;
+    socket.data.match = null;
+    const free = () => !socket.data.match;
 
-    socket.on('room:create', d => { leave(socket); join(socket, createRoom(modeOf(d))); });
+    socket.on('find', d => {
+      const kind = d && SIZE[d.kind] ? d.kind : 'pvp1';
+      if (!free() || !playerInfo(socket, d)) return;
+      leaveLobby(socket);
+      let L = queues[kind];
+      if (!L) {
+        L = queues[kind] = { kind, code: null, members: [], deadline: Date.now() + cfg.searchMs };
+        L.timer = setTimeout(() => launch(L), cfg.searchMs);
+      }
+      enterLobby(socket, L);
+    });
+    socket.on('room:create', d => {
+      if (!free() || !playerInfo(socket, d)) return;
+      leaveLobby(socket);
+      let code;
+      do code = crypto.randomBytes(3).toString('hex').toUpperCase(); while (rooms.has(code));
+      const L = { kind: SIZE[d.kind] ? d.kind : 'pvp1', code, members: [], deadline: null, timer: null };
+      rooms.set(code, L);
+      enterLobby(socket, L);
+    });
     socket.on('room:join', d => {
-      const room = rooms.get(String((d && d.code) || '').toUpperCase());
-      if (!room) return socket.emit('room:error', { message: 'Room tidak ditemukan.' });
-      if (room.members.some(m => m.socket === socket)) return;
-      if (room.members.length >= 2) return socket.emit('room:error', { message: 'Room sudah penuh.' });
-      leave(socket); join(socket, room);
+      if (!free() || !playerInfo(socket, d)) return;
+      const L = rooms.get(String(d.code || '').toUpperCase());
+      if (!L) return fail(socket, 'Room tidak ditemukan atau sudah mulai.');
+      if (L === socket.data.lobby) return;
+      leaveLobby(socket);
+      enterLobby(socket, L);
     });
-    socket.on('room:leave', () => leave(socket));
-    socket.on('queue:join', d => {
-      const mode = modeOf(d);
-      leave(socket);
-      const other = queues[mode].shift();
-      if (!other) { queues[mode].push(socket); return socket.emit('queue:status', { message: 'Mencari pemain…' }); }
-      const room = createRoom(mode);
-      join(other, room); join(socket, room);
-      send(room, 'match:found', { room: view(room), message: 'Lawan ditemukan. Tekan Siap bertanding.' });
-    });
-    socket.on('queue:leave', () => {
-      for (const q of Object.values(queues)) { const i = q.indexOf(socket); if (i >= 0) q.splice(i, 1); }
-      socket.emit('queue:status', { message: 'Pencarian dibatalkan.' });
-    });
-
-    socket.on('battle:ready', d => {
-      const room = roomOf(socket);
-      if (!room) return socket.emit('battle:error', { message: 'Masuk room terlebih dahulu.' });
-      if (room.match) return;
-      if (room.mode !== 'pvp1') return socket.emit('battle:error', { message: 'Pertarungan Co-op Boss tersedia di v0.8.' });
-      if (!d || !d.loadout || d.loadout.rules !== RULES) return socket.emit('battle:error', { message: 'Versi game tidak cocok. Muat ulang halaman untuk memakai v0.7.' });
-      const loadout = cleanLoadout(d.loadout);
-      if (!loadout) return socket.emit('battle:error', { message: 'Susunan tim tidak valid.' });
-      room.members.find(m => m.socket === socket).loadout = loadout;
-      sync(room);
-      if (room.members.length === 2 && room.members.every(m => m.loadout)) startMatch(room);
-    });
-
+    socket.on('room:start', () => { const L = socket.data.lobby; if (L && L.code && L.members[0] === socket) launch(L); });
+    socket.on('cancel', () => leaveLobby(socket));
+    socket.on('match:leave', () => leaveMatch(socket));
     socket.on('round:board', d => boardChange(socket, d, false));
     socket.on('round:lock', d => boardChange(socket, d, true));
     socket.on('rift:pick', d => {
-      const room = roomOf(socket), match = room && room.match;
-      if (!match || match.phase !== 'rift' || !d || d.matchId !== match.id || d.round !== match.round) return;
-      const r = match.rift;
-      if (r.order[r.turn] !== room.members.findIndex(m => m.socket === socket)) return;
-      if (!int(d.index, 0, r.blocks.length - 1) || r.blocks[d.index].p !== null) return;
-      riftTake(room, d.index);
+      const m = socket.data.match;
+      if (!m || m.phase !== 'rift' || !d || d.matchId !== m.id || d.round !== m.round) return;
+      const r = m.rift, seat = m.seats[r.order[r.turn]];
+      if (!seat || seat.socket !== socket || !int(d.index, 0, r.blocks.length - 1) || r.blocks[d.index].p !== null) return;
+      riftTake(m, d.index);
     });
-
-    socket.on('battle:checkpoint', d => {
-      const c = battleContext(socket, d);
-      if (!c) return;
-      const pair = c.match.checks.get(d.tick) || [null, null];
-      pair[c.slot] = d.hash;
-      c.match.checks.set(d.tick, pair);
-      if (pair[0] && pair[1] && pair[0] !== pair[1]) finish(c.room, false, null, DESYNC);
-    });
-    socket.on('battle:result', d => {
-      const c = battleContext(socket, d);
-      if (!c || !int(d.winnerSlot, 0, 1) || c.match.results[c.slot]) return;
-      if (!Array.isArray(d.mcLast) || d.mcLast.length !== 2 || !d.mcLast.every(v => v === null || int(v, 1, 999))) return;
-      c.match.results[c.slot] = { tick: d.tick, hash: d.hash, winnerSlot: d.winnerSlot, mcLast: [...d.mcLast] };
-      const [a, b] = c.match.results;
-      if (!a || !b) return later(c.match, () => abort(c.room, 'Lawan tidak mengirim hasil. Pertandingan dibatalkan.'), cfg.resultWaitMs);
-      if (JSON.stringify(a) !== JSON.stringify(b)) return finish(c.room, false, null, DESYNC);
-      roundDone(c.room, a);
-    });
-
-    socket.on('disconnect', () => leave(socket));
+    socket.on('disconnect', () => { leaveLobby(socket); leaveMatch(socket); });
   });
-  return { rooms, queues };
+  return { queues, rooms, matches, engine: E };
 }
 module.exports = { createGameServer, RULES };

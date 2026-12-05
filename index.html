@@ -651,101 +651,121 @@ requestAnimationFrame(loop);V.ok=1}catch(e){console.error('3D off',e);V.ok=0}})(
 const bot=(b,t,q,mc)=>{if(V.ok)try{return `<img class="pt${mc?' mc':''}" data-ra=${b.ra} src="${V.pt(b,mc)}"><span class=nm>${b.n}</span>${t?`<span class=t>★${t}</span>`:''}${q?`<span class=q>${EQ[q].e}</span>`:''}`}catch(e){V.ok=false}return bot0(b,t,q,mc)};
 const ico=(b,mc)=>{if(V.ok)try{return `<img class="pt${mc?' mc':''}" data-ra=${b.ra} src="${V.pt(b,mc)}">`}catch(e){V.ok=false}return mc?`<div class="bot mc" style="--c:${b.k};height:50px;width:50px;font-size:26px">${b.e}</div>`:`<div class=bot style="--c:${b.k}">${IC[b.ro]}</div>`};
 
-/* ---------- ONLINE FOUNDATION (Stage 1) ---------- */
+/* ---------- CLASH ROBOL ONLINE (v0.8) ---------- */
 const CR_ONLINE={serverUrl:localStorage.getItem('cr2_server_url')||(location.protocol.startsWith('http')?location.origin:''),supabaseUrl:'',supabaseAnonKey:''};
-let CR_SOCKET=null,CR_SESSION=null,CR_ONLINE_STATUS='offline';
+let CR_SOCKET=null,CR_SESSION=null,CR_ONLINE_STATUS='offline',CR_M=null,CR_L=null;
+const CR_RULES='cr-v08',CR_TICK=100;
+const CR_KIND={pvp1:'⚔️ PvP 1 vs 1',coop:'👹 Co-op Boss',ffa8:'🏟️ 8 Pemain'};
 const crGuest=()=>{let id=localStorage.getItem('cr2_guest_id');if(!id){id='guest_'+(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now());localStorage.setItem('cr2_guest_id',id)}return id};
 const crLoadScript=(src)=>new Promise((resolve,reject)=>{if(document.querySelector('script[data-crsrc="'+src+'"]'))return resolve();const x=document.createElement('script');x.src=src;x.dataset.crsrc=src;x.onload=resolve;x.onerror=reject;document.head.appendChild(x)});
-function onlinePage(){
- const guest=crGuest(),identity=CR_SESSION?.user?.email||S.name||'Pemain';
- page('Clash Robol Online v0.7',`<div class="card" style="border-color:#21cfff88"><b>🌐 ONLINE HUB</b><p style="margin-top:6px">Pilih Guest untuk bermain cepat atau masuk dengan akun permanen. Progres Single Player tetap tersimpan di perangkat ini.</p><div class="row sp2"><span>Status koneksi</span><b id="crNetStatus" style="color:#ffd24a">Belum terhubung</b></div><small id="crNetDetail">Server cloud belum dikonfigurasi.</small></div>
- <div class="card"><b>👤 Identitas pemain</b><p style="margin:6px 0">${identity}</p><small>Guest ID: ${guest.slice(0,22)}…</small><p style="margin-top:8px"><button class="g" onclick="crConnect()">Hubungkan ke server</button></p></div>
- <div class="card"><b>🔐 Akun permanen</b><input id="crEmail" type="email" placeholder="Email" autocomplete="email" style="margin:7px 0"><input id="crPassword" type="password" placeholder="Password (min. 6 karakter)" autocomplete="current-password"><div class="row" style="margin-top:8px"><button onclick="crAuth('login')">Login</button><button class="g" onclick="crAuth('signup')">Daftar akun</button><button class="g" onclick="crAuth('logout')">Logout</button></div><small id="crAuthMsg">Guest tidak perlu email atau password.</small></div>
- <div class="card"><b>🎮 Mode online</b><div class="row" style="margin-top:8px"><button onclick="crQueue('pvp1')">Cari PvP 1 vs 1</button><button onclick="crQueue('coop')">Cari Co-op Boss</button></div><div class="row" style="margin-top:8px"><input id="crRoomCode" maxlength="8" placeholder="Kode room"><button class="g" onclick="crCreateRoom('pvp1')">Buat PvP</button><button class="g" onclick="crJoinRoom()">Gabung</button></div><div class="row" style="margin-top:8px"><button class="g" onclick="crCreateRoom('coop')">Buat Co-op</button><button class="g" onclick="crQueueLeave()">Batal cari</button><button class="g" onclick="crReady()">Siap bertanding</button><button class="g" onclick="crLeaveRoom()">Keluar room</button></div><div id="crRoomInfo" style="margin-top:8px"><small>Belum berada di room.</small></div><small style="display:block;margin-top:8px">v0.7: PvP 1 vs 1 memakai sistem yang sama dengan mode 8 pemain. Co-op Boss menyusul di v0.8.</small></div>
- <div class="card"><b>⚙️ Konfigurasi cloud</b><input id="crServerUrl" placeholder="https://server-kamu.example.com" value="${CR_ONLINE.serverUrl}" style="margin:7px 0"><button class="g" onclick="crSaveServerUrl()">Simpan alamat server</button><small style="display:block;margin-top:6px">Jangan masukkan Supabase service-role key di HTML. URL Supabase dan anon key dipasang setelah proyek cloud disiapkan.</small></div>`);
- crRefreshStatus();
-}
-function crRefreshStatus(){const s=document.getElementById('crNetStatus'),d=document.getElementById('crNetDetail');if(s)s.textContent=CR_ONLINE_STATUS==='connected'?'Terhubung':CR_ONLINE_STATUS==='connecting'?'Menghubungkan…':'Offline';if(s)s.style.color=CR_ONLINE_STATUS==='connected'?'#5dffad':'#ffd24a';if(d)d.textContent=CR_ONLINE_STATUS==='connected'?'Koneksi ke cloud server aktif.':'Server cloud belum dikonfigurasi atau belum dapat dijangkau.'}
-async function crConnect(){if(!CR_ONLINE.serverUrl){alert('Server cloud belum dikonfigurasi. Deploy folder server terlebih dahulu, lalu isi CR_ONLINE.serverUrl.');return}try{CR_ONLINE_STATUS='connecting';crRefreshStatus();await crLoadScript(CR_ONLINE.serverUrl.replace(/\/$/,'')+'/socket.io/socket.io.js');if(!window.io)throw Error('Socket.IO client gagal dimuat');if(CR_SOCKET)CR_SOCKET.disconnect();CR_SOCKET=io(CR_ONLINE.serverUrl,{transports:['websocket','polling'],auth:{guestId:crGuest(),accessToken:CR_SESSION?.access_token||''}});CR_SOCKET.on('connect',()=>{CR_ONLINE_STATUS='connected';crRefreshStatus()});CR_SOCKET.on('disconnect',()=>{CR_ONLINE_STATUS='offline';crRefreshStatus();crAbort('Koneksi ke server terputus.')});CR_SOCKET.on('connect_error',e=>{CR_ONLINE_STATUS='offline';crRefreshStatus();console.warn(e)});CR_SOCKET.on('room:joined',r=>{const el=document.getElementById('crRoomInfo');if(el)el.innerHTML=`<b>Room: ${r.code}</b><br><small>${r.players} pemain · ${r.mode}</small>`;const input=document.getElementById('crRoomCode');if(input)input.value=r.code});CR_SOCKET.on('queue:status',r=>{const el=document.getElementById('crRoomInfo');if(el)el.textContent=r.message});CR_SOCKET.on('room:error',r=>alert(r.message||'Room error'));CR_SOCKET.on('room:state',r=>crShowRoom(r));CR_SOCKET.on('match:found',r=>{crShowRoom(r.room);const el=document.getElementById('crRoomInfo');if(el)el.innerHTML+='\n<div style="color:#5dffad;margin-top:6px">'+r.message+'</div>'});CR_SOCKET.on('battle:opponent-action',r=>{const el=document.getElementById('crRoomInfo');if(el)el.innerHTML+='<div><small>Aksi lawan diterima #'+r.seq+': '+r.action.type+'</small></div>'});CR_SOCKET.on('battle:started',r=>{const el=document.getElementById('crRoomInfo');if(el){const rows=(r.loadouts||[]).map(x=>'<div><small>'+crEsc(x.name)+': Robol '+x.loadout.robol.map(crEsc).join(', ')+' · Mecha '+crEsc(x.loadout.mecha)+' Lv'+crEsc(x.loadout.mechaLevel)+'</small></div>').join('');el.innerHTML+='<div style="color:#5dffad;margin-top:6px"><b>Susunan kedua tim diterima server.</b><br><small>Protokol: '+crEsc(r.protocol)+'</small>'+rows+'<small>Membuka arena online…</small></div>'}});CR_SOCKET.on('battle:action-accepted',r=>{const el=document.getElementById('crRoomInfo');if(el)el.dataset.lastSeq=String(r.seq)});CR_SOCKET.on('battle:error',r=>alert(r.message));crBindArena(CR_SOCKET);}catch(e){CR_ONLINE_STATUS='offline';crRefreshStatus();alert('Gagal menghubungkan: '+e.message)}}
-async function crAuth(action){try{if(action==='logout'){if(window.crSupabase){await window.crSupabase.auth.signOut()}CR_SESSION=null;document.getElementById('crAuthMsg').textContent='Logout berhasil. Guest ID tetap tersedia.';if(CR_SOCKET)CR_SOCKET.disconnect();CR_ONLINE_STATUS='offline';crRefreshStatus();return}if(!CR_ONLINE.supabaseUrl||!CR_ONLINE.supabaseAnonKey){alert('Supabase belum dikonfigurasi. Isi supabaseUrl dan supabaseAnonKey setelah membuat project cloud.');return}await crLoadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');const {createClient}=window.supabase;window.crSupabase=window.crSupabase||createClient(CR_ONLINE.supabaseUrl,CR_ONLINE.supabaseAnonKey);const email=document.getElementById('crEmail').value.trim(),password=document.getElementById('crPassword').value;if(!email||password.length<6)throw Error('Masukkan email dan password minimal 6 karakter.');const result=action==='signup'?await window.crSupabase.auth.signUp({email,password}):await window.crSupabase.auth.signInWithPassword({email,password});if(result.error)throw result.error;CR_SESSION=result.data.session;document.getElementById('crAuthMsg').textContent=action==='signup'&&!CR_SESSION?'Akun dibuat. Periksa email untuk verifikasi.':'Login berhasil: '+(result.data.user?.email||email);if(CR_SOCKET)CR_SOCKET.disconnect();CR_ONLINE_STATUS='offline';crRefreshStatus()}catch(e){document.getElementById('crAuthMsg').textContent=e.message}}
-function crSaveServerUrl(){const input=document.getElementById('crServerUrl');if(!input)return;const value=input.value.trim().replace(/\/$/,'');if(value&&!/^https?:\/\//i.test(value))return alert('Alamat server harus diawali https:// atau http://');CR_ONLINE.serverUrl=value;localStorage.setItem('cr2_server_url',value);alert('Alamat server disimpan. Tekan Hubungkan ke server.')}
+function crSaveServerUrl(){const input=document.getElementById('crServerUrl');if(!input)return;const value=input.value.trim().replace(/\/$/,'');if(value&&!/^https?:\/\//i.test(value))return alert('Alamat server harus diawali https:// atau http://');CR_ONLINE.serverUrl=value;localStorage.setItem('cr2_server_url',value);alert('Alamat server disimpan.')}
 function crEsc(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]))}
-function crShowRoom(r){const el=document.getElementById('crRoomInfo');if(!el)return;el.innerHTML='<b>Room: '+crEsc(r.code)+'</b><br><small>Mode: '+crEsc(r.mode)+' · '+r.players+'/'+r.capacity+' pemain · '+crEsc(r.status)+'</small><br><small>'+r.members.map(x=>crEsc(x.name)+(x.ready?' ✓':'')).join(' &amp; ')+'</small>';const input=document.getElementById('crRoomCode');if(input)input.value=r.code}
-function crQueue(mode){if(!CR_SOCKET?.connected)return alert('Hubungkan ke server cloud terlebih dahulu.');CR_SOCKET.emit('queue:join',{mode});const el=document.getElementById('crRoomInfo');if(el)el.textContent='Mencari pemain…'}
-function crCreateRoom(mode='pvp1'){if(!CR_SOCKET?.connected)return alert('Hubungkan ke server cloud terlebih dahulu.');CR_SOCKET.emit('room:create',{mode});}
-function crJoinRoom(){if(!CR_SOCKET?.connected)return alert('Hubungkan ke server cloud terlebih dahulu.');const code=document.getElementById('crRoomCode').value.trim().toUpperCase();if(!code)return alert('Masukkan kode room.');CR_SOCKET.emit('room:join',{code});}
-function crReady(){
-if(!CR_SOCKET?.connected)return alert('Hubungkan ke server cloud terlebih dahulu.');
-if(!Array.isArray(S.pre)||S.pre.length!==5)return alert('Pilih tepat 5 Robol di menu Robol & Tim terlebih dahulu.');
-const loadout={robol:S.pre.map(Number),mecha:Number(S.msel)||0,mechaLevel:Number((S.mlv||{})[S.msel]||1),skin:skinFor(Number(S.msel)||0),rules:CR_RULES};
-CR_SOCKET.emit('battle:ready',{loadout});
-const el=document.getElementById('crRoomInfo');if(el)el.innerHTML+='<div><small>Susunan tim dikirim untuk validasi room…</small></div>';
-}
-function crQueueLeave(){if(!CR_SOCKET?.connected)return;CR_SOCKET.emit('queue:leave')}
-function crLeaveRoom(){CR_M=null;if(!CR_SOCKET?.connected)return;CR_SOCKET.emit('room:leave');const el=document.getElementById('crRoomInfo');if(el)el.textContent='Keluar dari room.';}
-/* ---------- ONLINE PvP: sistem sama dengan mode 8 pemain (v0.7) ---------- */
-const CR_RULES='cr-full-1',CR_TICK=100,CR_CHECK=20;
-let CR_M=null;
+const crName=v=>String(v||'').replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim().slice(0,14);
+const crLoadout=()=>({robol:S.pre.map(Number),mecha:Number(S.msel)||0,mechaLevel:Number((S.mlv||{})[S.msel]||1),skin:skinFor(Number(S.msel)||0),rules:CR_RULES});
 const crRng=seed=>{let a=seed>>>0;return n=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return Math.floor(((t^t>>>14)>>>0)/4294967296*n)}};
-/* sidik jari kondisi arena: harus identik di kedua perangkat */
-function crHash(){let h=2166136261;const s=G.k+'|'+G.u.map(u=>[u.side,u.x,u.y,Math.round(u.hp*1000),u.dead?1:0,u.st|0,u.cd|0].join(',')).join(';');for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
-const crNow=()=>Date.now()+(CR_M?CR_M.off:0);
+const crNow=()=>Date.now()+((CR_M||CR_L||{}).off||0);
 const crStop=()=>{clearInterval(G&&G.iv);document.querySelectorAll('.ov').forEach(o=>o.remove())};
 const crMine=m=>CR_M&&m.matchId===CR_M.id;
-function crBindArena(so){
-so.on('match:start',m=>{crStop();CR_M={id:m.matchId,slot:m.slot,off:0,sent:''};
- const ps=m.players.map((p,j)=>{const o=np(p.name,j===m.slot?1:0);o.mc={id:p.loadout.mecha,lv:p.loadout.mechaLevel};return o});
- G={mode:'on',phase:'wait',round:1,sp:1,slot:m.slot,ps:[ps[m.slot],ps[1-m.slot]],opp:ps[1-m.slot]};qa('play')});
-so.on('round:start',m=>{if(crMine(m))crPrep(m)});
-so.on('battle:begin',m=>{if(crMine(m))crBegin(m)});
-so.on('round:result',m=>{if(crMine(m)){CR_M.res=m;crResult()}});
-so.on('rift:state',m=>{if(crMine(m))crRift(m)});
-so.on('match:over',m=>{if(crMine(m)){CR_M.over=m;crOver()}});
-so.on('battle:aborted',m=>{if(crMine(m))crAbort(m.message)});
+/* ---- Online Hub ---- */
+function onlinePage(){
+ page('Clash Robol Online',`<div class="card" style="border-color:#21cfff88"><b>👤 Nama pemain</b><input id="crNameIn" maxlength="14" value="${crEsc(S.name)}" onchange="crSetName(this.value)" style="margin:7px 0"><small>Nama ini yang dilihat pemain lain.</small><div class="row sp2" style="margin-top:8px"><span>Server</span><b id="crNetStatus">…</b></div></div>
+ <div id="crPlay"></div>
+ <details class="card"><summary><b>👥 Main bareng teman (kode room)</b></summary><div class="row" style="margin-top:8px"><button class=g onclick="crCreateRoom('pvp1')">Buat 1 vs 1</button><button class=g onclick="crCreateRoom('coop')">Buat Co-op</button><button class=g onclick="crCreateRoom('ffa8')">Buat 8 Pemain</button></div><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="crRoomCode" maxlength="6" placeholder="Kode room"><button onclick="crJoinRoom()">Gabung</button></div></details>
+ <div class="card"><b>🎁 Hadiah online</b><br><small>1 vs 1: menang 150🪙 · kalah 50🪙<br>Co-op Boss: menang 300🪙 · kalah 60🪙<br>8 Pemain: juara 1 dapat 260🪙, makin tinggi peringkat makin besar<br>Semua mode juga memberi XP.</small></div>
+ <details class="card"><summary><small>⚙️ Pengaturan server</small></summary><input id="crServerUrl" placeholder="https://server-kamu.example.com" value="${crEsc(CR_ONLINE.serverUrl)}" style="margin:7px 0"><button class="g" onclick="crSaveServerUrl()">Simpan alamat server</button></details>`);
+ crPlayBox();crRefreshStatus();if(CR_ONLINE.serverUrl)crConnect().catch(()=>{})}
+function crSetName(v){S.name=crName(v)||'Pemain';sv();const e=document.getElementById('crNameIn');if(e)e.value=S.name}
+function crPlayBox(){const el=document.getElementById('crPlay');if(!el)return;const L=CR_L;
+ if(!L){el.innerHTML=`<div class=menu style="margin:8px 0">${Object.keys(CR_KIND).map(k=>`<button class=w onclick="crFind('${k}')">Cari ${CR_KIND[k]}</button>`).join('')}</div>`;return}
+ el.innerHTML=`<div class=card style="text-align:center"><b>${CR_KIND[L.kind]}</b>${L.code?`<br><small>Kode room:</small><br><b style="font-size:26px;letter-spacing:4px;color:#ffd24a">${crEsc(L.code)}</b>`:''}<p style="margin:8px 0"><b>${L.names.length}/${L.need} pemain</b></p><small>${L.names.map(crEsc).join(' · ')}</small><p id=crWait style="margin:8px 0"></p><div class=row style="justify-content:center">${L.code&&L.host?'<button class=y onclick="crStartRoom()">Mulai (slot kosong diisi AI)</button>':''}<button class=r onclick="crCancel()">Batal</button></div></div>`;crTickWait()}
+function crTickWait(){const e=document.getElementById('crWait'),L=CR_L;if(!e||!L)return;e.innerHTML=L.deadline?`Mencari pemain… <b>${Math.max(0,Math.ceil((L.deadline-crNow())/1000))}s</b><br><small>Setelah itu slot kosong diisi AI.</small>`:`<small>${L.host?'Bagikan kode ke teman, lalu tekan Mulai.':'Menunggu pembuat room menekan Mulai.'}</small>`}
+setInterval(crTickWait,500);
+function crRefreshStatus(){const s=document.getElementById('crNetStatus');if(!s)return;s.textContent=CR_ONLINE_STATUS==='connected'?'🟢 Terhubung':CR_ONLINE_STATUS==='connecting'?'🟡 Menghubungkan…':'🔴 Offline';s.style.color=CR_ONLINE_STATUS==='connected'?'#5dffad':'#ffd24a'}
+let CR_CONNECTING=null;
+function crConnect(){if(CR_SOCKET&&CR_SOCKET.connected)return Promise.resolve();if(CR_CONNECTING)return CR_CONNECTING;
+ CR_CONNECTING=(async()=>{if(!CR_ONLINE.serverUrl)throw Error('Alamat server belum diisi (buka Pengaturan server).');CR_ONLINE_STATUS='connecting';crRefreshStatus();
+ await crLoadScript(CR_ONLINE.serverUrl.replace(/\/$/,'')+'/socket.io/socket.io.js');if(!window.io)throw Error('Server belum dapat dijangkau.');
+ if(CR_SOCKET)CR_SOCKET.disconnect();const so=CR_SOCKET=io(CR_ONLINE.serverUrl,{transports:['websocket','polling'],auth:{guestId:crGuest()}});crBind(so);
+ await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('Server tidak menjawab. Coba lagi sebentar.')),20000);so.on('connect',()=>{clearTimeout(t);ok()})})})()
+ .catch(e=>{CR_ONLINE_STATUS='offline';crRefreshStatus();throw e}).finally(()=>CR_CONNECTING=null);return CR_CONNECTING}
+async function crSend(ev,data){if(S.pre.length!==5)return alert('Pilih tepat 5 Robol di menu Robol & Tim terlebih dahulu.');try{await crConnect()}catch(e){return alert(e.message||'Gagal terhubung ke server.')}CR_SOCKET.emit(ev,{...data,name:S.name,loadout:crLoadout()})}
+const crFind=kind=>crSend('find',{kind});
+const crCreateRoom=kind=>crSend('room:create',{kind});
+function crJoinRoom(){const code=document.getElementById('crRoomCode').value.trim().toUpperCase();if(!code)return alert('Masukkan kode room.');crSend('room:join',{code})}
+const crStartRoom=()=>CR_SOCKET&&CR_SOCKET.emit('room:start');
+function crCancel(){CR_L=null;if(CR_SOCKET)CR_SOCKET.emit('cancel');crPlayBox()}
+function crLobbyExit(){if(CR_L&&!CR_M)crCancel()}
+function crAbort(msg){if(!CR_M&&!CR_L)return;const had=CR_M;CR_M=null;CR_L=null;if(had){crStop();G=null;onlinePage()}else crPlayBox();alert(msg)}
+function crExit(){if(CR_M&&!confirm('Keluar dari pertandingan online? Kamu tidak mendapat hadiah.'))return;CR_M=null;if(CR_SOCKET)CR_SOCKET.emit('match:leave');lobby()}
+function crHub(){crStop();G=null;onlinePage()}
+function crBind(so){
+ so.on('connect',()=>{CR_ONLINE_STATUS='connected';crRefreshStatus()});
+ so.on('disconnect',()=>{CR_ONLINE_STATUS='offline';crRefreshStatus();crAbort('Koneksi ke server terputus.')});
+ so.on('lobby:state',m=>{CR_L={...m,off:m.serverNow-Date.now()};if(!document.getElementById('crPlay')&&!G)onlinePage();else crPlayBox()});
+ so.on('err',m=>alert(m.message));
+ so.on('match:start',m=>{CR_L=null;crStop();CR_M={id:m.matchId,slot:m.slot,kind:m.kind,off:0,sent:''};
+  const all=m.players.map((p,j)=>{const o=np(j===m.slot?S.name:p.name,j===m.slot?1:0);o.mc={id:p.mc.id,lv:p.mc.lv};return o});
+  const order=[m.slot,...all.map((x,j)=>j).filter(j=>j!==m.slot)];
+  G={mode:'on',kind:m.kind,phase:'wait',round:1,sp:1,slot:m.slot,seats:all,ps:order.map(j=>all[j]),opp:null};qa('play')});
+ so.on('round:start',m=>{if(crMine(m))crPrep(m)});
+ so.on('battle:begin',m=>{if(crMine(m))crBegin(m)});
+ so.on('round:result',m=>{if(crMine(m))crResult(m)});
+ so.on('rift:state',m=>{if(crMine(m))crRift(m)});
+ so.on('match:over',m=>{if(crMine(m))crOver(m)});
 }
-function crAbort(msg){if(!CR_M)return;CR_M=null;crStop();G=null;onlinePage();alert(msg||'Pertandingan dibatalkan.')}
-function crExit(){if(CR_M&&!confirm('Keluar dari pertandingan online?'))return;crLeaveRoom();lobby()}
-function crHub(){crStop();G=null;onlinePage();const el=document.getElementById('crRoomInfo');if(el)el.innerHTML='<small>Masih di room. Tekan <b>Siap bertanding</b> untuk tanding ulang.</small>'}
-/* ---- fase susun: memakai layar yang sama dengan mode 8 pemain ---- */
-function crSync(list){list.forEach((p,j)=>{const o=G.ps[j===G.slot?0:1];o.hp=p.hp;o.al=p.hp>0?1:0})}
-function crPrep(m){crStop();const M=CR_M,h=G.ps[0];M.off=m.serverNow-Date.now();M.deadline=m.deadline;M.sent='';M.res=null;M.mine=null;
- G.round=m.round;crSync(m.players);G.phase='prep';G.sel=null;G.eqp=null;G.u=null;G.eqc=G.round%3==0&&G.round%6?shf(Object.keys(EQ)).slice(0,3):null;
+/* ---- fase susun: layar yang sama dengan mode 8 pemain ---- */
+const crBossP=b=>({n:'👹 Titan-Prime',hp:Math.ceil(b.hp),max:b.max,al:1,h:0,mc:{id:2,lv:8},sy:{}});
+function crSyncP(m){m.players.forEach((p,j)=>{const o=G.seats[j];o.hp=p.hp;o.al=p.al?1:0;o.n=j===G.slot?o.n:p.name});if(m.boss)G.boss=crBossP(m.boss)}
+function crPrep(m){crStop();const M=CR_M,h=G.ps[0];M.off=m.serverNow-Date.now();M.deadline=m.deadline;M.sent='';M.local=null;
+ G.round=m.round;crSyncP(m);G.opp=G.kind==='coop'?G.boss:m.opp<0?null:G.seats[m.opp];G.phase='prep';G.sel=null;G.eqp=null;G.u=null;G.eqc=G.round%3==0&&G.round%6?shf(Object.keys(EQ)).slice(0,3):null;
  G.t=Math.max(0,Math.ceil((M.deadline-crNow())/1000));roll(h);rp();
  G.iv=setInterval(()=>{if(!CR_M||G.phase!=='prep')return;G.t=Math.max(0,Math.ceil((M.deadline-crNow())/1000));const t=$('#tm');if(t)t.textContent='⏱ '+G.t+'s';if(G.t<=0)crLock()},500)}
 const crBoard=()=>{const h=G.ps[0];return{bd:h.bd.map(u=>u?{id:u.id,t:u.t,q:u.q||null}:null),mp:h.mp,sy:Object.keys(h.sy)}};
 function crDraft(){const M=CR_M;if(!M||G.phase!=='prep')return;const b=crBoard(),s=JSON.stringify(b);if(s===M.sent)return;M.sent=s;CR_SOCKET.emit('round:board',{matchId:M.id,round:G.round,board:b})}
+function crWaiting(t){A.innerHTML=`<div class="row sp2"><button class=g onclick="crExit()">← Keluar</button><b>Ronde ${G.round}</b></div>${lb()}<div class=card style="text-align:center">${t}</div>`}
 function crLock(){const M=CR_M;if(!M||G.phase!=='prep')return;clearInterval(G.iv);G.phase='locked';
  G.ps[0].bd.forEach(u=>u&&(S.use[u.id]=(S.use[u.id]||0)+1));sv();
- CR_SOCKET.emit('round:lock',{matchId:M.id,round:G.round,board:crBoard()});
- A.innerHTML=`<div class="row sp2"><button class=g onclick="crExit()">← Keluar</button><b>Ronde ${G.round}</b></div>${lb()}<div class=card style="text-align:center"><b>🔒 Susunan terkunci</b><br><small>Menunggu ${crEsc(G.opp.n)}…</small></div>`}
-/* ---- pertarungan: simulasi kanonik, slot 0 = sisi 1 ---- */
-function crBegin(m){crStop();const M=CR_M;M.startAt=m.startAt;M.off=m.serverNow-Date.now();G.round=m.round;crSync(m.players);G.phase='battle';G.k=0;G.sel=null;G.flip=G.slot===1;G.rng=crRng(m.seed);
- const sim=M.sim=m.players.map(p=>{const o=np(p.name);o.mc={id:p.loadout.mecha,lv:p.loadout.mechaLevel,last:p.mcLast};o.bd=p.board.bd.map(u=>u?{...u}:null);o.mp=p.board.mp;p.board.sy.forEach(k=>o.sy[k]=1);return o});
- G.u=[...mk(sim[0],1),...mk(sim[1],0)];m.players.forEach((p,j)=>{if(p.loadout.skin==='arSS')G.u.forEach(u=>{if(u.mc&&u.side===1-j&&u.pm)u.sk='arSS'})});deploy();
- A.innerHTML=`<div class="row sp2"><button class=g onclick="crExit()">← Keluar</button><b>Ronde ${G.round}</b><b id=tm>⏱ 3:00</b></div>${lb()}<small id=crSync style="display:block;text-align:center">Menyinkronkan…</small>${V.ok?'<div class=hud><i><b id=hb1></b></i><i class=e><b id=hb0></b></i></div><div class=st3d id=st3d></div>':''}<div class=stage style="margin-top:14px${V.ok?';display:none':''}"><div id=ar>${Array.from({length:40},(_,i)=>`<div class="c ${i<20?'e':'p'} ${(Math.floor(i/5)+i%5)%2?'k':''}"></div>`).join('')}<div id=ul></div></div></div>`;
+ crWaiting('<b>🔒 Susunan terkunci</b><br><small>Menunggu pemain lain…</small>');CR_SOCKET.emit('round:lock',{matchId:M.id,round:G.round,board:crBoard()})}
+/* ---- susunan unit: dipakai juga oleh server, jadi hasilnya identik ---- */
+/*ENGINE-SHARED-START*/
+function crUnits(kind,list,boss){const sim=list.map(p=>{const o=np(p.name);o.mc={id:p.mc.id,lv:p.mc.lv,last:p.mc.last};o.bd=p.bd.map(u=>u?{...u}:null);o.mp=p.mp;p.sy.forEach(k=>o.sy[k]=1);return o});
+ const skin=(us,p,side)=>{if(p.skin)us.forEach(u=>{if(u.mc&&u.side===side&&u.pm)u.sk=p.skin});return us};
+ if(kind==='coop'){const all=[],late=[];sim.forEach((o,j)=>skin(mk(o,1),list[j],1).forEach(u=>(all.concat(late).some(z=>z.x===u.x&&z.y===u.y)?late:all).push(u)));
+  late.forEach(u=>{let best=null;for(let y=4;y<8;y++)for(let x=0;x<5;x++)if(!all.some(z=>z.x===x&&z.y===y)){const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(!best||d<best[2])best=[x,y,d]}if(best){u.x=best[0];u.y=best[1];all.push(u)}});
+  const b=np('Boss');b.mc={id:2,lv:8};b.mp=17;[[2,4],[1,9],[3,4],[7,11,'rage'],[8,3],[11,10]].slice(0,boss.minions).forEach(([s,id,q])=>b.bd[s]={id,t:boss.tier,q});
+  const foes=mk(b,0),B=foes.find(u=>u.mc);B.hp=boss.hp;B.mh=boss.max;B.d=boss.dmg;G.u=[...all,...foes];G.bossUnit=B}
+ else G.u=[...skin(mk(sim[0],1),list[0],1),...skin(mk(sim[1],0),list[1],0)];
+ deploy();return sim}
+/*ENGINE-SHARED-END*/
+/* ---- pertarungan ---- */
+function crBegin(m){crStop();const M=CR_M;M.startAt=m.startAt;M.off=m.serverNow-Date.now();G.round=m.round;G.phase='battle';G.k=0;G.sel=null;G.flip=!!m.flip;G.rng=crRng(m.seed);
+ crUnits(G.kind,m.list,m.boss);
+ const vsName=G.kind==='coop'?'Tim vs Titan-Prime':'vs '+crEsc(m.list[m.flip?0:1].name);
+ A.innerHTML=`<div class="row sp2"><button class=g onclick="crExit()">← Keluar</button><b>${vsName}</b><b id=tm>⏱ 3:00</b></div>${lb()}<small id=crSync style="display:block;text-align:center">Bersiap…</small>${V.ok?'<div class=hud><i><b id=hb1></b></i><i class=e><b id=hb0></b></i></div><div class=st3d id=st3d></div>':''}<div class=stage style="margin-top:14px${V.ok?';display:none':''}"><div id=ar>${Array.from({length:40},(_,i)=>`<div class="c ${i<20?'e':'p'} ${(Math.floor(i/5)+i%5)%2?'k':''}"></div>`).join('')}<div id=ul></div></div></div>`;
  mountUnits();V.battle();dr();G.iv=setInterval(crPump,50)}
 /* kejar tick menurut jam server, jadi tab yang sempat tertunda tetap menyusul */
 function crPump(){const M=CR_M;if(!M||!G||G.phase!=='battle')return;const el=document.getElementById('crSync'),wait=M.startAt-crNow();
  if(wait>0){if(el)el.textContent='Pertarungan mulai dalam '+Math.ceil(wait/1000)+'…';return}
  const target=Math.floor(-wait/CR_TICK);let n=0;
- while(G&&G.phase==='battle'&&G.k<target&&n++<40){bt();if(G&&G.phase==='battle'&&G.k%CR_CHECK===0)CR_SOCKET.emit('battle:checkpoint',{matchId:M.id,round:G.round,tick:G.k,hash:crHash()})}
- if(el&&G&&G.phase==='battle')el.textContent='🔗 Sinkron dengan lawan'}
-function crEnd(win){const M=CR_M;if(!M)return;G.phase='res';const el=document.getElementById('crSync');if(el)el.textContent='Memverifikasi hasil…';
- M.mine={round:G.round,tick:G.k,hash:crHash(),winnerSlot:win?0:1,mcLast:M.sim.map(p=>p.mc.last??null)};CR_SOCKET.emit('battle:result',{matchId:M.id,...M.mine});crResult()}
-/* hasil ronde: HP ditentukan server */
-function crResult(){const M=CR_M,r=M&&M.res;if(!r||!M.mine||M.shown===r.round)return;M.shown=r.round;const h=G.ps[0],win=r.winnerSlot===G.slot;
- crSync(r.players);h.dia+=win?10:5;h.lw=win?1:0;if(win)qa('rw');
- ov(`<h2>${win?'✅':'❌'} Ronde ${r.round}</h2><p>${win?`Kamu menang! ${crEsc(G.opp.n)} ❤️ -${r.damage} · +10💎`:`Kamu kalah. ❤️ -${r.damage} · +5💎`}</p><small>❤️ Kamu ${h.hp} · Lawan ${G.opp.hp}</small>`,'Oke',()=>{})}
-function crOver(){const o=CR_M.over;crStop();CR_M=null;if(G){G.phase='res';clearInterval(G.iv)}
- const h=!o.verified?'⚠️ Hasil tidak sah':o.winnerSlot===G.slot?'🏆 Kamu juara!':'💥 Kamu kalah';
- ov(`<h2>${h}</h2><p>${crEsc(o.message)}</p>`,'Kembali ke Online Hub',crHub)}
+ while(G&&G.phase==='battle'&&G.k<target&&n++<40)bt();
+ if(el&&G&&G.phase==='battle')el.textContent='🔗 Sinkron dengan server'}
+function crEnd(win){G.phase='res';const el=document.getElementById('crSync');if(el)el.textContent='Menunggu pertarungan lain selesai…'}
+/* ---- hasil ronde: dihitung server ---- */
+function crResult(m){const h=G.ps[0],y=m.you;let n=0;while(G.phase==='battle'&&n++<1900)bt();clearInterval(G.iv);G.phase='res';
+ crSyncP(m);h.dia+=y.dia;h.lw=y.win?1:0;if(y.win)qa('rw');
+ const txt=G.kind==='coop'?(y.win?'Boss tumbang!':`${y.cleared?'Gelombang bersih, tapi boss masih berdiri.':`Tim tumbang. ❤️ -${y.damage}`}<br>👹 HP boss: ${Math.ceil(m.boss.hp)} / ${m.boss.max}`):y.bye?'Bye — menang otomatis.':y.win?'Kamu menang ronde ini!':`Kamu kalah. ❤️ -${y.damage}`;
+ ov(`<h2>${y.win||y.cleared?'✅':'❌'} Ronde ${m.round}</h2><p>${txt}<br>+${y.dia}💎</p><small>❤️ ${h.hp}${G.kind==='ffa8'?' · Pemain tersisa: '+G.seats.filter(p=>p.al).length+'/8':''}</small>`,'Oke',()=>{})}
+function crOver(m){const M=CR_M;CR_M=null;clearInterval(G&&G.iv);if(G)G.phase='res';const r=m.reward;
+ S.m++;if(m.win){S.w++;qa('mw')}S.coins+=r.coins;S.xp+=r.xp;sv();
+ const h=G.kind==='ffa8'?(m.rank===1?'🏆 JUARA!':'Peringkat #'+m.rank+' dari 8'):m.win?'🏆 Menang!':'💥 Kalah';
+ document.querySelectorAll('.ov').forEach(o=>o.remove());ov(`<h2>${h}</h2><p>${crEsc(m.message)}</p><p style="font-size:20px"><b>+${r.coins}🪙 · +${r.xp} XP</b></p>`,'Kembali ke Online Hub',crHub)}
 /* ---- Dimensi Rift bergiliran ---- */
-function crRift(m){crStop();const M=CR_M,h=G.ps[0],me=G.slot;G.phase='rift';G.round=m.round;crSync(m.players);
- const who=s=>G.ps[s===me?0:1];if(M.rift!==m.round){M.rift=m.round;M.got=-1;G.rt=''}
- const b=m.blocks.map((x,i)=>({k:x.k,v:x.v,t:x.t,p:x.p===null?null:who(x.p)}));
- const mi=m.blocks.findIndex(x=>x.p===me);if(mi>=0&&M.got<0){M.got=mi;G.rt=gain(h,b[mi])}
- G.rf={b,o:m.order.map(who),i:m.turn};rr();
- if(m.turn>=m.order.length)ov(`<h2>🌀 Dimensi Rift selesai</h2><p>Kamu mendapat:<br><b>${G.rt}</b></p>`,'Oke',()=>{})}
+function crRift(m){crStop();const M=CR_M,h=G.ps[0],me=G.slot;G.phase='rift';G.round=m.round;crSyncP(m);
+ if(M.rift!==m.round){M.rift=m.round;M.got=false;G.rt=''}
+ const b=m.blocks.map(x=>({k:x.k,v:x.v,t:x.t,p:x.p===null?null:G.seats[x.p]}));
+ const mi=m.blocks.findIndex(x=>x.p===me);if(mi>=0&&!M.got){M.got=true;G.rt=gain(h,b[mi])}
+ G.rf={b,o:m.order.map(s=>G.seats[s]),i:m.turn};rr();
+ if(m.turn>=m.order.length)ov(`<h2>🌀 Dimensi Rift selesai</h2><p>Kamu mendapat:<br><b>${G.rt||'-'}</b></p>`,'Oke',()=>{})}
 function crPick(i){const M=CR_M;if(M)CR_SOCKET.emit('rift:pick',{matchId:M.id,round:G.round,index:i})}
 /* ---------- LOBBY ---------- */
 function lobby(){clearInterval(G&&G.iv);G=null;document.querySelectorAll('.ov').forEach(o=>o.remove());
@@ -754,7 +774,7 @@ A.innerHTML=`<h1>CLASH ROBOL</h1><div class=scene><div class=cube>${['🤖','�
 <button class="w" onclick="sm()">▶ MAIN (8 pemain)</button><button class="w" style="background:linear-gradient(#19c7ff,#1454b8);box-shadow:0 4px 0 #08346f" onclick="onlinePage()">🌐 CLASH ROBOL ONLINE</button><button class=g onclick="chars()">🤖 Robol &amp; Tim</button><button class=g onclick="meca()">🦊 Mecha</button><button class=g onclick="shop()">🎰 Shop</button>
 <button class=g onclick="chal()">🏆 Challenge</button><button class=g onclick="quest()">📜 Quest</button><button class=g onclick="equip()">🧰 Equipment</button><button class=g onclick="prof()">👤 Profil</button><button class=g style="grid-column:1/3" onclick="synp()">🔗 Synergi</button></div>`;V.lobby()}
 function synp(){page('Synergi',`<div class=card><b>📖 Daftar Synergi</b><br><small>Synergi didapat dari pilihan di Dimensi Rift saat bertanding. Synergi yang sama tidak dapat ditumpuk.</small></div>`+Object.keys(SY).map(k=>`<div class=card><b>${SY[k].e} ${SY[k].n}</b><br><small>${SY[k].d}</small></div>`).join(''))}
-const page=(t,b)=>A.innerHTML=`<div class="row sp2"><button class=g onclick="lobby()">← Lobi</button><b>${t}</b><b>🪙 ${S.coins}</b></div>${b}`;
+const page=(t,b)=>A.innerHTML=`<div class="row sp2"><button class=g onclick="crLobbyExit();lobby()">← Lobi</button><b>${t}</b><b>🪙 ${S.coins}</b></div>${b}`;
 function chars(){page('Robol & Tim',`<div class=card><b>Preset tim: ${S.pre.length}/5 robol + Mecha ${MC[S.msel].n}</b><br><small>Hanya 5 robol terpilih yang muncul di toko saat bertanding.</small></div>`+R.map((r,i)=>{const o=S.own[i],p=S.pre.includes(i);return `<div class="card row sp2 ${o?'':'mut'}"><div class=mini>${ico(r)}<div><b>${r.n}</b> <small>${r.ro} · ${RN[r.ra]}</small><br><small>💎${r.c} · HP ${r.h} · ${r.ro=='support'&&r.tg=='ht'?'Heal':'DMG'} ${r.d} · Range ${r.r}${r.pa?'<br>'+r.pa:''}</small></div></div>${o?`<button class="${p?'r':'y'}" onclick="tp(${i})">${p?'Lepas':'Pakai'}</button>`:'<small>🔒 Gacha</small>'}</div>`}).join(''))}
 function tp(i){const k=S.pre.indexOf(i);if(k>=0)S.pre.splice(k,1);else if(S.pre.length<5)S.pre.push(i);else return alert('Maksimal 5 robol. Lepas salah satu dulu.');sv();chars()}
 const skc=o=>S.skn.arSS?`<div class="card row sp2" style="border-color:#ffb43a88"><div><span class=ssb>SS</span> <b>Skin Arthur — ${SK.arSS.n}</b><br><small>${SK.arSS.d}</small></div><div class=row><button ${!o||!skinFor(1)?'disabled':''} onclick="usk('')">${skinFor(1)?'Default':'✔ Default'}</button><button ${!o||skinFor(1)?'disabled':''} onclick="usk('arSS')">${skinFor(1)?'✔ SS ⚡':'SS ⚡'}</button><button class=g onclick="mview(1,'arSS')">👁 360°</button></div></div>`:'';
@@ -801,6 +821,7 @@ function cq(k,q,r){S.q[k]['c'+q]=1;S.coins+=r;sv();quest()}
 function fav(){let b=-1,n=0;for(const i in S.use)if(S.use[i]>n){n=S.use[i];b=i}return b<0?'-':R[b].n}
 function prof(){page('Profil',`<div class=card><small>Nama</small><input value="${S.name}" maxlength=14 onchange="S.name=this.value||'Pemain';sv()"></div><div class=card>Level pemain: <b>${lvl()}</b> <small>(${S.xp%100}/100 XP)</small><br>Robol favorit: <b>${fav()}</b><br>Total pertandingan: <b>${S.m}</b><br>Win rate (juara 1): <b>${S.m?Math.round(S.w/S.m*100):0}%</b></div><div class=card><b>Mecha & skin dipakai</b><br>${MC[S.msel].e} ${MC[S.msel].n}${S.msel==1&&skinFor(1)?' <span class=ssb>SS</span> '+SK.arSS.n:' (default)'}<br><button class=g style="margin-top:6px" onclick="mview(S.msel)">👁 Lihat 360°</button></div>`)}
 /* ---------- GAME CORE ---------- */
+const crMax=()=>G&&G.mode=='on'&&G.kind=='coop'?9:10;
 const shf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const np=(n,h)=>({n,h,hp:100,dia:10,bd:Array(20).fill(null),bn:Array(8).fill(null),off:[],lw:1,al:1,pl:[],mc:{id:0,lv:1},mp:17,inv:[],sy:{}});
 const pool=p=>p.h?S.pre:p.pl;
@@ -809,7 +830,7 @@ function merge(p){let ch=1;while(ch){ch=0;const all=[];p.bd.forEach((u,i)=>u&&al
 for(const a of all){const cap=R[a[2].id].ro=='mage'&&p.sy&&p.sy.dark?4:3;if(a[2].t>=cap||(a[2].t==3&&all.some(x=>x[2].t==4)))continue;const m=all.filter(b=>b[2].id==a[2].id&&b[2].t==a[2].t);if(m.length>=3){const q=m.map(x=>x[2].q).find(x=>x);m.slice(0,3).forEach(x=>p[x[0]][x[1]]=null);p[m[0][0]][m[0][1]]={id:a[2].id,t:a[2].t+1,q};ch=1;break}}}}
 function buy(p,i){const id=p.off[i],f=p.bn.indexOf(null);if(id==null||f<0||p.dia<R[id].c)return 0;p.dia-=R[id].c;p.off[i]=null;p.bn[f]={id,t:1};merge(p);if(p.h)qa('buy');return 1}
 function ai(p){roll(p);for(let k=0;k<8;k++){const c=p.off.map((id,i)=>i).filter(i=>p.off[i]!=null&&R[p.off[i]].c<=p.dia);if(c.length)buy(p,c[rnd(c.length)]);else if(p.dia>=2&&k<4&&Math.random()<.6){p.dia-=2;roll(p)}else break}
-p.bn.forEach((u,i)=>{if(!u)return;const e=p.bd.map((x,j)=>x||j==p.mp?-1:j).filter(j=>j>=0);if(e.length&&p.bd.filter(x=>x).length<10){p.bd[e[rnd(e.length)]]=u;p.bn[i]=null}});
+p.bn.forEach((u,i)=>{if(!u)return;const e=p.bd.map((x,j)=>x||j==p.mp?-1:j).filter(j=>j>=0);if(e.length&&p.bd.filter(x=>x).length<crMax()){p.bd[e[rnd(e.length)]]=u;p.bn[i]=null}});
 if(G.round%3==0&&G.round%6)p.inv.push(shf(Object.keys(EQ))[0]);while(p.inv.length){const u=p.bd.filter(x=>x&&!x.q);if(!u.length)break;u[rnd(u.length)].q=p.inv.pop()}}
 function sm(){if(S.pre.length!=5)return alert('Pilih tepat 5 robol di menu Robol & Tim.');
 const sh=shf,mi=sh([0,1,2,3]),lvs=sh([1,2,3,4,5,6,7,8]),h=np('Kamu',1);h.mc={id:S.msel,lv:S.mlv[S.msel]||1};
@@ -829,7 +850,7 @@ for(let r=0;r<8;r++)for(let c=0;c<5;c++){const e=r<4,i=e?(3-r)*5+(4-c):(r-4)*5+c
 if(pl&&i==pl.mp)x=bot(MC[pl.mc.id],0,0,1);else if(u)x=bot(R[u.id],u.t,u.q);
 cells+=`<div class="c ${e?'e':'p'} ${(r+c)%2?'k':''} ${!e&&G.sel&&G.sel[0]=='bd'&&G.sel[1]==i?'sel':''}" ${e?'':`onclick="sl('bd',${i})"`}>${x?`<div class=sp>${x}</div>`:''}</div>`}
 const sel=G.sel&&h[G.sel[0]][G.sel[1]],bn=h.bn.map((u,i)=>`<div class="c ${G.sel&&G.sel[0]=='bn'&&G.sel[1]==i?'sel':''}" onclick="sl('bn',${i})">${u?`<div class=sp>${bot(R[u.id],u.t,u.q)}</div>`:''}</div>`).join('');
-A.innerHTML=`${G.mode=='on'?'<button class=g onclick="crExit()">← Keluar</button>':''}<div class="row sp2"><b>Ronde ${G.round}</b><b id=tm>⏱ ${G.t}s</b><b>💎 ${h.dia}</b><b>❤️ ${h.hp}</b><b>🤖 ${h.bd.filter(x=>x).length}/10</b></div><small>Lawan: ${o?o.n+' ❤️'+o.hp+' · Mecha '+MC[o.mc.id].n+' Lv'+o.mc.lv:'— (bye)'} · Mecha kamu: ${MC[h.mc.id].n} Lv${h.mc.lv}</small>
+A.innerHTML=`${G.mode=='on'?'<button class=g onclick="crExit()">← Keluar</button>':''}<div class="row sp2"><b>Ronde ${G.round}</b><b id=tm>⏱ ${G.t}s</b><b>💎 ${h.dia}</b><b>❤️ ${h.hp}</b><b>🤖 ${h.bd.filter(x=>x).length}/${crMax()}</b></div><small>Lawan: ${o?o.n+' ❤️'+o.hp+(o.max?'/'+o.max:'')+' · Mecha '+MC[o.mc.id].n+' Lv'+o.mc.lv:'— (bye)'} · Mecha kamu: ${MC[h.mc.id].n} Lv${h.mc.lv}</small>
 ${lb()}${V.ok?'<div class=st3d id=st3d></div><div id=inf></div>':`<div class=stage><div id=ar>${cells}</div></div>`}
 ${G.eqc?`<div class=card><b>Pilih equipment</b><div class=row>${G.eqc.map(k=>`<button class=y onclick="G.ps[0].inv.push('${k}');G.eqc=null;rp()">${EQ[k].e} ${EQ[k].n}</button>`).join('')}</div><small>${G.eqc.map(k=>EQ[k].e+' '+EQ[k].d).join(' · ')}</small></div>`:''}
 ${Object.keys(h.sy).length?`<div class=card><b>Sinergi aktif</b><br><small>${Object.keys(h.sy).map(k=>SY[k].e+' <b>'+SY[k].n+'</b> — '+SY[k].d).join('<br>')}</small></div>`:''}${h.inv.length?`<div class=card><b>Equipment tersimpan</b> <small>(tap lalu tap robol)</small><div class=row>${h.inv.map((k,i)=>`<button class="${G.eqp&&G.eqi==i?'y':'g'}" onclick="eq(${i})">${EQ[k].e} ${EQ[k].n}</button>`).join('')}</div></div>`:''}${G.eqp?`<div class=card>Tap robol untuk memasang ${EQ[G.eqp].e} ${EQ[G.eqp].n}</div>`:''}
@@ -844,7 +865,7 @@ else if(G.sel){const[k0,i0]=G.sel,m0=k0=='bd'&&i0==h.mp;
 if(m0){if(k=='bd'&&!mm&&!h.bd[i])h.mp=i;G.sel=null}
 else if(mm)return;
 else if(k0==k&&i0==i)G.sel=null;
-else{if(k0=='bn'&&k=='bd'&&!h.bd[i]&&h.bd.filter(x=>x).length>=10){alert('Maksimal 10 robol di arena.');return}const t=h[k0][i0];h[k0][i0]=h[k][i];h[k][i]=t;G.sel=null}}
+else{if(k0=='bn'&&k=='bd'&&!h.bd[i]&&h.bd.filter(x=>x).length>=crMax()){alert('Maksimal '+crMax()+' robol di arena.');return}const t=h[k0][i0];h[k0][i0]=h[k][i];h[k][i]=t;G.sel=null}}
 else if(mm||h[k][i])G.sel=[k,i];rp()}
 function eq(i){const h=G.ps[0];if(G.eqp&&G.eqi==i)G.eqp=null;else{G.eqp=h.inv[i];G.eqi=i}rp()}
 function sell(){const h=G.ps[0],[k,i]=G.sel,u=h[k][i];h.dia+=R[u.id].c*3**(u.t-1);h[k][i]=null;G.sel=null;rp()}
@@ -859,7 +880,7 @@ function rift(){clearInterval(G.iv);G.phase='rift';G.rt='';const al=G.ps.filter(
 for(let i=0;i<4;i++)bl.push({k:'e',v:shf(Object.keys(EQ))[0]});for(let i=0;i<4;i++)bl.push({k:'u',v:rnd(R.length),t:Math.random()<.3?3:2});shf(SYK).slice(0,4).forEach(v=>bl.push({k:'s',v}));
 G.rf={b:shf(bl),o:shf(al).sort((a,b)=>b.hp-a.hp),i:0};rr();rnx()}
 function gain(p,b){let t;if(b.k=='e'){p.inv.push(b.v);t=EQ[b.v].e+' '+EQ[b.v].n}else if(b.k=='s'){p.sy[b.v]=1;t=SY[b.v].e+' '+SY[b.v].n}
-else{const u={id:b.v,t:b.t},f=p.bn.indexOf(null),e=p.bd.map((x,j)=>x||j==p.mp?-1:j).filter(j=>j>=0);if(f>=0)p.bn[f]=u;else if(e.length&&p.bd.filter(x=>x).length<10)p.bd[e[0]]=u;else p.dia+=R[u.id].c*3**(u.t-1);merge(p);t='★'+b.t+' '+R[b.v].n}return t}
+else{const u={id:b.v,t:b.t},f=p.bn.indexOf(null),e=p.bd.map((x,j)=>x||j==p.mp?-1:j).filter(j=>j>=0);if(f>=0)p.bn[f]=u;else if(e.length&&p.bd.filter(x=>x).length<crMax())p.bd[e[0]]=u;else p.dia+=R[u.id].c*3**(u.t-1);merge(p);t='★'+b.t+' '+R[b.v].n}return t}
 function rpk(p,i){const b=G.rf.b[i];b.p=p;const t=gain(p,b);if(p.h)G.rt=t}
 function rnx(){if(!G||G.phase!='rift')return;const r=G.rf,p=r.o[r.i];if(!p)return rend();if(p.h){rr();return}
 setTimeout(()=>{if(!G||G.phase!='rift')return;const f=r.b.map((b,i)=>i).filter(i=>!r.b[i].p),sc={};f.forEach(i=>{const b=r.b[i];sc[i]=(b.k=='s'?(p.sy[b.v]?1:5):b.k=='u'?(b.t==3?6:4):2)+rnd(4)});f.sort((a,c)=>sc[c]-sc[a]);rpk(p,f[0]);r.i++;rr();rnx()},750)}
