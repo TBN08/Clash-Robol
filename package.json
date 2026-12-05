@@ -1,0 +1,9 @@
+{
+  "name": "clash-robol-server",
+  "version": "0.6.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": { "start": "node index.js" },
+  "dependencies": { "socket.io": "^4.7.5" },
+  "engines": { "node": ">=18" }
+}
