@@ -1,9 +1,11 @@
 'use strict';
 const crypto = require('crypto');
-const RULES = 'cr-arena-1';
+const RULES = 'cr-full-1';
+const EQUIP = ['rage', 'winter', 'immortal', 'invis', 'clone', 'heal', 'vampire'];
+const SYNERGY = ['tanker', 'fight', 'angry', 'true', 'titan', 'dark', 'boss', 'spectre'];
 
 function createGameServer(io, opt = {}) {
-  const cfg = { prepMs: 60000, countdownMs: 3000, tickMs: 100, maxTicks: 1800, graceMs: 30000, resultWaitMs: 60000, ...opt };
+  const cfg = { prepMs: 45000, lockGraceMs: 5000, pauseMs: 7000, riftMs: 20000, countdownMs: 3000, tickMs: 100, maxTicks: 1800, graceMs: 30000, resultWaitMs: 60000, ...opt };
   const rooms = new Map();
   const queues = { pvp1: [], coop: [] };
 
@@ -11,7 +13,7 @@ function createGameServer(io, opt = {}) {
   const roomOf = s => rooms.get(s.data.room);
   const send = (room, ev, data) => room.members.forEach(m => m.socket.emit(ev, data));
   const view = r => ({ code: r.code, mode: r.mode, players: r.members.length, capacity: 2,
-    status: r.match ? r.match.phase : 'menunggu', members: r.members.map(m => ({ name: m.name, ready: !!m.loadout })) });
+    status: r.match ? 'bertanding' : 'menunggu', members: r.members.map(m => ({ name: m.name, ready: !!m.loadout })) });
   const sync = r => send(r, 'room:state', view(r));
 
   function cleanLoadout(l) {
@@ -42,63 +44,117 @@ function createGameServer(io, opt = {}) {
     endMatch(room);
   }
   function finish(room, verified, winnerSlot, message) {
-    send(room, 'battle:over', { matchId: room.match.id, verified, winnerSlot, message });
+    send(room, 'match:over', { matchId: room.match.id, verified, winnerSlot, message });
     endMatch(room);
   }
+  const hps = match => match.players.map(p => ({ hp: p.hp }));
+  const later = (match, fn, ms) => { clearTimeout(match.timer); match.timer = setTimeout(fn, ms); };
+  const pickOne = a => a[crypto.randomInt(a.length)];
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const emptyBoard = () => ({ bd: Array(20).fill(null), mp: 17, sy: [] });
 
-  function startArena(room) {
-    const match = room.match = { id: crypto.randomUUID(), phase: 'arena',
-      players: room.members.map(m => ({ name: m.name, loadout: m.loadout, layout: defaultLayout(), locked: false })),
-      checks: new Map(), results: [null, null] };
-    const deadline = Date.now() + cfg.prepMs;
-    const loadouts = match.players.map(p => ({ name: p.name, loadout: p.loadout }));
-    send(room, 'battle:started', { matchId: match.id, loadouts, protocol: RULES });
-    room.members.forEach((m, slot) => m.socket.emit('arena:start', {
-      matchId: match.id, slot, deadline, serverNow: Date.now(),
-      players: match.players.map(p => ({ name: p.name, loadout: p.loadout, layout: p.layout })) }));
-    match.timer = setTimeout(() => beginBattle(room), cfg.prepMs);
+  function cleanBoard(b) {
+    if (!b || !Array.isArray(b.bd) || b.bd.length !== 20 || !int(b.mp, 0, 19) || b.bd[b.mp]) return null;
+    if (!Array.isArray(b.sy) || !b.sy.every(k => SYNERGY.includes(k)) || new Set(b.sy).size !== b.sy.length) return null;
+    const bd = [];
+    for (const u of b.bd) {
+      if (u === null) { bd.push(null); continue; }
+      if (!u || !int(u.id, 0, 16) || !int(u.t, 1, 4) || !(u.q === null || EQUIP.includes(u.q))) return null;
+      bd.push({ id: u.id, t: u.t, q: u.q });
+    }
+    if (bd.filter(Boolean).length > 10) return null;
+    return { bd, mp: b.mp, sy: [...b.sy] };
+  }
+
+  function startMatch(room) {
+    const match = room.match = { id: crypto.randomUUID(), phase: 'wait', round: 0,
+      players: room.members.map(m => ({ name: m.name, loadout: m.loadout, hp: 100, mcLast: null, board: emptyBoard(), locked: false })) };
+    room.members.forEach((m, slot) => m.socket.emit('match:start', {
+      matchId: match.id, slot, players: match.players.map(p => ({ name: p.name, loadout: p.loadout })) }));
+    nextRound(room);
     sync(room);
+  }
+
+  function nextRound(room) {
+    const match = room.match;
+    if (!match) return;
+    match.round++;
+    if (match.round % 6 === 0) return startRift(room);
+    match.phase = 'prep';
+    match.players.forEach(p => { p.locked = false; });
+    const now = Date.now();
+    send(room, 'round:start', { matchId: match.id, round: match.round, serverNow: now, deadline: now + cfg.prepMs, players: hps(match) });
+    later(match, () => beginBattle(room), cfg.prepMs + cfg.lockGraceMs);
+  }
+
+  function boardChange(socket, d, lock) {
+    const room = roomOf(socket), match = room && room.match;
+    if (!match || match.phase !== 'prep' || !d || d.matchId !== match.id || d.round !== match.round) return;
+    const me = match.players[room.members.findIndex(m => m.socket === socket)];
+    if (!me || me.locked) return;
+    const board = cleanBoard(d.board);
+    if (board) me.board = board;
+    else socket.emit('battle:error', { message: 'Susunan arena tidak valid.' });
+    if (lock) me.locked = true;
+    if (match.players.every(p => p.locked)) beginBattle(room);
   }
 
   function beginBattle(room) {
     const match = room.match;
-    if (!match || match.phase !== 'arena') return;
-    clearTimeout(match.timer);
+    if (!match || match.phase !== 'prep') return;
     match.phase = 'battle';
+    match.checks = new Map();
+    match.results = [null, null];
     const now = Date.now();
-    send(room, 'battle:begin', { matchId: match.id, seed: crypto.randomBytes(4).readUInt32BE(0),
-      serverNow: now, startAt: now + cfg.countdownMs, tickMs: cfg.tickMs,
-      players: match.players.map(p => ({ name: p.name, loadout: p.loadout, layout: p.layout })) });
     match.startAt = now + cfg.countdownMs;
-    match.timer = setTimeout(() => abort(room, 'Waktu verifikasi habis. Pertandingan dibatalkan.'),
+    send(room, 'battle:begin', { matchId: match.id, round: match.round, seed: crypto.randomBytes(4).readUInt32BE(0),
+      serverNow: now, startAt: match.startAt,
+      players: match.players.map(p => ({ name: p.name, loadout: p.loadout, board: p.board, mcLast: p.mcLast, hp: p.hp })) });
+    later(match, () => abort(room, 'Waktu verifikasi habis. Pertandingan dibatalkan.'),
       cfg.countdownMs + cfg.maxTicks * cfg.tickMs + cfg.graceMs);
-    sync(room);
   }
 
-  function arenaChange(socket, data, lock) {
-    const room = roomOf(socket), match = room && room.match;
-    if (!match || match.phase !== 'arena' || !data || data.matchId !== match.id) return;
-    const slot = room.members.findIndex(m => m.socket === socket);
-    const me = match.players[slot];
-    const layout = cleanLayout(data.layout);
-    if (!me) return;
-    if (!layout || me.locked) {
-      socket.emit('arena:self', { matchId: match.id, layout: me.layout, locked: me.locked });
-      if (!layout) socket.emit('battle:error', { message: 'Susunan arena tidak valid.' });
-      return;
-    }
-    me.layout = layout;
-    me.locked = !!lock;
-    room.members[1 - slot].socket.emit('arena:opponent', { matchId: match.id, layout, locked: me.locked });
-    if (match.players.every(p => p.locked)) beginBattle(room);
+  function roundDone(room, result) {
+    const match = room.match, loser = 1 - result.winnerSlot;
+    const damage = 2 * Math.min(match.round, 20);
+    match.players[loser].hp = Math.max(0, match.players[loser].hp - damage);
+    match.players.forEach((p, i) => { p.mcLast = result.mcLast[i]; });
+    match.phase = 'between';
+    send(room, 'round:result', { matchId: match.id, round: match.round, winnerSlot: result.winnerSlot, damage, players: hps(match) });
+    if (match.players[loser].hp <= 0) return finish(room, true, result.winnerSlot, 'Base HP lawan habis pada ronde ' + match.round + '.');
+    later(match, () => nextRound(room), cfg.pauseMs);
   }
 
-  /* pesan battle hanya diterima dari anggota match yang sedang bertarung, dan tidak lebih cepat dari jam server */
-  function battleContext(socket, data) {
+  function startRift(room) {
+    const match = room.match;
+    const blocks = [];
+    for (let i = 0; i < 4; i++) blocks.push({ k: 'e', v: pickOne(EQUIP) });
+    for (let i = 0; i < 4; i++) blocks.push({ k: 'u', v: crypto.randomInt(17), t: crypto.randomInt(10) < 3 ? 3 : 2 });
+    shuffle([...SYNERGY]).slice(0, 4).forEach(v => blocks.push({ k: 's', v }));
+    shuffle(blocks).forEach(b => { b.p = null; });
+    const order = shuffle([0, 1]).sort((a, b) => match.players[b].hp - match.players[a].hp);
+    match.phase = 'rift';
+    match.rift = { blocks, order, turn: 0 };
+    riftTurn(room);
+  }
+  function riftTurn(room) {
+    const match = room.match, r = match.rift;
+    send(room, 'rift:state', { matchId: match.id, round: match.round, blocks: r.blocks, order: r.order, turn: r.turn, players: hps(match) });
+    if (r.turn >= r.order.length) { match.phase = 'between'; return later(match, () => nextRound(room), cfg.pauseMs); }
+    later(match, () => riftTake(room, r.blocks.indexOf(pickOne(r.blocks.filter(b => b.p === null)))), cfg.riftMs);
+  }
+  function riftTake(room, index) {
+    const r = room.match.rift;
+    r.blocks[index].p = r.order[r.turn];
+    r.turn++;
+    riftTurn(room);
+  }
+
+  function battleContext(socket, d) {
     const room = roomOf(socket), match = room && room.match;
-    if (!match || match.phase !== 'battle' || !data || data.matchId !== match.id) return null;
-    if (!int(data.tick, 1, cfg.maxTicks) || typeof data.hash !== 'string' || data.hash.length > 16) return null;
-    if (Date.now() + 2000 < match.startAt + data.tick * cfg.tickMs) return null;
+    if (!match || match.phase !== 'battle' || !d || d.matchId !== match.id || d.round !== match.round) return null;
+    if (!int(d.tick, 1, cfg.maxTicks) || typeof d.hash !== 'string' || d.hash.length > 16) return null;
+    if (Date.now() + 2000 < match.startAt + d.tick * cfg.tickMs) return null;
     return { room, match, slot: room.members.findIndex(m => m.socket === socket) };
   }
   const DESYNC = 'Simulasi kedua perangkat berbeda (desync). Pertandingan tidak dihitung.';
@@ -164,16 +220,24 @@ function createGameServer(io, opt = {}) {
       if (!room) return socket.emit('battle:error', { message: 'Masuk room terlebih dahulu.' });
       if (room.match) return;
       if (room.mode !== 'pvp1') return socket.emit('battle:error', { message: 'Pertarungan Co-op Boss tersedia di v0.8.' });
-      if (!d || !d.loadout || d.loadout.rules !== RULES) return socket.emit('battle:error', { message: 'Versi game tidak cocok. Pakai file v0.6.' });
+      if (!d || !d.loadout || d.loadout.rules !== RULES) return socket.emit('battle:error', { message: 'Versi game tidak cocok. Muat ulang halaman untuk memakai v0.7.' });
       const loadout = cleanLoadout(d.loadout);
       if (!loadout) return socket.emit('battle:error', { message: 'Susunan tim tidak valid.' });
       room.members.find(m => m.socket === socket).loadout = loadout;
       sync(room);
-      if (room.members.length === 2 && room.members.every(m => m.loadout)) startArena(room);
+      if (room.members.length === 2 && room.members.every(m => m.loadout)) startMatch(room);
     });
 
-    socket.on('arena:update', d => arenaChange(socket, d, false));
-    socket.on('arena:lock', d => arenaChange(socket, d, true));
+    socket.on('round:board', d => boardChange(socket, d, false));
+    socket.on('round:lock', d => boardChange(socket, d, true));
+    socket.on('rift:pick', d => {
+      const room = roomOf(socket), match = room && room.match;
+      if (!match || match.phase !== 'rift' || !d || d.matchId !== match.id || d.round !== match.round) return;
+      const r = match.rift;
+      if (r.order[r.turn] !== room.members.findIndex(m => m.socket === socket)) return;
+      if (!int(d.index, 0, r.blocks.length - 1) || r.blocks[d.index].p !== null) return;
+      riftTake(room, d.index);
+    });
 
     socket.on('battle:checkpoint', d => {
       const c = battleContext(socket, d);
@@ -186,15 +250,12 @@ function createGameServer(io, opt = {}) {
     socket.on('battle:result', d => {
       const c = battleContext(socket, d);
       if (!c || !int(d.winnerSlot, 0, 1) || c.match.results[c.slot]) return;
-      c.match.results[c.slot] = { tick: d.tick, hash: d.hash, winnerSlot: d.winnerSlot };
+      if (!Array.isArray(d.mcLast) || d.mcLast.length !== 2 || !d.mcLast.every(v => v === null || int(v, 1, 999))) return;
+      c.match.results[c.slot] = { tick: d.tick, hash: d.hash, winnerSlot: d.winnerSlot, mcLast: [...d.mcLast] };
       const [a, b] = c.match.results;
-      if (!a || !b) {
-        clearTimeout(c.match.timer);
-        c.match.timer = setTimeout(() => abort(c.room, 'Lawan tidak mengirim hasil. Pertandingan dibatalkan.'), cfg.resultWaitMs);
-        return;
-      }
-      if (a.tick !== b.tick || a.hash !== b.hash || a.winnerSlot !== b.winnerSlot) return finish(c.room, false, null, DESYNC);
-      finish(c.room, true, a.winnerSlot, 'Hasil terverifikasi: kedua perangkat menghitung pertarungan yang sama.');
+      if (!a || !b) return later(c.match, () => abort(c.room, 'Lawan tidak mengirim hasil. Pertandingan dibatalkan.'), cfg.resultWaitMs);
+      if (JSON.stringify(a) !== JSON.stringify(b)) return finish(c.room, false, null, DESYNC);
+      roundDone(c.room, a);
     });
 
     socket.on('disconnect', () => leave(socket));

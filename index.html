@@ -658,10 +658,10 @@ const crGuest=()=>{let id=localStorage.getItem('cr2_guest_id');if(!id){id='guest
 const crLoadScript=(src)=>new Promise((resolve,reject)=>{if(document.querySelector('script[data-crsrc="'+src+'"]'))return resolve();const x=document.createElement('script');x.src=src;x.dataset.crsrc=src;x.onload=resolve;x.onerror=reject;document.head.appendChild(x)});
 function onlinePage(){
  const guest=crGuest(),identity=CR_SESSION?.user?.email||S.name||'Pemain';
- page('Clash Robol Online v0.6',`<div class="card" style="border-color:#21cfff88"><b>🌐 ONLINE HUB</b><p style="margin-top:6px">Pilih Guest untuk bermain cepat atau masuk dengan akun permanen. Progres Single Player tetap tersimpan di perangkat ini.</p><div class="row sp2"><span>Status koneksi</span><b id="crNetStatus" style="color:#ffd24a">Belum terhubung</b></div><small id="crNetDetail">Server cloud belum dikonfigurasi.</small></div>
+ page('Clash Robol Online v0.7',`<div class="card" style="border-color:#21cfff88"><b>🌐 ONLINE HUB</b><p style="margin-top:6px">Pilih Guest untuk bermain cepat atau masuk dengan akun permanen. Progres Single Player tetap tersimpan di perangkat ini.</p><div class="row sp2"><span>Status koneksi</span><b id="crNetStatus" style="color:#ffd24a">Belum terhubung</b></div><small id="crNetDetail">Server cloud belum dikonfigurasi.</small></div>
  <div class="card"><b>👤 Identitas pemain</b><p style="margin:6px 0">${identity}</p><small>Guest ID: ${guest.slice(0,22)}…</small><p style="margin-top:8px"><button class="g" onclick="crConnect()">Hubungkan ke server</button></p></div>
  <div class="card"><b>🔐 Akun permanen</b><input id="crEmail" type="email" placeholder="Email" autocomplete="email" style="margin:7px 0"><input id="crPassword" type="password" placeholder="Password (min. 6 karakter)" autocomplete="current-password"><div class="row" style="margin-top:8px"><button onclick="crAuth('login')">Login</button><button class="g" onclick="crAuth('signup')">Daftar akun</button><button class="g" onclick="crAuth('logout')">Logout</button></div><small id="crAuthMsg">Guest tidak perlu email atau password.</small></div>
- <div class="card"><b>🎮 Mode online</b><div class="row" style="margin-top:8px"><button onclick="crQueue('pvp1')">Cari PvP 1 vs 1</button><button onclick="crQueue('coop')">Cari Co-op Boss</button></div><div class="row" style="margin-top:8px"><input id="crRoomCode" maxlength="8" placeholder="Kode room"><button class="g" onclick="crCreateRoom('pvp1')">Buat PvP</button><button class="g" onclick="crJoinRoom()">Gabung</button></div><div class="row" style="margin-top:8px"><button class="g" onclick="crCreateRoom('coop')">Buat Co-op</button><button class="g" onclick="crQueueLeave()">Batal cari</button><button class="g" onclick="crReady()">Siap bertanding</button><button class="g" onclick="crLeaveRoom()">Keluar room</button></div><div id="crRoomInfo" style="margin-top:8px"><small>Belum berada di room.</small></div><small style="display:block;margin-top:8px">v0.6: PvP 1 vs 1 sudah punya arena susun dan pertarungan sinkron. Co-op Boss menyusul di v0.8.</small></div>
+ <div class="card"><b>🎮 Mode online</b><div class="row" style="margin-top:8px"><button onclick="crQueue('pvp1')">Cari PvP 1 vs 1</button><button onclick="crQueue('coop')">Cari Co-op Boss</button></div><div class="row" style="margin-top:8px"><input id="crRoomCode" maxlength="8" placeholder="Kode room"><button class="g" onclick="crCreateRoom('pvp1')">Buat PvP</button><button class="g" onclick="crJoinRoom()">Gabung</button></div><div class="row" style="margin-top:8px"><button class="g" onclick="crCreateRoom('coop')">Buat Co-op</button><button class="g" onclick="crQueueLeave()">Batal cari</button><button class="g" onclick="crReady()">Siap bertanding</button><button class="g" onclick="crLeaveRoom()">Keluar room</button></div><div id="crRoomInfo" style="margin-top:8px"><small>Belum berada di room.</small></div><small style="display:block;margin-top:8px">v0.7: PvP 1 vs 1 memakai sistem yang sama dengan mode 8 pemain. Co-op Boss menyusul di v0.8.</small></div>
  <div class="card"><b>⚙️ Konfigurasi cloud</b><input id="crServerUrl" placeholder="https://server-kamu.example.com" value="${CR_ONLINE.serverUrl}" style="margin:7px 0"><button class="g" onclick="crSaveServerUrl()">Simpan alamat server</button><small style="display:block;margin-top:6px">Jangan masukkan Supabase service-role key di HTML. URL Supabase dan anon key dipasang setelah proyek cloud disiapkan.</small></div>`);
  crRefreshStatus();
 }
@@ -683,59 +683,70 @@ const el=document.getElementById('crRoomInfo');if(el)el.innerHTML+='<div><small>
 }
 function crQueueLeave(){if(!CR_SOCKET?.connected)return;CR_SOCKET.emit('queue:leave')}
 function crLeaveRoom(){CR_M=null;if(!CR_SOCKET?.connected)return;CR_SOCKET.emit('room:leave');const el=document.getElementById('crRoomInfo');if(el)el.textContent='Keluar dari room.';}
-/* ---------- ONLINE ARENA & BATTLE (v0.6) ---------- */
-const CR_RULES='cr-arena-1',CR_TICK=100,CR_CHECK=20;
+/* ---------- ONLINE PvP: sistem sama dengan mode 8 pemain (v0.7) ---------- */
+const CR_RULES='cr-full-1',CR_TICK=100,CR_CHECK=20;
 let CR_M=null;
 const crRng=seed=>{let a=seed>>>0;return n=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return Math.floor(((t^t>>>14)>>>0)/4294967296*n)}};
 /* sidik jari kondisi arena: harus identik di kedua perangkat */
 function crHash(){let h=2166136261;const s=G.k+'|'+G.u.map(u=>[u.side,u.x,u.y,Math.round(u.hp*1000),u.dead?1:0,u.st|0,u.cd|0].join(',')).join(';');for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
 const crNow=()=>Date.now()+(CR_M?CR_M.off:0);
 const crStop=()=>{clearInterval(G&&G.iv);document.querySelectorAll('.ov').forEach(o=>o.remove())};
+const crMine=m=>CR_M&&m.matchId===CR_M.id;
 function crBindArena(so){
-so.on('arena:start',m=>{crStop();CR_M={id:m.matchId,slot:m.slot,off:m.serverNow-Date.now(),deadline:m.deadline,players:m.players,my:m.players[m.slot].layout,op:m.players[1-m.slot].layout,opLocked:false,locked:false,sel:null,phase:'arena'};
- G={mode:'on',phase:'arena',round:1,sp:1,ps:[]};G.iv=setInterval(crClock,250);crArena()});
-so.on('arena:opponent',m=>{if(!CR_M||m.matchId!==CR_M.id||CR_M.phase!=='arena')return;CR_M.op=m.layout;CR_M.opLocked=m.locked;crArena()});
-so.on('arena:self',m=>{if(!CR_M||m.matchId!==CR_M.id||CR_M.phase!=='arena')return;CR_M.my=m.layout;CR_M.locked=m.locked;crArena()});
-so.on('battle:begin',m=>{if(!CR_M||m.matchId!==CR_M.id)return;crBegin(m)});
-so.on('battle:over',m=>{if(!CR_M||m.matchId!==CR_M.id)return;CR_M.over=m;crFinal()});
-so.on('battle:aborted',m=>{if(!CR_M||m.matchId!==CR_M.id)return;crAbort(m.message)});
+so.on('match:start',m=>{crStop();CR_M={id:m.matchId,slot:m.slot,off:0,sent:''};
+ const ps=m.players.map((p,j)=>{const o=np(p.name,j===m.slot?1:0);o.mc={id:p.loadout.mecha,lv:p.loadout.mechaLevel};return o});
+ G={mode:'on',phase:'wait',round:1,sp:1,slot:m.slot,ps:[ps[m.slot],ps[1-m.slot]],opp:ps[1-m.slot]};qa('play')});
+so.on('round:start',m=>{if(crMine(m))crPrep(m)});
+so.on('battle:begin',m=>{if(crMine(m))crBegin(m)});
+so.on('round:result',m=>{if(crMine(m)){CR_M.res=m;crResult()}});
+so.on('rift:state',m=>{if(crMine(m))crRift(m)});
+so.on('match:over',m=>{if(crMine(m)){CR_M.over=m;crOver()}});
+so.on('battle:aborted',m=>{if(crMine(m))crAbort(m.message)});
 }
-function crAbort(msg){if(!CR_M||CR_M.phase==='done')return;CR_M=null;crStop();G=null;onlinePage();alert(msg||'Pertandingan dibatalkan.')}
-function crExit(){crLeaveRoom();lobby()}
-function crHub(){CR_M=null;crStop();G=null;onlinePage();const el=document.getElementById('crRoomInfo');if(el)el.innerHTML='<small>Masih di room. Tekan <b>Siap bertanding</b> untuk tanding ulang.</small>'}
-function crClock(){const t=document.getElementById('tm');if(t&&CR_M&&CR_M.phase==='arena')t.textContent='⏱ '+Math.max(0,Math.ceil((CR_M.deadline-crNow())/1000))+'s'}
-function crArena(){const M=CR_M,me=M.players[M.slot],op=M.players[1-M.slot];let cells='';
- const at=(pl,lay,i)=>{if(i===lay.mecha)return bot(MC[pl.loadout.mecha],0,0,1);const k=lay.robol.indexOf(i);return k<0?'':bot(R[pl.loadout.robol[k]],1)};
- for(let r=0;r<8;r++)for(let c=0;c<5;c++){const e=r<4,i=e?(3-r)*5+(4-c):(r-4)*5+c,x=at(e?op:me,e?M.op:M.my,i);
- cells+=`<div class="c ${e?'e':'p'} ${(r+c)%2?'k':''} ${!e&&M.sel===i?'sel':''}" ${e?'':`data-p="${i}" onclick="crTap(${i})"`}>${x?`<div class=sp>${x}</div>`:''}</div>`}
- A.innerHTML=`<div class="row sp2"><button class=g onclick="crExit()">← Keluar</button><b>Arena Online</b><b id=tm></b></div>
- <div class="card row sp2"><b>${crEsc(op.name)}</b><small>${MC[op.loadout.mecha].n} Lv${op.loadout.mechaLevel} · ${M.opLocked?'🔒 sudah mengunci':'sedang menyusun…'}</small></div>
- <div class=stage><div id=ar>${cells}</div></div>
- <div class="card"><b>Kamu: ${crEsc(me.name)}</b><br><small>${M.locked?'Susunan terkunci. Menunggu lawan…':'Tap Robol atau Mecha, lalu tap petak tujuan (hijau). Lawan melihat perubahan secara langsung.'}</small></div>
- <button class=y style="width:100%" ${M.locked?'disabled':''} onclick="crLock()">${M.locked?'🔒 Terkunci':'Kunci susunan ▶'}</button>`;crClock()}
-function crTap(i){const M=CR_M;if(!M||M.phase!=='arena'||M.locked)return;const L=M.my,used=p=>p===L.mecha||L.robol.includes(p);
- if(M.sel===null){if(used(i))M.sel=i}else if(M.sel===i)M.sel=null;else{const sw=p=>p===M.sel?i:p===i?M.sel:p;M.my={mecha:sw(L.mecha),robol:L.robol.map(sw)};M.sel=null;CR_SOCKET.emit('arena:update',{matchId:M.id,layout:M.my})}crArena()}
-function crLock(){const M=CR_M;if(!M||M.phase!=='arena'||M.locked)return;M.locked=true;M.sel=null;CR_SOCKET.emit('arena:lock',{matchId:M.id,layout:M.my});crArena()}
-function crPlayer(p){const o=np(p.name),l=p.loadout;o.mc={id:l.mecha,lv:l.mechaLevel};o.mp=p.layout.mecha;l.robol.forEach((id,k)=>o.bd[p.layout.robol[k]]={id,t:1});return o}
-/* simulasi selalu kanonik: pemain slot 0 = sisi 1, slot 1 = sisi 0 */
-function crBuild(m,slot){const ps=m.players.map(crPlayer);G={mode:'on',phase:'battle',round:1,sp:1,k:0,flip:slot===1,rng:crRng(m.seed),ps:[ps[slot],ps[1-slot]],opp:ps[1-slot]};
- G.u=[...mk(ps[0],1),...mk(ps[1],0)];m.players.forEach((p,j)=>{const u=G.u.find(z=>z.mc&&z.side===1-j);if(u&&p.loadout.skin==='arSS'&&p.loadout.mecha===1)u.sk='arSS'});deploy()}
-function crBegin(m){crStop();const M=CR_M;M.phase='battle';M.startAt=m.startAt;M.off=m.serverNow-Date.now();M.players=m.players;M.mine=null;M.over=null;
- crBuild(m,M.slot);
- A.innerHTML=`<div class="row sp2"><button class=g onclick="crExit()">← Keluar</button><b>${crEsc(m.players[1-M.slot].name)}</b><b id=tm>⏱ 3:00</b></div><div class="card" style="text-align:center"><small id=crSync>Menyinkronkan pertarungan…</small></div>${V.ok?'<div class=hud><i><b id=hb1></b></i><i class=e><b id=hb0></b></i></div><div class=st3d id=st3d></div>':''}<div class=stage style="margin-top:14px${V.ok?';display:none':''}"><div id=ar>${Array.from({length:40},(_,i)=>`<div class="c ${i<20?'e':'p'} ${(Math.floor(i/5)+i%5)%2?'k':''}"></div>`).join('')}<div id=ul></div></div></div>`;
+function crAbort(msg){if(!CR_M)return;CR_M=null;crStop();G=null;onlinePage();alert(msg||'Pertandingan dibatalkan.')}
+function crExit(){if(CR_M&&!confirm('Keluar dari pertandingan online?'))return;crLeaveRoom();lobby()}
+function crHub(){crStop();G=null;onlinePage();const el=document.getElementById('crRoomInfo');if(el)el.innerHTML='<small>Masih di room. Tekan <b>Siap bertanding</b> untuk tanding ulang.</small>'}
+/* ---- fase susun: memakai layar yang sama dengan mode 8 pemain ---- */
+function crSync(list){list.forEach((p,j)=>{const o=G.ps[j===G.slot?0:1];o.hp=p.hp;o.al=p.hp>0?1:0})}
+function crPrep(m){crStop();const M=CR_M,h=G.ps[0];M.off=m.serverNow-Date.now();M.deadline=m.deadline;M.sent='';M.res=null;M.mine=null;
+ G.round=m.round;crSync(m.players);G.phase='prep';G.sel=null;G.eqp=null;G.u=null;G.eqc=G.round%3==0&&G.round%6?shf(Object.keys(EQ)).slice(0,3):null;
+ G.t=Math.max(0,Math.ceil((M.deadline-crNow())/1000));roll(h);rp();
+ G.iv=setInterval(()=>{if(!CR_M||G.phase!=='prep')return;G.t=Math.max(0,Math.ceil((M.deadline-crNow())/1000));const t=$('#tm');if(t)t.textContent='⏱ '+G.t+'s';if(G.t<=0)crLock()},500)}
+const crBoard=()=>{const h=G.ps[0];return{bd:h.bd.map(u=>u?{id:u.id,t:u.t,q:u.q||null}:null),mp:h.mp,sy:Object.keys(h.sy)}};
+function crDraft(){const M=CR_M;if(!M||G.phase!=='prep')return;const b=crBoard(),s=JSON.stringify(b);if(s===M.sent)return;M.sent=s;CR_SOCKET.emit('round:board',{matchId:M.id,round:G.round,board:b})}
+function crLock(){const M=CR_M;if(!M||G.phase!=='prep')return;clearInterval(G.iv);G.phase='locked';
+ G.ps[0].bd.forEach(u=>u&&(S.use[u.id]=(S.use[u.id]||0)+1));sv();
+ CR_SOCKET.emit('round:lock',{matchId:M.id,round:G.round,board:crBoard()});
+ A.innerHTML=`<div class="row sp2"><button class=g onclick="crExit()">← Keluar</button><b>Ronde ${G.round}</b></div>${lb()}<div class=card style="text-align:center"><b>🔒 Susunan terkunci</b><br><small>Menunggu ${crEsc(G.opp.n)}…</small></div>`}
+/* ---- pertarungan: simulasi kanonik, slot 0 = sisi 1 ---- */
+function crBegin(m){crStop();const M=CR_M;M.startAt=m.startAt;M.off=m.serverNow-Date.now();G.round=m.round;crSync(m.players);G.phase='battle';G.k=0;G.sel=null;G.flip=G.slot===1;G.rng=crRng(m.seed);
+ const sim=M.sim=m.players.map(p=>{const o=np(p.name);o.mc={id:p.loadout.mecha,lv:p.loadout.mechaLevel,last:p.mcLast};o.bd=p.board.bd.map(u=>u?{...u}:null);o.mp=p.board.mp;p.board.sy.forEach(k=>o.sy[k]=1);return o});
+ G.u=[...mk(sim[0],1),...mk(sim[1],0)];m.players.forEach((p,j)=>{if(p.loadout.skin==='arSS')G.u.forEach(u=>{if(u.mc&&u.side===1-j&&u.pm)u.sk='arSS'})});deploy();
+ A.innerHTML=`<div class="row sp2"><button class=g onclick="crExit()">← Keluar</button><b>Ronde ${G.round}</b><b id=tm>⏱ 3:00</b></div>${lb()}<small id=crSync style="display:block;text-align:center">Menyinkronkan…</small>${V.ok?'<div class=hud><i><b id=hb1></b></i><i class=e><b id=hb0></b></i></div><div class=st3d id=st3d></div>':''}<div class=stage style="margin-top:14px${V.ok?';display:none':''}"><div id=ar>${Array.from({length:40},(_,i)=>`<div class="c ${i<20?'e':'p'} ${(Math.floor(i/5)+i%5)%2?'k':''}"></div>`).join('')}<div id=ul></div></div></div>`;
  mountUnits();V.battle();dr();G.iv=setInterval(crPump,50)}
 /* kejar tick menurut jam server, jadi tab yang sempat tertunda tetap menyusul */
 function crPump(){const M=CR_M;if(!M||!G||G.phase!=='battle')return;const el=document.getElementById('crSync'),wait=M.startAt-crNow();
  if(wait>0){if(el)el.textContent='Pertarungan mulai dalam '+Math.ceil(wait/1000)+'…';return}
  const target=Math.floor(-wait/CR_TICK);let n=0;
- while(G&&G.phase==='battle'&&G.k<target&&n++<40){bt();if(G&&G.phase==='battle'&&G.k%CR_CHECK===0)CR_SOCKET.emit('battle:checkpoint',{matchId:M.id,tick:G.k,hash:crHash()})}
- if(el&&G&&G.phase==='battle')el.textContent='🔗 Sinkron · tick '+G.k}
-function crEnd(win){const M=CR_M;if(!M)return;M.phase='wait';M.mine={tick:G.k,hash:crHash(),winnerSlot:win?0:1};
- const el=document.getElementById('crSync');if(el)el.textContent='Memverifikasi hasil dengan lawan…';
- CR_SOCKET.emit('battle:result',{matchId:M.id,...M.mine});crFinal()}
-function crFinal(){const M=CR_M;if(!M||!M.over)return;const o=M.over;if(o.verified&&!M.mine)return;M.phase='done';clearInterval(G.iv);G.phase='res';
- const h=!o.verified?'⚠️ Hasil tidak sah':o.winnerSlot===M.slot?'🏆 Menang!':'💥 Kalah';
+ while(G&&G.phase==='battle'&&G.k<target&&n++<40){bt();if(G&&G.phase==='battle'&&G.k%CR_CHECK===0)CR_SOCKET.emit('battle:checkpoint',{matchId:M.id,round:G.round,tick:G.k,hash:crHash()})}
+ if(el&&G&&G.phase==='battle')el.textContent='🔗 Sinkron dengan lawan'}
+function crEnd(win){const M=CR_M;if(!M)return;G.phase='res';const el=document.getElementById('crSync');if(el)el.textContent='Memverifikasi hasil…';
+ M.mine={round:G.round,tick:G.k,hash:crHash(),winnerSlot:win?0:1,mcLast:M.sim.map(p=>p.mc.last??null)};CR_SOCKET.emit('battle:result',{matchId:M.id,...M.mine});crResult()}
+/* hasil ronde: HP ditentukan server */
+function crResult(){const M=CR_M,r=M&&M.res;if(!r||!M.mine||M.shown===r.round)return;M.shown=r.round;const h=G.ps[0],win=r.winnerSlot===G.slot;
+ crSync(r.players);h.dia+=win?10:5;h.lw=win?1:0;if(win)qa('rw');
+ ov(`<h2>${win?'✅':'❌'} Ronde ${r.round}</h2><p>${win?`Kamu menang! ${crEsc(G.opp.n)} ❤️ -${r.damage} · +10💎`:`Kamu kalah. ❤️ -${r.damage} · +5💎`}</p><small>❤️ Kamu ${h.hp} · Lawan ${G.opp.hp}</small>`,'Oke',()=>{})}
+function crOver(){const o=CR_M.over;crStop();CR_M=null;if(G){G.phase='res';clearInterval(G.iv)}
+ const h=!o.verified?'⚠️ Hasil tidak sah':o.winnerSlot===G.slot?'🏆 Kamu juara!':'💥 Kamu kalah';
  ov(`<h2>${h}</h2><p>${crEsc(o.message)}</p>`,'Kembali ke Online Hub',crHub)}
+/* ---- Dimensi Rift bergiliran ---- */
+function crRift(m){crStop();const M=CR_M,h=G.ps[0],me=G.slot;G.phase='rift';G.round=m.round;crSync(m.players);
+ const who=s=>G.ps[s===me?0:1];if(M.rift!==m.round){M.rift=m.round;M.got=-1;G.rt=''}
+ const b=m.blocks.map((x,i)=>({k:x.k,v:x.v,t:x.t,p:x.p===null?null:who(x.p)}));
+ const mi=m.blocks.findIndex(x=>x.p===me);if(mi>=0&&M.got<0){M.got=mi;G.rt=gain(h,b[mi])}
+ G.rf={b,o:m.order.map(who),i:m.turn};rr();
+ if(m.turn>=m.order.length)ov(`<h2>🌀 Dimensi Rift selesai</h2><p>Kamu mendapat:<br><b>${G.rt}</b></p>`,'Oke',()=>{})}
+function crPick(i){const M=CR_M;if(M)CR_SOCKET.emit('rift:pick',{matchId:M.id,round:G.round,index:i})}
 /* ---------- LOBBY ---------- */
 function lobby(){clearInterval(G&&G.iv);G=null;document.querySelectorAll('.ov').forEach(o=>o.remove());
 A.innerHTML=`<h1>CLASH ROBOL</h1><div class=scene><div class=cube>${['🤖','🦊','🐲','👾'].map((e,i)=>`<i style="transform:rotateY(${i*90}deg) translateZ(45px)">${e}</i>`).join('')}</div></div>
@@ -811,14 +822,14 @@ function pair(){const a=G.ps.filter(p=>p.al),sh=shf,l=[...sh(a.filter(p=>p.lw)),
 function prep(){clearInterval(G.iv);G.phase='prep';G.t=45;G.sel=null;G.eqp=null;const h=G.ps[0];
 if(G.mode=='m'){G.pr=pair();const x=G.pr.find(z=>z.includes(h));G.opp=x.find(z=>z&&z!=h)||null;G.ps.forEach(p=>p.al&&!p.h&&ai(p));G.eqc=G.round%3==0&&G.round%6?shf(Object.keys(EQ)).slice(0,3):null}
 roll(h);rp();G.iv=setInterval(()=>{if(--G.t<=0)go();else{const t=$('#tm');if(t)t.textContent='⏱ '+G.t+'s'}},1000)}
-const lb=()=>{if(!G||G.mode!='m'||!G.ps)return '';const l=[...G.ps].sort((a,b)=>b.hp-a.hp);return `<div class=lb>${l.map((p,i)=>`<div class="${p.h?'me':''} ${p.al?'':'out'}"><span>${i+1}</span><em>${p.h?'Kamu':p.n}${p.al?'':' 💀'}</em><s>${MC[p.mc.id].e} ${MC[p.mc.id].n} Lv${p.mc.lv}</s><i><b style="width:${Math.max(0,Math.min(100,p.hp))}%"></b><u>${Math.max(0,p.hp)}</u></i></div>`).join('')}</div>`};
+const lb=()=>{if(!G||(G.mode!='m'&&G.mode!='on')||!G.ps)return '';const l=[...G.ps].sort((a,b)=>b.hp-a.hp);return `<div class=lb>${l.map((p,i)=>`<div class="${p.h?'me':''} ${p.al?'':'out'}"><span>${i+1}</span><em>${p.h?'Kamu':p.n}${p.al?'':' 💀'}</em><s>${MC[p.mc.id].e} ${MC[p.mc.id].n} Lv${p.mc.lv}</s><i><b style="width:${Math.max(0,Math.min(100,p.hp))}%"></b><u>${Math.max(0,p.hp)}</u></i></div>`).join('')}</div>`};
 const syx=h=>`<details class=card style="margin-top:6px"><summary><b>📖 Indeks Sinergi</b> <small>(${Object.keys(h.sy).length}/${Object.keys(SY).length} aktif)</small></summary><div style="margin-top:6px">${Object.keys(SY).map(k=>`<div style="padding:4px 0;border-top:1px solid #fff2;${h.sy[k]?'color:#8dffb0':'opacity:.85'}"><b>${SY[k].e} ${SY[k].n}</b> ${h.sy[k]?'✅ aktif':''}<br><small>${SY[k].d}</small></div>`).join('')}<small>Sinergi yang sama tidak dapat ditumpuk.</small></div></details>`;
 function rp(){const h=G.ps[0],o=G.opp;let cells='';
 for(let r=0;r<8;r++)for(let c=0;c<5;c++){const e=r<4,i=e?(3-r)*5+(4-c):(r-4)*5+c,pl=e?null:h,u=pl&&pl.bd[i];let x='';
 if(pl&&i==pl.mp)x=bot(MC[pl.mc.id],0,0,1);else if(u)x=bot(R[u.id],u.t,u.q);
 cells+=`<div class="c ${e?'e':'p'} ${(r+c)%2?'k':''} ${!e&&G.sel&&G.sel[0]=='bd'&&G.sel[1]==i?'sel':''}" ${e?'':`onclick="sl('bd',${i})"`}>${x?`<div class=sp>${x}</div>`:''}</div>`}
 const sel=G.sel&&h[G.sel[0]][G.sel[1]],bn=h.bn.map((u,i)=>`<div class="c ${G.sel&&G.sel[0]=='bn'&&G.sel[1]==i?'sel':''}" onclick="sl('bn',${i})">${u?`<div class=sp>${bot(R[u.id],u.t,u.q)}</div>`:''}</div>`).join('');
-A.innerHTML=`<div class="row sp2"><b>Ronde ${G.round}</b><b id=tm>⏱ ${G.t}s</b><b>💎 ${h.dia}</b><b>❤️ ${h.hp}</b><b>🤖 ${h.bd.filter(x=>x).length}/10</b></div><small>Lawan: ${o?o.n+' ❤️'+o.hp+' · Mecha '+MC[o.mc.id].n+' Lv'+o.mc.lv:'— (bye)'} · Mecha kamu: ${MC[h.mc.id].n} Lv${h.mc.lv}</small>
+A.innerHTML=`${G.mode=='on'?'<button class=g onclick="crExit()">← Keluar</button>':''}<div class="row sp2"><b>Ronde ${G.round}</b><b id=tm>⏱ ${G.t}s</b><b>💎 ${h.dia}</b><b>❤️ ${h.hp}</b><b>🤖 ${h.bd.filter(x=>x).length}/10</b></div><small>Lawan: ${o?o.n+' ❤️'+o.hp+' · Mecha '+MC[o.mc.id].n+' Lv'+o.mc.lv:'— (bye)'} · Mecha kamu: ${MC[h.mc.id].n} Lv${h.mc.lv}</small>
 ${lb()}${V.ok?'<div class=st3d id=st3d></div><div id=inf></div>':`<div class=stage><div id=ar>${cells}</div></div>`}
 ${G.eqc?`<div class=card><b>Pilih equipment</b><div class=row>${G.eqc.map(k=>`<button class=y onclick="G.ps[0].inv.push('${k}');G.eqc=null;rp()">${EQ[k].e} ${EQ[k].n}</button>`).join('')}</div><small>${G.eqc.map(k=>EQ[k].e+' '+EQ[k].d).join(' · ')}</small></div>`:''}
 ${Object.keys(h.sy).length?`<div class=card><b>Sinergi aktif</b><br><small>${Object.keys(h.sy).map(k=>SY[k].e+' <b>'+SY[k].n+'</b> — '+SY[k].d).join('<br>')}</small></div>`:''}${h.inv.length?`<div class=card><b>Equipment tersimpan</b> <small>(tap lalu tap robol)</small><div class=row>${h.inv.map((k,i)=>`<button class="${G.eqp&&G.eqi==i?'y':'g'}" onclick="eq(${i})">${EQ[k].e} ${EQ[k].n}</button>`).join('')}</div></div>`:''}${G.eqp?`<div class=card>Tap robol untuk memasang ${EQ[G.eqp].e} ${EQ[G.eqp].n}</div>`:''}
@@ -826,7 +837,7 @@ ${syx(h)}
 <small>Deck (maks 8) · Arena maks 10 robol · tap robol/Mecha lalu tap petak kosong untuk memindah</small><div class=bn style="margin-top:4px">${bn}</div>
 <div class="row sp2" style="margin:8px 0"><b>Toko</b>${sel?`<button class=r onclick="sell()">Jual +${R[sel.id].c*3**(sel.t-1)}💎</button>`:''}<button class=g ${h.dia<2?'disabled':''} onclick="rf()">🔄 Refresh 2💎</button></div>
 <div class=shop>${h.off.map((id,i)=>id==null?'<button class=g disabled>—</button>':`<button class=g ${h.dia<R[id].c||!h.bn.includes(null)?'disabled':''} onclick="by(${i})">${ico(R[id])}${R[id].n}<b>💎${R[id].c}</b></button>`).join('')}</div>
-<button style="width:100%;margin-top:12px" class=y onclick="go()">Siap — mulai battle ▶</button>`;V.prep()}
+<button style="width:100%;margin-top:12px" class=y onclick="go()">Siap — mulai battle ▶</button>`;V.prep();if(G.mode=='on')crDraft()}
 function sl(k,i){const h=G.ps[0];if(G.phase!='prep')return;const mm=k=='bd'&&i==h.mp;
 if(G.eqp){if(!mm&&h[k][i]){const o=h[k][i].q;h.inv.splice(G.eqi,1);if(o)h.inv.push(o);h[k][i].q=G.eqp;G.eqp=null}}
 else if(G.sel){const[k0,i0]=G.sel,m0=k0=='bd'&&i0==h.mp;
@@ -852,7 +863,7 @@ else{const u={id:b.v,t:b.t},f=p.bn.indexOf(null),e=p.bd.map((x,j)=>x||j==p.mp?-1
 function rpk(p,i){const b=G.rf.b[i];b.p=p;const t=gain(p,b);if(p.h)G.rt=t}
 function rnx(){if(!G||G.phase!='rift')return;const r=G.rf,p=r.o[r.i];if(!p)return rend();if(p.h){rr();return}
 setTimeout(()=>{if(!G||G.phase!='rift')return;const f=r.b.map((b,i)=>i).filter(i=>!r.b[i].p),sc={};f.forEach(i=>{const b=r.b[i];sc[i]=(b.k=='s'?(p.sy[b.v]?1:5):b.k=='u'?(b.t==3?6:4):2)+rnd(4)});f.sort((a,c)=>sc[c]-sc[a]);rpk(p,f[0]);r.i++;rr();rnx()},750)}
-function rick(i){const r=G.rf,p=r.o[r.i];if(!p||!p.h||r.b[i].p)return;rpk(p,i);r.i++;rr();rnx()}
+function rick(i){if(G.mode=='on')return crPick(i);const r=G.rf,p=r.o[r.i];if(!p||!p.h||r.b[i].p)return;rpk(p,i);r.i++;rr();rnx()}
 function rend(){rr();ov(`<h2>🌀 Dimensi Rift selesai</h2><p>Kamu mendapat:<br><b>${G.rt}</b></p><small>Lanjut ke ronde ${G.round+1}</small>`,'Lanjut',()=>{G.round++;prep()})}
 function rr(){const r=G.rf,cur=r.o[r.i];A.innerHTML=`<div class="row sp2"><b>🌀 Dimensi Rift</b><b>Ronde ${G.round}</b></div>${lb()}<div class=card><small>${cur?(cur.h?'<b>Giliran KAMU</b> — letakkan Mecha di satu block (tidak bisa diubah)':cur.n+' sedang memilih…'):'Semua sudah memilih'}<br>Urutan (HP terbanyak lebih dulu): ${r.o.map((p,j)=>`<span style="${j==r.i?'color:#ffd24a;font-weight:800':''}">${p.h?'Kamu':p.n}</span>`).join(' › ')}</small></div><div class=rift>${r.b.map((b,i)=>`<button class="${b.p?'g':''}" ${b.p||!cur||!cur.h?'disabled':''} onclick="rick(${i})"><b>${rbl(b)}</b><small>${rbd(b)}${b.k=='s'&&G.ps[0].sy[b.v]?' · ✔ sudah dimiliki (tidak menumpuk)':''}</small>${b.p?`<span>${MC[b.p.mc.id].e} ${b.p.h?'KAMU':b.p.n}</span>`:''}</button>`).join('')}</div>`}
 /* ---------- BATTLE ---------- */
@@ -876,7 +887,7 @@ return o}
 function deploy(){G.u.filter(u=>u.q=='clone').forEach(u=>{const f=[];for(let y=u.side?4:0;y<(u.side?8:4);y++)for(let x=0;x<5;x++)if(!G.u.some(z=>z.x==x&&z.y==y))f.push([x,y]);f.sort((a,b)=>Math.abs(a[0]-u.x)+Math.abs(a[1]-u.y)-Math.abs(b[0]-u.x)-Math.abs(b[1]-u.y));if(f.length){const c=nu(u.b,u.side,f[0][0],f[0][1],u.mh,u.d,u.t,null);c.cl=1;G.u.push(c)}});
 G.u.filter(u=>u.b.tp).forEach(u=>{const en=G.u.filter(e=>e.side!=u.side),t=en.find(e=>e.b.ro=='mage')||low(en);if(!t)return;const rows=u.side?[0,1,2,3]:[7,6,5,4];
 for(const y of rows){const x=[0,1,2,3,4].sort((a,b)=>Math.abs(a-t.x)-Math.abs(b-t.x)).find(x=>!G.u.some(z=>z!=u&&z.x==x&&z.y==y));if(x!=null){u.x=x;u.y=y;return}}});}
-function go(){if(G.phase!='prep')return;clearInterval(G.iv);G.phase='battle';G.k=0;const h=G.ps[0];
+function go(){if(G.phase!='prep')return;if(G.mode=='on')return crLock();clearInterval(G.iv);G.phase='battle';G.k=0;const h=G.ps[0];
 h.bd.forEach(u=>u&&(S.use[u.id]=(S.use[u.id]||0)+1));sv();
 G.u=[...mk(h,1),...(G.opp?mk(G.opp,0):[])];
 deploy();
