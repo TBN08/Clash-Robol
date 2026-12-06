@@ -161,6 +161,23 @@ h1{background:linear-gradient(#fff6b0,#ffc400 55%,#ff8a00);-webkit-background-cl
 @keyframes gcBeam{50%{opacity:.25;transform:translateX(-50%) scaleY(.4)}}@keyframes gcFlash{0%,100%{opacity:0}50%{opacity:1}}
 @media(max-height:650px){.gc-shell{min-height:0}.gc-scene{min-height:310px;max-height:55dvh}.gc-portrait{width:145px;height:145px}}
 
+@media (orientation:landscape) and (max-height:640px){
+#app{max-width:1000px;padding:6px max(10px,env(safe-area-inset-right)) 18px max(10px,env(safe-area-inset-left))}
+.card{margin:6px 0;padding:8px}
+#app:has(>.st3d){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:12px;align-items:start;max-width:none}
+#app:has(>.st3d)>*{grid-column:2}
+#app:has(>.st3d)>.st3d{grid-column:1;grid-row:1/span 80;position:sticky;top:6px;height:calc(100vh - 14px);height:calc(100dvh - 14px);max-height:none;aspect-ratio:auto;margin:0}
+#app:has(>.st3d)>.hud{grid-column:1;grid-row:1;margin:0 0 4px}
+#app:has(>.st3d)>.hud+.st3d{grid-row:2/span 80;height:calc(100vh - 28px);height:calc(100dvh - 28px)}
+#app:has(>.scene){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:14px;align-items:center;min-height:100vh;max-width:none}
+#app:has(>.scene)>h1{grid-column:1;grid-row:1;font-size:30px;margin:0;align-self:end}
+#app:has(>.scene)>.scene{grid-column:1;grid-row:2/span 20;height:auto;min-height:58vh;align-self:stretch}
+#app:has(>.scene)>:not(h1):not(.scene){grid-column:2}
+#app:has(>.scene) .menu{gap:6px;margin-top:4px}.menu button{padding:8px 6px;font-size:14px}.menu .w{padding:10px;font-size:17px}#app:has(>.scene)>.card{margin:4px 0}
+h1{font-size:30px}
+.ov>div{max-height:94vh;overflow:auto}
+#mv{height:min(340px,56vh)!important}
+}
 #ld{position:fixed;inset:0;z-index:99999;background:url(/loading.jpg) center top/cover no-repeat,linear-gradient(#1b3aa8,#0a1233);display:flex;flex-direction:column;justify-content:flex-end;padding:0 5% max(18px,env(safe-area-inset-bottom));transition:opacity .45s;color:#fff;font-family:inherit}@media (orientation:portrait){#ld{background-size:auto 48%,100% 100%;background-position:center 30%,0 0}}#ld.hide{opacity:0;pointer-events:none}#ld .lp{font-weight:900;font-size:20px;text-shadow:0 2px 6px #000;margin-bottom:6px}#ld .lp b{color:#ffd24a}#ld .lb{height:16px;border-radius:9px;background:#0a1233cc;border:2px solid #5a6fd0;overflow:hidden}#ld .lb i{display:block;height:100%;width:0;background:linear-gradient(#ffe45a,#ffa800);box-shadow:0 0 10px #ffc83a}#ld .lt{margin-top:10px;padding:8px 12px;border-radius:10px;background:#0a1233cc;border:1px solid #5a6fd088;font-size:13px;text-shadow:0 1px 3px #000}#ld .lt b{color:#ffd24a}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script></head><body><div id="app"></div><div id="ld"><div class="lp">Loading... <b id="ldp">0%</b></div><div class="lb"><i id="ldb"></i></div><div class="lt"><b>💡 Tips:</b> <span id="ldt"></span></div></div>
 <script>
@@ -168,7 +185,7 @@ const $=s=>document.querySelector(s),rnd=n=>Math.floor(Math.random()*n),A=$('#ap
 const LDT=['Gunakan kombinasi Robol dan Mecha untuk memenangkan pertarungan!','Sinergi dari Dimensi Rift bisa mengubah jalannya pertandingan.','Gabungkan 3 robol yang sama untuk menaikkan bintang.','Skin arena hanya mengubah setengah arena timmu, lawan ikut melihatnya.','Klaim Ticket Boss gratis setiap hari di Shop.','Simpan koin untuk gacha Robol dan Mecha.','Cari target utama tiap robol agar susunan tim lebih kuat.'];
 let LDTM=null;function ldRun(ms,first){const d=document.getElementById('ld');if(!d)return;clearInterval(LDTM);d.classList.remove('hide');d.style.display='';document.getElementById('ldt').textContent=LDT[Math.floor(Math.random()*LDT.length)];const t0=Date.now(),bar=document.getElementById('ldb'),pc=document.getElementById('ldp');
 LDTM=setInterval(()=>{let p=Math.min(1,(Date.now()-t0)/ms);const e=1-Math.pow(1-p,2.2);let v=Math.round(e*100);if(p>=1&&first&&document.readyState!='complete')v=99;bar.style.width=v+'%';pc.textContent=v+'%';if(p>=1&&v>=100||p>=1&&!first){clearInterval(LDTM);bar.style.width='100%';pc.textContent='100%';setTimeout(()=>{d.classList.add('hide');setTimeout(()=>{if(d.classList.contains('hide'))d.style.display='none'},500)},180)}},40)}
-ldRun(2200,1);if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+ldRun(2200,1);document.addEventListener('click',()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}},{once:true});if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 const IC={fighter:'⚔️',assassin:'🗡️',mage:'🔮',sniper:'🎯',tank:'🛡️',support:'💚'},RN=['Common','Rare','Epic','Legendary','Super Rare'];
 const R=[
 {n:'TBN',ro:'fighter',ra:0,c:2,d:15,h:100,r:1,k:'#4c8dff',fx:['s','💥','#8cf']},
