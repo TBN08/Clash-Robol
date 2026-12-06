@@ -234,7 +234,7 @@ const SK={arSS:{n:'Thunder Crimson',lb:'SS',d:'Skin SS Arthur: pedang bermuatan 
 const sv=()=>{try{localStorage.cr2=JSON.stringify(S)}catch(e){}};
 const QD=[['play','Main 1 pertandingan',1,50],['rw','Menangkan 3 ronde',3,80],['buy','Beli 5 robol',5,60]],QW=[['play','Main 5 pertandingan',5,200],['mw','Juara 1 pertandingan',1,300],['rw','Menangkan 20 ronde',20,250]];
 function qs(){const d=new Date().toDateString(),w=Math.floor(Date.now()/6048e5);if(S.q.dk!=d)S.q.d={};if(S.q.wk!=w)S.q.w={};S.q.dk=d;S.q.wk=w;S.q.d=S.q.d||{};S.q.w=S.q.w||{}}
-const SKM={galaxy:'/galaxy.mp3'},musicFor=id=>SKM[id]||'',musicPick=(mine,opp)=>SKM[mine]?mine:(SKM[opp]?opp:'');
+const SKM={galaxy:'/galaxy.mp3?v=2'},musicFor=id=>SKM[id]||'',musicPick=(mine,opp)=>SKM[mine]?mine:(SKM[opp]?opp:'');
 const AUD=new Audio();AUD.loop=true;AUD.preload='auto';AUD.volume=.55;let AUDS='';
 function musicSet(src){if(S.mute)src='';if(src===AUDS)return;AUDS=src;if(!src){AUD.pause();return}AUD.src=src;const p=AUD.play();if(p&&p.catch)p.catch(()=>{})}
 function musicAuto(){musicSet(G&&G.ps&&G.opp!==undefined?musicFor(musicPick(S.asel||'',G.opp&&G.opp.as||'')):musicFor(S.asel||''))}
