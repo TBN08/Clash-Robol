@@ -1,7 +1,8 @@
 'use strict';
 const crypto = require('crypto');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v082';
+const RULES = 'cr-v083';
+const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
 function createGameServer(io, opt = {}) {
@@ -47,6 +48,7 @@ function createGameServer(io, opt = {}) {
     if (!d || !d.loadout || d.loadout.rules !== RULES) { fail(socket, 'Versi game tidak cocok. Muat ulang halaman.'); return null; }
     if (!loadout) { fail(socket, 'Susunan tim tidak valid.'); return null; }
     socket.data.name = cleanName(d.name) || 'Pemain-' + rand(9000);
+    socket.data.as = AS_LIST.includes(d.ask) ? d.ask : '';
     socket.data.loadout = loadout;
     return loadout;
   }
@@ -103,7 +105,7 @@ function createGameServer(io, opt = {}) {
     seats.forEach((s, slot) => {
       if (!s.socket) return;
       s.socket.data.match = m;
-      s.socket.emit('match:start', { matchId: m.id, kind, slot, players: seats.map(x => ({ name: x.p.n, mc: { id: x.p.mc.id, lv: x.p.mc.lv } })) });
+      s.socket.emit('match:start', { matchId: m.id, kind, slot, players: seats.map(x => ({ name: x.p.n, as: x.socket ? (x.socket.data.as || '') : AS_LIST[rand(AS_LIST.length)], mc: { id: x.p.mc.id, lv: x.p.mc.lv } })) });
     });
     nextRound(m);
   }
