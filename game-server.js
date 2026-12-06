@@ -1,12 +1,12 @@
 'use strict';
 const crypto = require('crypto');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v08';
+const RULES = 'cr-v081';
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
 function createGameServer(io, opt = {}) {
-  const cfg = { searchMs: 30000, prepMs: 45000, lockGraceMs: 4000, pauseMs: 7000, riftMs: 15000, aiPickMs: 800,
-    countdownMs: 3000, tickMs: 100, coopHp: 35000, coopRounds: 12, ...opt };
+  const cfg = { searchMs: 30000, prepMs: 45000, lockGraceMs: 4000, pauseMs: 7000, riftMs: 45000, aiPickMs: 800,
+    countdownMs: 3000, tickMs: 100, coopHp: 40000, coopRounds: 12, ...opt };
   const E = loadEngine(cfg.gameFile);
   const queues = {}, rooms = new Map(), matches = new Set();
 
@@ -37,6 +37,11 @@ function createGameServer(io, opt = {}) {
   }
 
   /* ---------- antrean & room ---------- */
+  function noTicket(socket, kind, d) {
+    if (kind !== 'coop' || d.ticket === true) return false;
+    fail(socket, 'Butuh 1 Ticket Boss. Klaim gratis setiap hari di Shop.');
+    return true;
+  }
   function playerInfo(socket, d) {
     const loadout = cleanLoadout(d && d.loadout);
     if (!d || !d.loadout || d.loadout.rules !== RULES) { fail(socket, 'Versi game tidak cocok. Muat ulang halaman.'); return null; }
@@ -109,9 +114,9 @@ function createGameServer(io, opt = {}) {
   function endMatch(m) { clearTimeout(m.timer); matches.delete(m); humans(m).forEach(s => { s.socket.data.match = null; s.socket = null; }); }
 
   function rewardOf(kind, win, rank, round) {
-    if (kind === 'pvp1') return win ? { coins: 150, xp: 40 } : { coins: 50, xp: 15 };
-    if (kind === 'coop') return win ? { coins: 300, xp: 60 } : { coins: 60, xp: 20 };
-    return { coins: (9 - rank) * 20 + (rank === 1 ? 100 : 0), xp: 30 + (9 - rank) * 10 };
+    if (kind === 'pvp1') return win ? { coins: 100, xp: 40 } : { coins: 10, xp: 15 };
+    if (kind === 'coop') return win ? { coins: 250, xp: 60 } : { coins: 50, xp: 20 };
+    return { coins: rank === 1 ? 400 : (9 - rank) * 20, xp: 30 + (9 - rank) * 10 };
   }
   function dismiss(m, seat, win, rank, message) {
     const s = seat.socket;
@@ -243,7 +248,9 @@ function createGameServer(io, opt = {}) {
   }
   function riftTurn(m) {
     const r = m.rift;
-    humans(m).filter(s => s.p.al).forEach(s => s.socket.emit('rift:state', { matchId: m.id, round: m.round, blocks: r.blocks, order: r.order, turn: r.turn, ...state(m) }));
+    const picker = m.seats[r.order[r.turn]], now = Date.now();
+    const deadline = picker && picker.socket ? now + cfg.riftMs : null;
+    humans(m).filter(s => s.p.al).forEach(s => s.socket.emit('rift:state', { matchId: m.id, round: m.round, blocks: r.blocks, order: r.order, turn: r.turn, serverNow: now, deadline, ...state(m) }));
     if (r.turn >= r.order.length) { m.phase = 'between'; return later(m, () => nextRound(m), cfg.pauseMs); }
     const seat = m.seats[r.order[r.turn]];
     later(m, () => {
@@ -301,7 +308,7 @@ function createGameServer(io, opt = {}) {
 
     socket.on('find', d => {
       const kind = d && SIZE[d.kind] ? d.kind : 'pvp1';
-      if (!free() || !playerInfo(socket, d)) return;
+      if (!free() || !playerInfo(socket, d) || noTicket(socket, kind, d)) return;
       leaveLobby(socket);
       let L = queues[kind];
       if (!L) {
@@ -311,7 +318,7 @@ function createGameServer(io, opt = {}) {
       enterLobby(socket, L);
     });
     socket.on('room:create', d => {
-      if (!free() || !playerInfo(socket, d)) return;
+      if (!free() || !playerInfo(socket, d) || noTicket(socket, d.kind, d)) return;
       leaveLobby(socket);
       let code;
       do code = crypto.randomBytes(3).toString('hex').toUpperCase(); while (rooms.has(code));
@@ -323,7 +330,7 @@ function createGameServer(io, opt = {}) {
       if (!free() || !playerInfo(socket, d)) return;
       const L = rooms.get(String(d.code || '').toUpperCase());
       if (!L) return fail(socket, 'Room tidak ditemukan atau sudah mulai.');
-      if (L === socket.data.lobby) return;
+      if (L === socket.data.lobby || noTicket(socket, L.kind, d)) return;
       leaveLobby(socket);
       enterLobby(socket, L);
     });

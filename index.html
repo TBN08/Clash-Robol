@@ -184,14 +184,16 @@ const R=[
 {n:'Laura',ro:'support',ra:4,c:3,d:15,h:66,r:3,lu:1,pa:'1x per ronde menarik robol lawan terdekat ke dekat Laura',k:'#ff7ad9',fx:['p','🧲','#f9d']},
 {n:'Jane',ro:'support',ra:2,c:3,d:20,h:75,r:3,tg:'ht',mo:1,pa:'Peri penyembuh: heal hanya ke Mecha (B1/B2/B3: 20/60/180 HP)',k:'#ffe14a',fx:['p','✨','#ffe14a']}];
 R.forEach((r,i)=>{if(i<14&&r.n!='Hana'){r.d=+(r.d*1.5).toFixed(1);if(r.n!='Leon')r.h=Math.round(r.h*1.5)}});
+/* angka akhir hasil update keseimbangan */
+Object.entries({Easy:{h:110},Roket:{d:35},Ninja:{d:32},Wolked:{h:100,jp:1,pa:'Melompati robol lain, bahkan menyerang dari atasnya, untuk mengejar target utama (HP terendah)'},Xpruir:{d:20,h:140},Ferial:{d:21},Hongkyo:{h:80,d:25},Leon:{h:100,d:43},Shonjon:{h:200}}).forEach(([n,v])=>Object.assign(R.find(r=>r.n===n),v));
 const MC=[
-{n:'FireFox',e:'🦊',ro:'sniper',ra:0,d:26,di:26,h:45,hi:45,r:8,k:'#ff7a1a',fx:['p','🔥','#f80']},
+{n:'FireFox',e:'🦊',ro:'sniper',ra:0,d:30,di:30,h:45,hi:45,r:8,k:'#ff7a1a',fx:['p','🔥','#f80']},
 {n:'Arthur',e:'🦁',ro:'fighter',ra:1,d:15,di:15,h:178,hi:178,r:2,st:1,pa:'Setelah 4 serangan, serangan ke-5 stun 2 dtk (lalu hitung ulang)',k:'#4cb0ff',fx:['s','⚔️','#9df']},
 {n:'Hotsteal',e:'🦏',ro:'tank',ra:1,d:5,di:5,h:325,hi:325,r:1,k:'#9a9aa8',fx:['s','💥','#ccd']},
-{n:'Skylark',e:'🦅',ro:'support',ra:1,d:4,di:4,h:40,hi:40,r:3,hl:1,pa:'Tiap tim mengalahkan 3 lawan: heal 18% HP maks seluruh tim',k:'#5de0ff',fx:['p','💠','#6ef']},
+{n:'Skylark',e:'🦅',ro:'support',ra:1,d:4,di:4,h:40,hi:40,r:3,hl:1,pa:'Tiap tim mengalahkan 3 lawan: heal 23% HP maks seluruh tim',k:'#5de0ff',fx:['p','💠','#6ef']},
 {n:'Kuma',e:'🐻',ro:'tank',ra:1,d:13,di:13,h:158,hi:158,r:2,bf:1,pa:'Awal ronde: mode tank 4 dtk — DMG +200% & Range 4',k:'#b5651d',fx:['s','🐾','#fb7']},
 {n:'Andromeda',e:'🔱',ro:'sniper',ra:2,d:25,di:25,h:43,hi:43,r:4,ins:1,pa:'Tiap 2 ronde: tombak langsung mengalahkan 1 Sniper/Mage lawan',k:'#b36bff',fx:['p','🔱','#c9f']},
-{n:'Foks',e:'🛩️',ro:'sniper',ra:3,d:30,di:30,h:30,hi:30,r:6,fl:1,pa:'Tiap 3 ronde, saat sendirian: mode pesawat 4 dtk (tak bisa ditarget, serang 3 target)',k:'#ffd24a',fx:['p','✈️','#fe8']}];
+{n:'Foks',e:'🛩️',ro:'sniper',ra:3,d:35,di:35,h:30,hi:30,r:6,fl:1,pa:'Tiap 3 ronde, saat sendirian: mode pesawat 4 dtk (tak bisa ditarget, serang 3 target)',k:'#ffd24a',fx:['p','✈️','#fe8']}];
 const EQ={rage:{n:'Rage Spell',e:'😡',d:'+50% damage',t:'Sepanjang battle',x:'Damage serangan Robol naik 50% sejak awal battle.'},
 winter:{n:'Winter',e:'❄️',d:'Menyerang lagi 5 dtk setelah kalah',t:'5 detik',x:'Saat HP 0 Robol tidak langsung gugur: ia tetap menyerang selama 5 detik (tidak bisa ditargetkan) lalu gugur permanen.'},
 immortal:{n:'Immortal',e:'👼',d:'Hidup kembali sekali',t:'1 kali / battle',x:'Saat HP habis, Robol hidup kembali dengan HP penuh (sekali per battle).'},
@@ -199,10 +201,10 @@ invis:{n:'Invisible',e:'👻',d:'Menghilang 4 dtk di awal battle',t:'4 detik',x:
 clone:{n:'Klon',e:'🧬',d:'Menduplikasi robol',t:'Sepanjang battle',x:'Di awal battle muncul 1 klon di petak kosong terdekat dengan DMG & HP sama dengan aslinya. Klon tidak bisa menduplikasi lagi dan tidak dihitung batas 10 robol.',nw:1},
 heal:{n:'Heal',e:'🩹',d:'HP<50% → pulihkan 35%',t:'1 kali / battle',x:'Saat HP Robol turun di bawah 50%, Robol memulihkan 35% HP maksimalnya (sekali per battle).',nw:1},
 vampire:{n:'Vampire',e:'🧛',d:'Lifesteal 5% (+2%/kill, maks 15%)',t:'Sepanjang battle',x:'Serangan Robol menyembuhkan 5% dari damage. Setiap kill menambah lifesteal 2% (maksimal 15%).',nw:1}};
-const SY={tanker:{n:'Tanker',e:'🛡️',d:'Tank +50% HP · Tank B3 reduce dmg 20%'},fight:{n:'Fight',e:'🥊',d:'Fighter kebal 1 dtk (B3: 3 dtk)'},angry:{n:'Angry',e:'😠',d:'Sniper +25% dmg & range +1'},true:{n:'True',e:'✨',d:'Tim kebal stun & pantulan, abaikan reduce dmg'},titan:{n:'Titan',e:'🗿',d:'1 robol B3 jadi raksasa: HP&DMG +150%, splash'},dark:{n:'Dark',e:'🌑',d:'Mage bisa merge hingga B4 (maks 1 robol B4)'},boss:{n:'Boss',e:'👑',d:'Mecha membeku (tidak bergerak, tidak menyerang, tidak dapat diserang/ditargetkan) sampai semua robol kalah, lalu mulai bergerak & menyerang · Mecha +100% DMG&HP'},spectre:{n:'Spectre',e:'👻',d:'Mecha Tank/Fighter: butuh 1 robol Tank B3 + 1 robol Fighter B3. Mecha Sniper/Mage: butuh 1 robol Sniper B3 + 1 robol Mage B3. Keduanya bersatu jadi klon Mecha (100% DMG&HP Mecha), 1x per battle'}};
+const SY={tanker:{n:'Tanker',e:'🛡️',d:'Tank +50% HP · Tank B3 reduce dmg 20%'},fight:{n:'Fight',e:'🥊',d:'Fighter kebal 2 dtk (B3: 5 dtk)'},angry:{n:'Angry',e:'😠',d:'Sniper +50% dmg & range +1'},true:{n:'True',e:'✨',d:'Tim kebal stun & pantulan, abaikan reduce dmg'},titan:{n:'Titan',e:'🗿',d:'1 robol B3 jadi raksasa: HP&DMG +150%, splash'},dark:{n:'Dark',e:'🌑',d:'Mage bisa merge hingga B4 (maks 1 robol B4)'},boss:{n:'Boss',e:'👑',d:'Mecha membeku (tidak bergerak, tidak menyerang, tidak dapat diserang/ditargetkan) sampai semua robol kalah, lalu mulai bergerak & menyerang · Mecha +100% DMG&HP'},spectre:{n:'Spectre',e:'👻',d:'Mecha Tank/Fighter: butuh 1 robol Tank B3 + 1 robol Fighter B3. Mecha Sniper/Mage: butuh 1 robol Sniper B3 + 1 robol Mage B3. Keduanya bersatu jadi klon Mecha (100% DMG&HP Mecha), 1x per battle'}};
 const DMG=[2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40],AN=['Mecha','Nova','Zeta','Cyber','Titanus','Volt','Axiom'],M=[1,3,9,27,81];
 let S={};try{S=JSON.parse(localStorage.cr2)}catch(e){}
-S=Object.assign({coins:500,own:{0:1,1:1,2:1,3:1,4:1},pre:[0,1,2,3,4],mown:{0:1},mlv:{},msel:0,name:'Pemain',xp:0,m:0,w:0,tw:1,q:{},use:{},skn:{},sku:{}},S);
+S=Object.assign({coins:500,own:{0:1,1:1,2:1,3:1,4:1},pre:[0,1,2,3,4],mown:{0:1},mlv:{},msel:0,name:'Pemain',tb:0,tbd:'',xp:0,m:0,w:0,tw:1,q:{},use:{},skn:{},sku:{}},S);
 const SK={arSS:{n:'Thunder Crimson',lb:'SS',d:'Skin SS Arthur: pedang bermuatan listrik & slash petir 3D'}},skinFor=i=>i==1&&S.skn&&S.skn.arSS&&S.sku&&S.sku[1]=='arSS'?'arSS':'';
 const sv=()=>{try{localStorage.cr2=JSON.stringify(S)}catch(e){}};
 const QD=[['play','Main 1 pertandingan',1,50],['rw','Menangkan 3 ronde',3,80],['buy','Beli 5 robol',5,60]],QW=[['play','Main 5 pertandingan',5,200],['mw','Juara 1 pertandingan',1,300],['rw','Menangkan 20 ronde',20,250]];
@@ -562,7 +564,7 @@ if(u.b.au||u.b.ah){const am=new T.MeshBasicMaterial({color:u.b.ah?0x6dffb0:0xffd
 if(u.b.rd){const sm=new T.MeshBasicMaterial({color:0x44ccff,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending});s.sh=SP(.8,sm,1,1.2,1);s.sh.position.y=.7;s.W.add(s.sh);s.own.push(sm)}
 const hb=s.hb=new T.Group(),OW=vs(u)==1,bm=new T.MeshBasicMaterial({color:OW?0x03140a:0x2a0404,depthTest:false,toneMapped:false}),tm=new T.MeshBasicMaterial({color:OW?0x0c4a22:0x5a0a0a,depthTest:false,toneMapped:false}),fm=new T.MeshBasicMaterial({color:OW?0x1fe85a:0xff2222,depthTest:false,toneMapped:false}),bg=new T.Mesh(PLN(),bm),tk=new T.Mesh(PLN(),tm),fl=s.hf=new T.Mesh(PLN(),fm);
 bg.scale.set(1.2,.28,1);tk.scale.set(1.08,.18,1);tk.position.z=.0005;fl.scale.set(1,.14,1);fl.position.z=.001;bg.renderOrder=20;tk.renderOrder=20.5;fl.renderOrder=21;hb.add(bg,tk,fl);const cv=document.createElement('canvas');cv.width=128;cv.height=48;const tx=new T.CanvasTexture(cv),nm=new T.MeshBasicMaterial({map:tx,transparent:true,depthTest:false,toneMapped:false}),nt=new T.Mesh(PLN(),nm);nt.scale.set(.85,.32,1);nt.position.set(0,.3,.002);nt.renderOrder=22;hb.add(nt);s.hn={cv,tx,v:-1};s.own.push(nm,tx);hb.scale.setScalar(s.mc||u.ti?1.7:1.25);s.own.push(bm,tm,fm);V.hg.add(hb);V.u.set(u,s);V.ug.add(s.W)})}catch(e){console.error(e)}};
-V.dr=()=>{const h=[0,0,0,0];V.u.forEach((s,u)=>{s.tx=vx(u)-2;s.tz=vy(u)-3.5;if(u.hit){s.hit=.18;V.bs(s.W.position,'#fd6',5,2.5,1);u.hit=0}if(u.dead)s.dead=1;
+V.dr=()=>{const h=[0,0,0,0];V.u.forEach((s,u)=>{s.tx=vx(u)-2;s.tz=vy(u)-3.5;s.up=onTop(u)?1:0;if(u.hit){s.hit=.18;V.bs(s.W.position,'#fd6',5,2.5,1);u.hit=0}if(u.dead)s.dead=1;
 s.big=u.bf>0;s.tit=!!u.ti;s.fly=u.fy>0;const o=u.inv>0?.25:u.hp<=0?.5:u.fy>0?.6:u.cl?.8:1;if(o!=s.op){s.op=o;s.g.userData.mats.forEach(m=>{m.transparent=o<1;m.opacity=o;m.needsUpdate=true})}
 const r=Math.max(.001,Math.min(1,u.hp/u.mh));s.hf.scale.x=1*r;s.hf.position.x=-.5*(1-r);const hv=Math.ceil(Math.max(0,u.hp));if(s.hn&&s.hn.v!==hv){s.hn.v=hv;const c=s.hn.cv.getContext('2d');c.clearRect(0,0,128,48);c.font='bold 38px sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=7;c.strokeStyle='#000';c.strokeText(hv,64,26);c.fillStyle='#fff';c.fillText(hv,64,26);s.hn.tx.needsUpdate=true}s.stun=u.st>0&&!u.dead;
 if(s.stun&&!s.stn){const m=glow(0xffe36b);s.stn=TR(.3,.04,m);s.stn.rotation.x=PI/2;s.stn.position.y=s.mc?2.5:1.55;s.W.add(s.stn);s.own.push(m)}
@@ -627,10 +629,10 @@ if(s.dead){if(!s.dd){s.dd=.01;V.bs(W.position,'#9ff',16,3);V.bs(W.position,'#fa4
 W.position.x+=(s.tx-W.position.x)*k;W.position.z+=(s.tz-W.position.z)*k;
 const dx=s.tx-W.position.x,dz=s.tz-W.position.z,mv=Math.hypot(dx,dz)>.05;let fy=vs(u)?PI:0;if(mv)fy=Math.atan2(dx,dz);else if(s.atk>0&&s.fa!=null)fy=s.fa;
 let a=fy-W.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));W.rotation.y+=a*k;
-V.an(g,s.ph,mv);if(d.alt)d.alt(s.big,s.fly);s.fh=(s.fh||0)+((s.fly?1.6:0)-(s.fh||0))*k;g.position.y+=s.fh;W.scale.setScalar(W.scale.x+((s.big?1.4:1)*(s.mc||s.tit?.85:.75)-W.scale.x)*k);
+V.an(g,s.ph,mv);if(d.alt)d.alt(s.big,s.fly);s.fh=(s.fh||0)+((s.fly?1.6:0)+(s.up||0)-(s.fh||0))*k;g.position.y+=s.fh;W.scale.setScalar(W.scale.x+((s.big?1.4:1)*(s.mc||s.tit?.85:.75)-W.scale.x)*k);
 if(s.atk>0){s.atk-=dt*sp2;const p=Math.max(0,s.atk)/.3;d.ar.rotation.x=-Math.sin(p*PI)*2.1;g.position.z=Math.sin(p*PI)*.28}else g.position.z*=.8;
 if(s.hit>0){s.hit-=dt*sp2;if(!d.fl){d.fl=1;V.fm(g,1)}g.position.z=-.12*(s.hit/.18);if(s.sh)s.sh.material.opacity=.5*Math.max(0,s.hit/.18)}else if(d.fl){d.fl=0;V.fm(g,0);if(s.sh)s.sh.material.opacity=0}
-s.hb.position.set(W.position.x,s.mc||s.tit?2.4:1.2,W.position.z);s.hb.quaternion.copy(V.cam.quaternion);
+s.hb.position.set(W.position.x,(s.mc||s.tit?2.4:1.2)+(s.up||0),W.position.z);s.hb.quaternion.copy(V.cam.quaternion);
 if(s.stn){s.stn.visible=!!s.stun;s.stn.rotation.z+=dt*5}if(s.au)s.au.rotation.z+=dt;
 if(s.hop>0){s.hop-=dt;g.position.y=Math.abs(Math.sin(V.t*9))*.35}});
 for(let j=V.fl.length-1;j>=0;j--){const f=V.fl[j];f.t+=dt*sp2;const p=f.t/f.d;if(p>=1){f.end();V.fl.splice(j,1);continue}f.fn(p)}};
@@ -654,7 +656,7 @@ const ico=(b,mc)=>{if(V.ok)try{return `<img class="pt${mc?' mc':''}" data-ra=${b
 /* ---------- CLASH ROBOL ONLINE (v0.8) ---------- */
 const CR_ONLINE={serverUrl:localStorage.getItem('cr2_server_url')||(location.protocol.startsWith('http')?location.origin:''),supabaseUrl:'',supabaseAnonKey:''};
 let CR_SOCKET=null,CR_SESSION=null,CR_ONLINE_STATUS='offline',CR_M=null,CR_L=null;
-const CR_RULES='cr-v08',CR_TICK=100;
+const CR_RULES='cr-v081',CR_TICK=100;
 const CR_KIND={pvp1:'⚔️ PvP 1 vs 1',coop:'👹 Co-op Boss',ffa8:'🏟️ 8 Pemain'};
 const crGuest=()=>{let id=localStorage.getItem('cr2_guest_id');if(!id){id='guest_'+(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now());localStorage.setItem('cr2_guest_id',id)}return id};
 const crLoadScript=(src)=>new Promise((resolve,reject)=>{if(document.querySelector('script[data-crsrc="'+src+'"]'))return resolve();const x=document.createElement('script');x.src=src;x.dataset.crsrc=src;x.onload=resolve;x.onerror=reject;document.head.appendChild(x)});
@@ -671,12 +673,12 @@ function onlinePage(){
  page('Clash Robol Online',`<div class="card" style="border-color:#21cfff88"><b>👤 Nama pemain</b><input id="crNameIn" maxlength="14" value="${crEsc(S.name)}" onchange="crSetName(this.value)" style="margin:7px 0"><small>Nama ini yang dilihat pemain lain.</small><div class="row sp2" style="margin-top:8px"><span>Server</span><b id="crNetStatus">…</b></div></div>
  <div id="crPlay"></div>
  <details class="card"><summary><b>👥 Main bareng teman (kode room)</b></summary><div class="row" style="margin-top:8px"><button class=g onclick="crCreateRoom('pvp1')">Buat 1 vs 1</button><button class=g onclick="crCreateRoom('coop')">Buat Co-op</button><button class=g onclick="crCreateRoom('ffa8')">Buat 8 Pemain</button></div><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="crRoomCode" maxlength="6" placeholder="Kode room"><button onclick="crJoinRoom()">Gabung</button></div></details>
- <div class="card"><b>🎁 Hadiah online</b><br><small>1 vs 1: menang 150🪙 · kalah 50🪙<br>Co-op Boss: menang 300🪙 · kalah 60🪙<br>8 Pemain: juara 1 dapat 260🪙, makin tinggi peringkat makin besar<br>Semua mode juga memberi XP.</small></div>
+ <div class="card"><b>🎁 Hadiah online</b><br><small>1 vs 1: menang 100🪙 · kalah 10🪙<br>Co-op Boss: menang 250🪙 · kalah 50🪙 (masuk butuh 1🎟️ dari Shop)<br>8 Pemain: juara 1 dapat 400🪙, peringkat lain sesuai urutan<br>Semua mode juga memberi XP.</small></div>
  <details class="card"><summary><small>⚙️ Pengaturan server</small></summary><input id="crServerUrl" placeholder="https://server-kamu.example.com" value="${crEsc(CR_ONLINE.serverUrl)}" style="margin:7px 0"><button class="g" onclick="crSaveServerUrl()">Simpan alamat server</button></details>`);
  crPlayBox();crRefreshStatus();if(CR_ONLINE.serverUrl)crConnect().catch(()=>{})}
 function crSetName(v){S.name=crName(v)||'Pemain';sv();const e=document.getElementById('crNameIn');if(e)e.value=S.name}
 function crPlayBox(){const el=document.getElementById('crPlay');if(!el)return;const L=CR_L;
- if(!L){el.innerHTML=`<div class=menu style="margin:8px 0">${Object.keys(CR_KIND).map(k=>`<button class=w onclick="crFind('${k}')">Cari ${CR_KIND[k]}</button>`).join('')}</div>`;return}
+ if(!L){el.innerHTML=`<div class=menu style="margin:8px 0">${Object.keys(CR_KIND).map(k=>`<button class=w onclick="crFind('${k}')">Cari ${CR_KIND[k]}${k==='coop'?' · 1🎟️ (punya '+S.tb+')':''}</button>`).join('')}</div>`;return}
  el.innerHTML=`<div class=card style="text-align:center"><b>${CR_KIND[L.kind]}</b>${L.code?`<br><small>Kode room:</small><br><b style="font-size:26px;letter-spacing:4px;color:#ffd24a">${crEsc(L.code)}</b>`:''}<p style="margin:8px 0"><b>${L.names.length}/${L.need} pemain</b></p><small>${L.names.map(crEsc).join(' · ')}</small><p id=crWait style="margin:8px 0"></p><div class=row style="justify-content:center">${L.code&&L.host?'<button class=y onclick="crStartRoom()">Mulai (slot kosong diisi AI)</button>':''}<button class=r onclick="crCancel()">Batal</button></div></div>`;crTickWait()}
 function crTickWait(){const e=document.getElementById('crWait'),L=CR_L;if(!e||!L)return;e.innerHTML=L.deadline?`Mencari pemain… <b>${Math.max(0,Math.ceil((L.deadline-crNow())/1000))}s</b><br><small>Setelah itu slot kosong diisi AI.</small>`:`<small>${L.host?'Bagikan kode ke teman, lalu tekan Mulai.':'Menunggu pembuat room menekan Mulai.'}</small>`}
 setInterval(crTickWait,500);
@@ -688,9 +690,9 @@ function crConnect(){if(CR_SOCKET&&CR_SOCKET.connected)return Promise.resolve();
  if(CR_SOCKET)CR_SOCKET.disconnect();const so=CR_SOCKET=io(CR_ONLINE.serverUrl,{transports:['websocket','polling'],auth:{guestId:crGuest()}});crBind(so);
  await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('Server tidak menjawab. Coba lagi sebentar.')),20000);so.on('connect',()=>{clearTimeout(t);ok()})})})()
  .catch(e=>{CR_ONLINE_STATUS='offline';crRefreshStatus();throw e}).finally(()=>CR_CONNECTING=null);return CR_CONNECTING}
-async function crSend(ev,data){if(S.pre.length!==5)return alert('Pilih tepat 5 Robol di menu Robol & Tim terlebih dahulu.');try{await crConnect()}catch(e){return alert(e.message||'Gagal terhubung ke server.')}CR_SOCKET.emit(ev,{...data,name:S.name,loadout:crLoadout()})}
-const crFind=kind=>crSend('find',{kind});
-const crCreateRoom=kind=>crSend('room:create',{kind});
+async function crSend(ev,data){if(S.pre.length!==5)return alert('Pilih tepat 5 Robol di menu Robol & Tim terlebih dahulu.');try{await crConnect()}catch(e){return alert(e.message||'Gagal terhubung ke server.')}CR_SOCKET.emit(ev,{...data,name:S.name,ticket:S.tb>0,loadout:crLoadout()})}
+const crFind=kind=>{if(kind==='coop'&&needTk())return;crSend('find',{kind})};
+const crCreateRoom=kind=>{if(kind==='coop'&&needTk())return;crSend('room:create',{kind})};
 function crJoinRoom(){const code=document.getElementById('crRoomCode').value.trim().toUpperCase();if(!code)return alert('Masukkan kode room.');crSend('room:join',{code})}
 const crStartRoom=()=>CR_SOCKET&&CR_SOCKET.emit('room:start');
 function crCancel(){CR_L=null;if(CR_SOCKET)CR_SOCKET.emit('cancel');crPlayBox()}
@@ -703,7 +705,7 @@ function crBind(so){
  so.on('disconnect',()=>{CR_ONLINE_STATUS='offline';crRefreshStatus();crAbort('Koneksi ke server terputus.')});
  so.on('lobby:state',m=>{CR_L={...m,off:m.serverNow-Date.now()};if(!document.getElementById('crPlay')&&!G)onlinePage();else crPlayBox()});
  so.on('err',m=>alert(m.message));
- so.on('match:start',m=>{CR_L=null;crStop();CR_M={id:m.matchId,slot:m.slot,kind:m.kind,off:0,sent:''};
+ so.on('match:start',m=>{CR_L=null;crStop();if(m.kind==='coop'){S.tb=Math.max(0,S.tb-1);sv()}CR_M={id:m.matchId,slot:m.slot,kind:m.kind,off:0,sent:''};
   const all=m.players.map((p,j)=>{const o=np(j===m.slot?S.name:p.name,j===m.slot?1:0);o.mc={id:p.mc.id,lv:p.mc.lv};return o});
   const order=[m.slot,...all.map((x,j)=>j).filter(j=>j!==m.slot)];
   G={mode:'on',kind:m.kind,phase:'wait',round:1,sp:1,slot:m.slot,seats:all,ps:order.map(j=>all[j]),opp:null};qa('play')});
@@ -764,7 +766,7 @@ function crRift(m){crStop();const M=CR_M,h=G.ps[0],me=G.slot;G.phase='rift';G.ro
  if(M.rift!==m.round){M.rift=m.round;M.got=false;G.rt=''}
  const b=m.blocks.map(x=>({k:x.k,v:x.v,t:x.t,p:x.p===null?null:G.seats[x.p]}));
  const mi=m.blocks.findIndex(x=>x.p===me);if(mi>=0&&!M.got){M.got=true;G.rt=gain(h,b[mi])}
- G.rf={b,o:m.order.map(s=>G.seats[s]),i:m.turn};rr();
+ G.rf={b,o:m.order.map(s=>G.seats[s]),i:m.turn};G.rtEnd=m.deadline?Date.now()+m.deadline-m.serverNow:0;rr();riftClock();
  if(m.turn>=m.order.length)ov(`<h2>🌀 Dimensi Rift selesai</h2><p>Kamu mendapat:<br><b>${G.rt||'-'}</b></p>`,'Oke',()=>{})}
 function crPick(i){const M=CR_M;if(M)CR_SOCKET.emit('rift:pick',{matchId:M.id,round:G.round,index:i})}
 /* ---------- LOBBY ---------- */
@@ -790,10 +792,13 @@ let x0=0;cv.style.touchAction='none';cv.onpointerdown=e=>{V.vd=1;x0=e.clientX;cv
 function mu(i){const l=S.mlv[i]||1;if(S.coins<100*l||l>=10)return;S.coins-=100*l;S.mlv[i]=l+1;sv();meca()}
 function pull(){const x=rnd(100),ra=x<50?1:x<70?4:x<90?2:3,L=R.map((r,i)=>i).filter(i=>R[i].ra==ra),i=L[rnd(L.length)],duplicate=!!S.own[i];if(duplicate)S.coins+=40;else S.own[i]=1;return {type:'robol',id:i,duplicate,rarity:ra}}
 function pullM(){const x=rnd(100),L=x<70?[1,2,3,4]:x<90?[5]:[6],i=L[rnd(L.length)],duplicate=!!S.mown[i];if(duplicate)S.coins+=60;else S.mown[i]=1;return {type:'mecha',id:i,duplicate,rarity:MC[i].ra}}
+const tkshop=()=>{const done=S.tbd===new Date().toDateString();return `<div class=card style="border-color:#ff6a6a88"><b>🎟️ Ticket Boss</b><p class=mut>Tiket masuk Boss Titan-Prime dan Co-op Boss. Gratis 1 tiket setiap hari.<br>Kamu punya: <b>${S.tb}</b></p><button class=y ${done?'disabled':''} onclick="claimTk()">${done?'✔ Sudah diklaim hari ini':'Klaim 1 tiket gratis'}</button></div>`};
+function claimTk(){const d=new Date().toDateString();if(S.tbd===d)return;S.tbd=d;S.tb++;sv();shop()}
+const needTk=()=>{if(S.tb>0)return false;alert('Butuh 1 🎟️ Ticket Boss. Klaim gratis setiap hari di Shop.');return true};
 const skshop=()=>S.skn.arSS?'':`<div class=card style="border-color:#ffb43a88"><b><span class=ssb>SS</span> Featured Skin Arthur — ${SK.arSS.n}</b><p class=mut>${SK.arSS.d}</p><div class=row><button class=g onclick="mview(1,'arSS')">👁 Lihat 360°</button><button class=y onclick="clk()">🎁 Klaim Gratis</button></div></div>`;
 function clk(){S.skn.arSS=1;sv();shop('<b>🎉 Skin SS Arthur — Thunder Crimson diklaim!</b><br><small>Pakai lewat menu 🦊 Mecha → kartu Skin Arthur.</small>')}
 function shop(res){page('Shop',`<div class=card><b>🎰 Gacha Robol</b><p class=mut>Rare 50% · Super Rare 20% (Shonjon, Laura) · Epic 20% · Legendary 10%</p><div class=row><button ${S.coins<100?'disabled':''} onclick="gp(1)">×1 · 100🪙</button><button ${S.coins<900?'disabled':''} onclick="gp(10)">×10 · 900🪙</button></div></div>
-<div class=card><b>🦊 Gacha Mecha</b><p class=mut>Rare 70% (Arthur, Hotsteal, Skylark, Kuma) · Epic 20% (Andromeda) · Legendary 10% (Foks)</p><button ${S.coins<150?'disabled':''} onclick="gm()">×1 · 150🪙</button></div>${skshop()}${res?`<div class=card>${res}</div>`:''}`)}
+<div class=card><b>🦊 Gacha Mecha</b><p class=mut>Rare 70% (Arthur, Hotsteal, Skylark, Kuma) · Epic 20% (Andromeda) · Legendary 10% (Foks)</p><button ${S.coins<150?'disabled':''} onclick="gm()">×1 · 150🪙</button></div>${tkshop()}${skshop()}${res?`<div class=card>${res}</div>`:''}`)}
 function gp(n){const cost=n==1?100:900;if(S.coins<cost)return;S.coins-=cost;const results=[];for(let i=0;i<n;i++)results.push(pull());sv();shop();gachaStart(results)}
 function gm(){if(S.coins<150)return;S.coins-=150;const result=pullM();sv();shop();gachaStart([result])}
 /* Galaxy Gacha: one preparation, then each capsule is dropped, clicked five times, opened and revealed. */
@@ -814,8 +819,8 @@ function gcReveal(){GC.stage=5;const r=GC.queue[GC.index],item=gcItem(r),scene=$
 function gachaNext(){if(GC.stage!==5)return;if(GC.index<GC.queue.length-1){GC.index++;GC.token++;gcUpdateCount();gcDrop()}else gachaShowResults()}
 function gachaShowResults(){GC.stage=6;const root=$('#gachaCinema');if(!root)return;const counts={};GC.queue.forEach(r=>counts[gcRarity(r.rarity)]=(counts[gcRarity(r.rarity)]||0)+1);const rows=GC.queue.map((r,i)=>{const it=gcItem(r);let src='';try{src=V.pt(it,r.type==='mecha')}catch(e){}return `<div class="gc-result-row"><img src="${src}" alt=""><div class="gc-result-info"><b>${i+1}. ${it.n}</b><span style="color:${r.rarity===3?'#ffd15c':r.rarity===2?'#ff55c8':r.rarity===4?'#b77aff':'#46cfff'}">${gcRarity(r.rarity)} · ${r.type==='mecha'?'Mecha':'Robol'}</span><small>${r.duplicate?'Duplikat':'Baru didapatkan'}</small></div></div>`}).join('');$('#gcScene').className='gc-scene gc-stage-results';$('#gcScene').innerHTML=`<div class="gc-results"><h2>GALAXY GACHA RESULTS</h2><p>${GC.queue.length} hadiah berhasil diperoleh</p><div class="gc-result-list">${rows}</div><div class="gc-result-counts">${Object.entries(counts).map(([k,v])=>`<span>${k}: <b>${v}</b></span>`).join('')}</div></div>`;$('#gcCaption')?.remove();$('#gcSub')?.remove();$('#gcNext').hidden=true;$('#gcClose').hidden=false}
 function gachaFinish(){clearTimeout(GC.timer);GC.token++;const root=$('#gachaCinema');if(root)root.remove();GC.queue=[];GC.index=0;GC.clicks=0;shop()}
-function chal(){page('Challenge',`<div class=card><b>🗼 Tower — Lantai ${S.tw}</b><p class=mut>Hadiah ${40+S.tw*10}🪙 · Modal 12💎</p><button onclick="sc('t')">Mulai</button></div><div class=card><b>👹 Boss Titan-Prime</b><p class=mut>Hadiah 300🪙 · Modal 20💎</p><button class=r onclick="sc('b')">Lawan Boss</button></div>`)}
-function equip(){page('Equipment',Object.values(EQ).map(q=>`<div class="card row"><span style="font-size:34px;flex:none">${q.e}</span><div><b>${q.n}</b>${q.nw?' <small style="color:#ffd24a">BARU</small>':''}<br><small>${q.d}</small><br><small>⏱ Durasi: ${q.t}</small><br><small>${q.x}</small></div></div>`).join('')+'<small>Equipment ditawarkan tiap ronde kelipatan 5 (pilih 1 dari 3), lalu pasang ke robol di arena.</small>')}
+function chal(){page('Challenge',`<div class=card><b>🗼 Tower — Lantai ${S.tw}</b><p class=mut>1 vs 1 · Menang 100🪙 · Kalah 10🪙 · Modal 12💎</p><button onclick="sc('t')">Mulai</button></div><div class=card><b>👹 Boss Titan-Prime</b><p class=mut>Menang 250🪙 · Kalah 50🪙 · Modal 20💎<br>Tiket masuk: 1 🎟️ (kamu punya ${S.tb})</p><button class=r onclick="sc('b')">Lawan Boss · 1🎟️</button></div>`)}
+function equip(){page('Equipment',Object.values(EQ).map(q=>`<div class="card row"><span style="font-size:34px;flex:none">${q.e}</span><div><b>${q.n}</b>${q.nw?' <small style="color:#ffd24a">BARU</small>':''}<br><small>${q.d}</small><br><small>⏱ Durasi: ${q.t}</small><br><small>${q.x}</small></div></div>`).join('')+'<small>Equipment ditawarkan tiap ronde kelipatan 3, kecuali ronde Dimensi Rift (pilih 1 dari 3), lalu pasang ke robol di arena.</small>')}
 function quest(){qs();const f=(t,L,k)=>`<b>${t}</b>`+L.map(([q,n,g,r])=>{const p=Math.min(g,S.q[k][q]||0),c=S.q[k]['c'+q];return `<div class="card row sp2"><div>${n}<br><small>${p}/${g} · hadiah ${r}🪙</small></div><button class=y ${p<g||c?'disabled':''} onclick="cq('${k}','${q}',${r})">${c?'✔':'Klaim'}</button></div>`}).join('');page('Quest',f('Harian',QD,'d')+f('Mingguan',QW,'w'))}
 function cq(k,q,r){S.q[k]['c'+q]=1;S.coins+=r;sv();quest()}
 function fav(){let b=-1,n=0;for(const i in S.use)if(S.use[i]>n){n=S.use[i];b=i}return b<0?'-':R[b].n}
@@ -838,6 +843,7 @@ G={mode:'m',round:1,sp:1,ps:[h,...AN.map((n,i)=>{const p=np(n);let q;do q=sh([..
 function sc(type){if(S.pre.length!=5)return alert('Pilih tepat 5 robol di menu Robol & Tim.');const n=S.tw,h=np('Kamu',1),o=np(type=='b'?'BOSS':'Menara '+n);h.dia=type=='b'?20:12;h.mc={id:S.msel,lv:S.mlv[S.msel]||1};
 if(type=='b'){o.mc={id:2,lv:8};[[2,4],[1,9],[3,4],[7,11,'rage'],[8,3],[11,10]].forEach(([s,id,q])=>o.bd[s]={id,t:2,q})}
 else{o.mc={id:0,lv:Math.min(10,n)};const t=n>8?3:n>4?2:1,k=Math.min(10,2+n);for(let i=0;i<k;i++){let s;do s=rnd(20);while(o.bd[s]||s==o.mp);o.bd[s]={id:rnd(Math.min(14,3+n)),t}}}
+if(type=='b'){if(needTk())return;S.tb--;sv()}
 G={mode:type,round:1,sp:1,ps:[h,o],opp:o};qa('play');prep()}
 function pair(){const a=G.ps.filter(p=>p.al),sh=shf,l=[...sh(a.filter(p=>p.lw)),...sh(a.filter(p=>!p.lw))],r=[];for(let i=0;i<l.length;i+=2)r.push([l[i],l[i+1]]);return r}
 function prep(){clearInterval(G.iv);G.phase='prep';G.t=45;G.sel=null;G.eqp=null;const h=G.ps[0];
@@ -882,24 +888,27 @@ G.rf={b:shf(bl),o:shf(al).sort((a,b)=>b.hp-a.hp),i:0};rr();rnx()}
 function gain(p,b){let t;if(b.k=='e'){p.inv.push(b.v);t=EQ[b.v].e+' '+EQ[b.v].n}else if(b.k=='s'){p.sy[b.v]=1;t=SY[b.v].e+' '+SY[b.v].n}
 else{const u={id:b.v,t:b.t},f=p.bn.indexOf(null),e=p.bd.map((x,j)=>x||j==p.mp?-1:j).filter(j=>j>=0);if(f>=0)p.bn[f]=u;else if(e.length&&p.bd.filter(x=>x).length<crMax())p.bd[e[0]]=u;else p.dia+=R[u.id].c*3**(u.t-1);merge(p);t='★'+b.t+' '+R[b.v].n}return t}
 function rpk(p,i){const b=G.rf.b[i];b.p=p;const t=gain(p,b);if(p.h)G.rt=t}
-function rnx(){if(!G||G.phase!='rift')return;const r=G.rf,p=r.o[r.i];if(!p)return rend();if(p.h){rr();return}
+const RIFT_SEC=45;
+function riftClock(onZero){clearInterval(G.iv);G.iv=setInterval(()=>{if(!G||G.phase!='rift'||!G.rtEnd)return;const s=Math.max(0,Math.ceil((G.rtEnd-Date.now())/1000)),t=$('#rtm');if(t)t.textContent='⏱ '+s+'s';if(!s&&onZero){clearInterval(G.iv);onZero()}},250)}
+function rnx(){if(!G||G.phase!='rift')return;const r=G.rf,p=r.o[r.i];G.rtEnd=0;if(!p){clearInterval(G.iv);return rend()}if(p.h){G.rtEnd=Date.now()+RIFT_SEC*1000;rr();riftClock(()=>{const f=r.b.map((b,i)=>i).filter(i=>!r.b[i].p);rick(f[rnd(f.length)])});return}
 setTimeout(()=>{if(!G||G.phase!='rift')return;const f=r.b.map((b,i)=>i).filter(i=>!r.b[i].p),sc={};f.forEach(i=>{const b=r.b[i];sc[i]=(b.k=='s'?(p.sy[b.v]?1:5):b.k=='u'?(b.t==3?6:4):2)+rnd(4)});f.sort((a,c)=>sc[c]-sc[a]);rpk(p,f[0]);r.i++;rr();rnx()},750)}
-function rick(i){if(G.mode=='on')return crPick(i);const r=G.rf,p=r.o[r.i];if(!p||!p.h||r.b[i].p)return;rpk(p,i);r.i++;rr();rnx()}
+function rick(i){if(G.mode=='on')return crPick(i);const r=G.rf,p=r.o[r.i];if(!p||!p.h||r.b[i].p)return;clearInterval(G.iv);G.rtEnd=0;rpk(p,i);r.i++;rr();rnx()}
 function rend(){rr();ov(`<h2>🌀 Dimensi Rift selesai</h2><p>Kamu mendapat:<br><b>${G.rt}</b></p><small>Lanjut ke ronde ${G.round+1}</small>`,'Lanjut',()=>{G.round++;prep()})}
-function rr(){const r=G.rf,cur=r.o[r.i];A.innerHTML=`<div class="row sp2"><b>🌀 Dimensi Rift</b><b>Ronde ${G.round}</b></div>${lb()}<div class=card><small>${cur?(cur.h?'<b>Giliran KAMU</b> — letakkan Mecha di satu block (tidak bisa diubah)':cur.n+' sedang memilih…'):'Semua sudah memilih'}<br>Urutan (HP terbanyak lebih dulu): ${r.o.map((p,j)=>`<span style="${j==r.i?'color:#ffd24a;font-weight:800':''}">${p.h?'Kamu':p.n}</span>`).join(' › ')}</small></div><div class=rift>${r.b.map((b,i)=>`<button class="${b.p?'g':''}" ${b.p||!cur||!cur.h?'disabled':''} onclick="rick(${i})"><b>${rbl(b)}</b><small>${rbd(b)}${b.k=='s'&&G.ps[0].sy[b.v]?' · ✔ sudah dimiliki (tidak menumpuk)':''}</small>${b.p?`<span>${MC[b.p.mc.id].e} ${b.p.h?'KAMU':b.p.n}</span>`:''}</button>`).join('')}</div>`}
+function rr(){const r=G.rf,cur=r.o[r.i];A.innerHTML=`<div class="row sp2"><b>🌀 Dimensi Rift</b><b id=rtm>${cur&&G.rtEnd?'⏱ '+Math.max(0,Math.ceil((G.rtEnd-Date.now())/1000))+'s':''}</b><b>Ronde ${G.round}</b></div>${lb()}<div class=card><small>${cur?(cur.h?'<b>Giliran KAMU</b> — letakkan Mecha di satu block (tidak bisa diubah)':cur.n+' sedang memilih…'):'Semua sudah memilih'}<br>Urutan (HP terbanyak lebih dulu): ${r.o.map((p,j)=>`<span style="${j==r.i?'color:#ffd24a;font-weight:800':''}">${p.h?'Kamu':p.n}</span>`).join(' › ')}</small></div><div class=rift>${r.b.map((b,i)=>`<button class="${b.p?'g':''}" ${b.p||!cur||!cur.h?'disabled':''} onclick="rick(${i})"><b>${rbl(b)}</b><small>${rbd(b)}${b.k=='s'&&G.ps[0].sy[b.v]?' · ✔ sudah dimiliki (tidak menumpuk)':''}</small>${b.p?`<span>${MC[b.p.mc.id].e} ${b.p.h?'KAMU':b.p.n}</span>`:''}</button>`).join('')}</div>`}
 /* ---------- BATTLE ---------- */
 const dist=(a,c)=>Math.max(Math.abs(a.x-c.x),Math.abs(a.y-c.y)),near=(u,l)=>l.reduce((m,e)=>!m||dist(u,e)<dist(u,m)?e:m,null),low=l=>l.reduce((m,e)=>!m||e.hp<m.hp?e:m,null);
 const inA=(u,e)=>{const dy=(e.y-u.y)*(u.side?-1:1);return Math.abs(e.x-u.x)<=1&&dy>=1&&dy<=2};
 function pullE(u,U,en){const t=near(u,en.filter(e=>!e.mc));if(!t)return;const c=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const x=u.x+a,y=u.y+b;if(x<0||x>4||y<0||y>7||U.some(z=>z!=t&&!z.dead&&z.x==x&&z.y==y))continue;c.push([x,y])}
 c.sort((p,q)=>Math.abs(p[0]-t.x)+Math.abs(p[1]-t.y)-Math.abs(q[0]-t.x)-Math.abs(q[1]-t.y));if(c.length){t.x=c[0][0];t.y=c[0][1];t.mv=6;pop(t,'🧲','#f9d');fx(u,t,u.b.fx)}}
 function aH(u,U){const v=[10,25,50][u.t-1]||10;let n=0;U.forEach(a=>{if(a.side==u.side&&!a.dead&&a.hp>0&&a.hp<a.mh&&dist(a,u)<=1){a.hp=Math.min(a.mh,a.hp+v);pop(a,'+'+v,'#6f9');n++}});if(n&&V.ok){const s=V.u.get(u);if(s)V.rg(s.W.position,'#6f9')}}
-function kd(v){v.dead=1;G.u.forEach(s=>{if(s.b.hl&&s.side!=v.side&&!s.dead&&s.hp>0&&(s.kc=(s.kc||0)+1)>=3){s.kc=0;G.u.forEach(a=>{if(a.side==s.side&&!a.dead&&a.hp>0){a.hp=Math.min(a.mh,a.hp+a.mh*.18);pop(a,'+','#6ef')}})}})}
+function kd(v){v.dead=1;G.u.forEach(s=>{if(s.b.hl&&s.side!=v.side&&!s.dead&&s.hp>0&&(s.kc=(s.kc||0)+1)>=3){s.kc=0;G.u.forEach(a=>{if(a.side==s.side&&!a.dead&&a.hp>0){a.hp=Math.min(a.mh,a.hp+a.mh*.23);pop(a,'+','#6ef')}})}})}
+const onTop=u=>u.b.jp&&!u.dead&&G.u.some(z=>z!==u&&!z.dead&&z.x===u.x&&z.y===u.y);
 const vx=u=>G&&G.flip?4-u.x:u.x,vy=u=>G&&G.flip?7-u.y:u.y,vs=u=>G&&G.flip?1-u.side:u.side;
 function nu(b,side,x,y,h,d,t,q,mc){return{b,side,x,y,hp:h,mh:h,d,t,q,mc,cd:((G&&G.rng)||rnd)(5),mv:0,inv:Math.max(b.iv||0,q=='invis'?40:0),bf:b.bf?40:0,fy:0,ac:0,st:0,sc:100,dead:0}}
 function mk(p,side){const o=[],sy=p.sy||{};let ti=!!sy.titan;p.bd.forEach((u,i)=>{if(!u)return;const b=R[u.id],m=M[u.t-1],x=i%5,y=Math.floor(i/5),ro=b.ro;let hp=b.h*m,d=b.d*m*(u.q=='rage'?1.5:1);
-if(sy.tanker&&ro=='tank')hp*=1.5;if(sy.angry&&ro=='sniper')d*=1.25;
+if(sy.tanker&&ro=='tank')hp*=1.5;if(sy.angry&&ro=='sniper')d*=1.5;
 const n=nu(b,side,side?x:4-x,side?4+y:3-y,hp,d,u.t,u.q);
-if(sy.angry&&ro=='sniper')n.rb=1;if(sy.fight&&ro=='fighter')n.sh=u.t>=3?30:10;if(sy.tanker&&ro=='tank'&&u.t>=3)n.rd2=.2;
+if(sy.angry&&ro=='sniper')n.rb=1;if(sy.fight&&ro=='fighter')n.sh=u.t>=3?50:20;if(sy.tanker&&ro=='tank'&&u.t>=3)n.rd2=.2;
 if(ti&&u.t>=3){ti=false;n.ti=1;n.hp=n.mh=hp*2.5;n.d=d*2.5}
 if(sy.true)n.tr=1;o.push(n)});
 const b=MC[p.mc.id],l=1+.1*(p.mc.lv-1),n=G.round-1;const mx=p.mp%5,my=Math.floor(p.mp/5),mu2=nu(b,side,side?mx:4-mx,side?4+my:3-my,(b.h+b.hi*n)*l,(b.d+b.di*n)*l,0,null,1);mu2.pm=p.mc;if(p.h&&p.mc.id==1&&skinFor(1))mu2.sk=skinFor(1);if(sy.true)mu2.tr=1;if(sy.boss){mu2.hp=mu2.mh=mu2.mh*2;mu2.d*=2;mu2.fz=1}o.push(mu2);
@@ -916,7 +925,7 @@ A.innerHTML=`<div class="row sp2"><b>Ronde ${G.round}</b><b id=tm>⏱ 3:00</b><b
 mountUnits();V.battle();dr();sp()}
 function mountUnits(){G.u.forEach(u=>{const e=u.el=document.createElement('div');e.className='u s'+vs(u)+(u.b.au?' au':'');e.innerHTML=`<div class=sp>${bot(u.b,u.t,u.q,u.mc)}<div class=hpb><b></b><u></u></div></div>`;u.sp=e.firstChild;u.hn=e.querySelector('.hpb u');u.hb=e.querySelector('.hpb b');$('#ul').appendChild(e)})}
 function sp(){clearInterval(G.iv);const s=$('#spd');if(s)s.textContent=G.sp;G.iv=setInterval(bt,100/G.sp)}
-function dr(){if(V.ok)return V.dr();G.u.forEach(u=>{const e=u.el;e.style.left=vx(u)*20+'%';e.style.top=vy(u)*12.5+'%';u.hb.style.width=Math.max(0,u.hp/u.mh*100)+'%';u.hn.textContent=Math.ceil(Math.max(0,u.hp));u.sp.style.opacity=u.dead?0:u.inv>0?.3:u.hp<=0?.5:1;u.sp.classList.toggle('hit',!!u.hit);u.sp.classList.toggle('stun',u.st>0&&!u.dead);u.hit=0})}
+function dr(){if(V.ok)return V.dr();G.u.forEach(u=>{const e=u.el;e.style.left=vx(u)*20+'%';e.style.top=vy(u)*12.5+'%';const up=onTop(u);e.style.zIndex=up?5:'';e.style.transform=up?'translateY(-35%) scale(.85)':'';u.hb.style.width=Math.max(0,u.hp/u.mh*100)+'%';u.hn.textContent=Math.ceil(Math.max(0,u.hp));u.sp.style.opacity=u.dead?0:u.inv>0?.3:u.hp<=0?.5:1;u.sp.classList.toggle('hit',!!u.hit);u.sp.classList.toggle('stun',u.st>0&&!u.dead);u.hit=0})}
 const P=o=>[vx(o)*20+10,vy(o)*12.5+4];
 function fx(a,c,f){if(V.ok)return V.fx(a,c,f);const ul=$('#ul');if(!ul)return;const e=document.createElement('div');e.className='fx '+(f[0]=='p'?'':f[0]);e.textContent=f[1];e.style.color=f[2];const[x,y]=P(a),[X,Y]=P(c);
 if(f[0]=='p'){e.style.left=x+'%';e.style.top=y+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.left=X+'%';e.style.top=Y+'%'}))}else{e.style.left=X+'%';e.style.top=Y+'%'}
@@ -946,7 +955,7 @@ if(b.fl&&!u.fy&&u.pm&&G.round-(u.pm.last==null?-9:u.pm.last)>=3&&!U.some(e=>e.si
 const T=pick(u,al,en);if(!T)continue;const d=dist(u,T),inr=(b.ar||u.ti)?en.some(e=>inA(u,e)):d<=(u.bf>0?4:b.r)+(u.rb||0);
 if(inr){if(u.cd<=0){att(u,T,U);u.cd=10}}
 else if(u.mv<=0){u.mv=6;const dx=Math.sign(T.x-u.x),dy=Math.sign(T.y-u.y),o=Math.abs(T.x-u.x)>=Math.abs(T.y-u.y)?[[dx,0],[0,dy]]:[[0,dy],[dx,0]];
-for(const[a,c]of o){if(!a&&!c)continue;if(!U.some(z=>!z.dead&&z.x==u.x+a&&z.y==u.y+c)){u.x+=a;u.y+=c;break}}}}
+for(const[a,c]of o){if(!a&&!c)continue;if(b.jp||!U.some(z=>!z.dead&&z.x==u.x+a&&z.y==u.y+c)){u.x+=a;u.y+=c;break}}}}
 for(const u of U){if(u.dead||u.hp>0||u.zw&&u.zt>0)continue;if(u.ix)kd(u);else if(u.q=='immortal'&&!u.rv){u.rv=1;u.hp=u.mh}else if(u.q=='winter'&&!u.zw){u.zw=1;u.zt=50}else kd(u)}
 dr();const left=Math.max(0,180-Math.floor(G.k/10)),t=$('#tm');if(t)t.textContent='⏱ '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
 const a=U.some(u=>!u.dead&&u.side==1&&(u.hp>0||u.zw)),b=U.some(u=>!u.dead&&u.side==0&&(u.hp>0||u.zw));
@@ -954,7 +963,7 @@ if(!b&&a)return er(1);if(!a)return er(0);
 if(G.k>=1800){const s=x=>U.reduce((n,u)=>n+(u.side==x&&!u.dead?Math.max(0,u.hp):0),0);er(s(1)>s(0)?1:0)}}
 const pw=p=>{const m=MC[p.mc.id];return p.bd.reduce((s,u)=>u?s+(R[u.id].h+R[u.id].d*8)*M[u.t-1]:s,0)+m.h+m.hi*(G.round-1)+(m.d+m.di*(G.round-1))*8};
 function er(win){if(V.ok)V.win(win);clearInterval(G.iv);G.phase='res';if(G.mode=='on')return crEnd(win);const h=G.ps[0],o=G.opp;
-if(G.mode!='m'){const rw=G.mode=='b'?300:40+S.tw*10;if(win){S.coins+=rw;if(G.mode=='t')S.tw++;qa('rw')}sv();return ov(`<h2>${win?'🏆 Menang!':'💥 Kalah'}</h2><p>${win?'+'+rw+'🪙':'Coba susun ulang strategimu.'}</p>`,'Kembali ke lobi',lobby)}
+if(G.mode!='m'){const rw=G.mode=='b'?(win?250:50):(win?100:10);S.coins+=rw;if(win){if(G.mode=='t')S.tw++;qa('rw')}sv();return ov(`<h2>${win?'🏆 Menang!':'💥 Kalah'}</h2><p>+${rw}🪙</p>${win?'':'<small>Coba susun ulang strategimu.</small>'}`,'Kembali ke lobi',lobby)}
 const d=DMG[Math.min(G.round-1,19)],res=(w,l)=>{w.dia+=10;w.lw=1;l.dia+=5;l.lw=0;l.hp-=d};
 let txt;if(!o){h.dia+=10;h.lw=1;txt='Bye — menang otomatis. +10💎'}else{win?res(h,o):res(o,h);txt=win?`Kamu menang! ${o.n} ❤️ -${d} · +10💎`:`Kamu kalah. ❤️ -${d} · +5💎`}
 if(win)qa('rw');
@@ -964,7 +973,7 @@ if(!h.al){G.rank=al+1;return ov(`<h2>💥 ${txt}</h2><p>Base HP habis!</p>`,'Lan
 if(al==1){G.rank=1;return ov(`<h2>🏆 ${txt}</h2><p>Kamu juara!</p>`,'Lanjut',fin)}
 ov(`<h2>${win?'✅':'❌'} Ronde ${G.round}</h2><p>${txt}</p><small>Pemain tersisa: ${al}/8</small>`,'Ronde berikutnya',()=>{G.round++;G.round%6==0?rift():prep()})}
 function ov(h,b,f){const d=document.createElement('div');d.className='ov';d.innerHTML=`<div>${h}<button style="margin-top:12px;width:100%">${b}</button></div>`;d.querySelector('button').onclick=()=>{d.remove();f()};setTimeout(()=>document.body.appendChild(d),V.ok&&V.mode=='battle'?1100:0)}
-function fin(){const r=G.rank,c=(9-r)*20+(r==1?100:0),x=30+(9-r)*10;S.m++;if(r==1){S.w++;qa('mw')}S.coins+=c;S.xp+=x;sv();
+function fin(){const r=G.rank,c=r==1?400:(9-r)*20,x=30+(9-r)*10;S.m++;if(r==1){S.w++;qa('mw')}S.coins+=c;S.xp+=x;sv();
 A.innerHTML=`<h1>${r==1?'🏆 JUARA!':'Peringkat #'+r}</h1><div class=card style="text-align:center">+${c}🪙 · +${x} XP</div><button style="width:100%" onclick="lobby()">Kembali ke lobi</button>`}
 lobby();
 </script></body></html>
