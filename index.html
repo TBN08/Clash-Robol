@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Clash Robol</title>
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Robol Clash</title><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a1233"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 body{background:radial-gradient(ellipse at 50% 0,#2a2f7a,#0b0d22 70%) fixed;color:#fff;font-family:system-ui,sans-serif;display:flex;justify-content:center;min-height:100vh}
@@ -161,9 +161,14 @@ h1{background:linear-gradient(#fff6b0,#ffc400 55%,#ff8a00);-webkit-background-cl
 @keyframes gcBeam{50%{opacity:.25;transform:translateX(-50%) scaleY(.4)}}@keyframes gcFlash{0%,100%{opacity:0}50%{opacity:1}}
 @media(max-height:650px){.gc-shell{min-height:0}.gc-scene{min-height:310px;max-height:55dvh}.gc-portrait{width:145px;height:145px}}
 
-</style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script></head><body><div id="app"></div>
+#ld{position:fixed;inset:0;z-index:99999;background:url(/loading.jpg) center top/cover no-repeat,linear-gradient(#1b3aa8,#0a1233);display:flex;flex-direction:column;justify-content:flex-end;padding:0 5% max(18px,env(safe-area-inset-bottom));transition:opacity .45s;color:#fff;font-family:inherit}@media (orientation:portrait){#ld{background-size:auto 48%,100% 100%;background-position:center 30%,0 0}}#ld.hide{opacity:0;pointer-events:none}#ld .lp{font-weight:900;font-size:20px;text-shadow:0 2px 6px #000;margin-bottom:6px}#ld .lp b{color:#ffd24a}#ld .lb{height:16px;border-radius:9px;background:#0a1233cc;border:2px solid #5a6fd0;overflow:hidden}#ld .lb i{display:block;height:100%;width:0;background:linear-gradient(#ffe45a,#ffa800);box-shadow:0 0 10px #ffc83a}#ld .lt{margin-top:10px;padding:8px 12px;border-radius:10px;background:#0a1233cc;border:1px solid #5a6fd088;font-size:13px;text-shadow:0 1px 3px #000}#ld .lt b{color:#ffd24a}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script></head><body><div id="app"></div><div id="ld"><div class="lp">Loading... <b id="ldp">0%</b></div><div class="lb"><i id="ldb"></i></div><div class="lt"><b>💡 Tips:</b> <span id="ldt"></span></div></div>
 <script>
 const $=s=>document.querySelector(s),rnd=n=>Math.floor(Math.random()*n),A=$('#app');
+const LDT=['Gunakan kombinasi Robol dan Mecha untuk memenangkan pertarungan!','Sinergi dari Dimensi Rift bisa mengubah jalannya pertandingan.','Gabungkan 3 robol yang sama untuk menaikkan bintang.','Skin arena hanya mengubah setengah arena timmu, lawan ikut melihatnya.','Klaim Ticket Boss gratis setiap hari di Shop.','Simpan koin untuk gacha Robol dan Mecha.','Cari target utama tiap robol agar susunan tim lebih kuat.'];
+let LDTM=null;function ldRun(ms,first){const d=document.getElementById('ld');if(!d)return;clearInterval(LDTM);d.classList.remove('hide');d.style.display='';document.getElementById('ldt').textContent=LDT[Math.floor(Math.random()*LDT.length)];const t0=Date.now(),bar=document.getElementById('ldb'),pc=document.getElementById('ldp');
+LDTM=setInterval(()=>{let p=Math.min(1,(Date.now()-t0)/ms);const e=1-Math.pow(1-p,2.2);let v=Math.round(e*100);if(p>=1&&first&&document.readyState!='complete')v=99;bar.style.width=v+'%';pc.textContent=v+'%';if(p>=1&&v>=100||p>=1&&!first){clearInterval(LDTM);bar.style.width='100%';pc.textContent='100%';setTimeout(()=>{d.classList.add('hide');setTimeout(()=>{if(d.classList.contains('hide'))d.style.display='none'},500)},180)}},40)}
+ldRun(2200,1);if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 const IC={fighter:'⚔️',assassin:'🗡️',mage:'🔮',sniper:'🎯',tank:'🛡️',support:'💚'},RN=['Common','Rare','Epic','Legendary','Super Rare'];
 const R=[
 {n:'TBN',ro:'fighter',ra:0,c:2,d:15,h:100,r:1,k:'#4c8dff',fx:['s','💥','#8cf']},
@@ -212,7 +217,7 @@ const SK={arSS:{n:'Thunder Crimson',lb:'SS',d:'Skin SS Arthur: pedang bermuatan 
 const sv=()=>{try{localStorage.cr2=JSON.stringify(S)}catch(e){}};
 const QD=[['play','Main 1 pertandingan',1,50],['rw','Menangkan 3 ronde',3,80],['buy','Beli 5 robol',5,60]],QW=[['play','Main 5 pertandingan',5,200],['mw','Juara 1 pertandingan',1,300],['rw','Menangkan 20 ronde',20,250]];
 function qs(){const d=new Date().toDateString(),w=Math.floor(Date.now()/6048e5);if(S.q.dk!=d)S.q.d={};if(S.q.wk!=w)S.q.w={};S.q.dk=d;S.q.wk=w;S.q.d=S.q.d||{};S.q.w=S.q.w||{}}
-function qa(k){qs();for(const t of['d','w'])S.q[t][k]=(S.q[t][k]||0)+1;sv()}
+function qa(k){if(k=='play')ldRun(1500);qs();for(const t of['d','w'])S.q[t][k]=(S.q[t][k]||0)+1;sv()}
 const lvl=()=>1+Math.floor(S.xp/100);
 const bot0=(b,t,q,mc)=>`<div class="bot ${mc?'mc':''}" style="--c:${b.k}">${mc?b.e:IC[b.ro]}</div><span class=nm>${b.n}</span>${t?`<span class=t>B${t}</span>`:''}${q?`<span class=q>${EQ[q].e}</span>`:''}`;
 let G=null;
