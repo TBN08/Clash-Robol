@@ -13,8 +13,25 @@ const FILES = {
   '/icon-maskable.png': ['image/png', 'icon-maskable.png'], '/apple-touch-icon.png': ['image/png', 'apple-touch-icon.png'],
   '/loading.jpg': ['image/jpeg', 'loading.jpg'],
 };
+function serveAudio(req, res, name) {
+  const fp = path.join(__dirname, name);
+  fs.stat(fp, (e, st) => {
+    if (e) { res.writeHead(404); return res.end(); }
+    const size = st.size, h = { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=86400' };
+    const m = req.headers.range && /bytes=(\d*)-(\d*)/.exec(req.headers.range);
+    if (m) {
+      const s0 = m[1] ? parseInt(m[1], 10) : 0; let en = m[2] ? parseInt(m[2], 10) : size - 1; if (en >= size) en = size - 1;
+      if (s0 > en) { res.writeHead(416, { 'Content-Range': 'bytes */' + size }); return res.end(); }
+      res.writeHead(206, { ...h, 'Content-Range': 'bytes ' + s0 + '-' + en + '/' + size, 'Content-Length': en - s0 + 1 });
+      return fs.createReadStream(fp, { start: s0, end: en }).pipe(res);
+    }
+    res.writeHead(200, { ...h, 'Content-Length': size });
+    fs.createReadStream(fp).pipe(res);
+  });
+}
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
+  if (url === '/galaxy.mp3') return serveAudio(req, res, 'galaxy.mp3');
   if (url === '/health') { res.writeHead(200); return res.end('ok'); }
   if (url === '/' || url === '/index.html') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -30,4 +47,4 @@ const server = http.createServer((req, res) => {
 const io = new Server(server, { cors: { origin: process.env.CORS_ORIGIN || '*' }, maxHttpBufferSize: 1e4 });
 createGameServer(io);
 const port = process.env.PORT || 3000;
-server.listen(port, () => console.log('Clash Robol server v0.8.6 di port ' + port));
+server.listen(port, () => console.log('Clash Robol server v0.8.8 di port ' + port));

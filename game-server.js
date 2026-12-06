@@ -1,7 +1,7 @@
 'use strict';
 const crypto = require('crypto');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v083';
+const RULES = 'cr-v088';
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
