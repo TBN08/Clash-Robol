@@ -539,7 +539,7 @@ V.sc=new T.Scene();lights(V.sc);V.ls=new T.Scene();lights(V.ls);V.cam=new T.Pers
 V.ug=new T.Group();V.hg=new T.Group();V.sc.add(V.ug,V.hg);V.lg=new T.Group();V.ls.add(V.lg);
 V.shm=(()=>{const c=cn(64,64),x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false})})();
 /* ---- arena 5x8 ---- */
-const ar=new T.Group();V.sc.add(ar);V.tl=[];V.ln=[];V.skg=[];V.skp=[];V.sk=[null,null];const dk=mt(0x10162e,.9,.35),neC=mt(0,0,.5,0x2ad4ff,2),neM=mt(0,0,.5,0xc43dff,2),neW=mt(0,0,.5,0x9ff6ff,3);
+const ar=new T.Group();V.sc.add(ar);V.tl=[];V.ln=[];V.skg=[];V.skq=[];V.sk=[null,null];const dk=mt(0x10162e,.9,.35),neC=mt(0,0,.5,0x2ad4ff,2),neM=mt(0,0,.5,0xc43dff,2),neW=mt(0,0,.5,0x9ff6ff,3);
 for(let r=0;r<8;r++)for(let c=0;c<5;c++){const e=r<4,k=(r+c)%2,t=new T.Mesh(cache('tile',()=>new T.BoxGeometry(.94,.16,.94)),new T.MeshStandardMaterial({color:e?(k?0x3a2144:0x2e1a38):(k?0x1c4160:0x163652),metalness:.8,roughness:.4,emissive:new T.Color(0)}));t.position.set(c-2,-.08,r-3.5);t.userData={tile:r*5+c};ar.add(t);V.tl.push(t)}
 [0,1].forEach(side=>{const p=[];for(let r=side*4;r<side*4+4;r++)for(let c=0;c<5;c++){const x=c-2,z=r-3.5,h=.47;[[-h,-h,h,-h],[h,-h,h,h],[h,h,-h,h],[-h,h,-h,-h]].forEach(s=>p.push(x+s[0],.01,z+s[1],x+s[2],.01,z+s[3]))}
 const gm=new T.BufferGeometry();gm.setAttribute('position',new T.Float32BufferAttribute(p,3));ar.add(V.ln[side]=new T.LineSegments(gm,new T.LineBasicMaterial({color:side?0x3ce6ff:0xd23cff})))});
@@ -583,12 +583,12 @@ const pyl=(x,d)=>{P(BX(.25,1.2,.25,dm),x,d,.6);P(SP(.14,gb),x,d,1.3)};
 pyl(-3.2,1.4);pyl(3.2,3);pyl(-3.2,3.4);
 [[-3.5,2,.6],[3.5,1.4,.9],[3.4,3.8,.5]].forEach(([x,d,y])=>{const o=P(SP(.3,rk),x,d,y);o.scale.set(1,.7,1.2)});
 if(back){P(SP(2.2,pl),2.6,8,3.5);const r=P(TR(3.2,.06,rg),2.6,8,3.5,PI/2.4);P(SP(.5,gb),-3.4,6.5,2.4)}}};
-const pts=(g,th,s,side)=>{const n=th.pn,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(Math.random()-.5)*6.6;a[i*3+1]=Math.random()*3.2;a[i*3+2]=s*(.3+Math.random()*4.2)}const gm=new T.BufferGeometry();gm.setAttribute('position',new T.BufferAttribute(a,3));const p=new T.Points(gm,new T.PointsMaterial({color:th.pc,size:th.ps*4,sizeAttenuation:true,transparent:true,opacity:.9,depthWrite:false}));p.frustumCulled=false;g.add(p);V.skp.push({gm,a,v:th.pv,n,side})};
-V.skStep=dt=>{V.skp.forEach(p=>{if(!p.v)return;const a=p.a;for(let i=0;i<p.n;i++){a[i*3+1]-=p.v*dt;a[i*3]+=Math.sin(V.t+i)*dt*.1;if(a[i*3+1]<0)a[i*3+1]=3.2}p.gm.attributes.position.needsUpdate=true})};
+const pts=(g,th,s,side)=>{const n=th.pn,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(Math.random()-.5)*6.6;a[i*3+1]=Math.random()*3.2;a[i*3+2]=s*(.3+Math.random()*4.2)}const gm=new T.BufferGeometry();gm.setAttribute('position',new T.BufferAttribute(a,3));const p=new T.Points(gm,new T.PointsMaterial({color:th.pc,size:th.ps*4,sizeAttenuation:true,transparent:true,opacity:.9,depthWrite:false}));p.frustumCulled=false;g.add(p);V.skq.push({gm,a,v:th.pv,n,side})};
+V.skStep=dt=>{V.skq.forEach(p=>{if(!p.v)return;const a=p.a;for(let i=0;i<p.n;i++){a[i*3+1]-=p.v*dt;a[i*3]+=Math.sin(V.t+i)*dt*.1;if(a[i*3+1]<0)a[i*3+1]=3.2}p.gm.attributes.position.needsUpdate=true})};
 V.setSkin=(a,b)=>{const want=[b||'',a||''];for(let side=0;side<2;side++){const id=want[side];if(V.sk[side]===id)continue;V.sk[side]=id;try{const th=SKT[id];
 for(let r=side*4;r<side*4+4;r++)for(let c=0;c<5;c++){const k=(r+c)%2;V.tl[r*5+c].material.color.setHex(th?th.t[k]:side?(k?0x1c4160:0x163652):(k?0x3a2144:0x2e1a38))}
 (side?neC:neM).emissive.setHex(th?th.ed:side?0x2ad4ff:0xc43dff);V.ln[side].material.color.setHex(th?th.ed:side?0x3ce6ff:0xd23cff);
-if(V.skg[side]){ar.remove(V.skg[side]);V.skg[side]=null}V.skp=V.skp.filter(p=>p.side!=side);
+if(V.skg[side]){ar.remove(V.skg[side]);V.skg[side]=null}V.skq=V.skq.filter(p=>p.side!=side);
 if(th){const g=new T.Group();ar.add(g);V.skg[side]=g;const s=side?1:-1;
 const em=new T.Mesh(new T.PlaneGeometry(3.8,3.8),new T.MeshBasicMaterial({map:emb(id),transparent:true,opacity:.85,depthWrite:false}));em.rotation.x=-PI/2;em.position.set(0,.03,s*2);g.add(em);
 decor(g,id,s,side==0);pts(g,th,s,side)}}catch(e){console.error('skin',e)}}};
