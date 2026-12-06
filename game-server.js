@@ -1,7 +1,7 @@
 'use strict';
 const crypto = require('crypto');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v081';
+const RULES = 'cr-v082';
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
 function createGameServer(io, opt = {}) {
