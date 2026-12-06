@@ -82,7 +82,7 @@ function createGameServer(io, opt = {}) {
   function startMatch(kind, sockets) {
     const n = SIZE[kind];
     const avg = Math.round(sockets.reduce((a, s) => a + s.data.loadout.mechaLevel, 0) / sockets.length);
-    const names = shuffle(E.AN), mechas = shuffle([0, 1, 2, 3]), levels = shuffle([1, 2, 3, 4, 5, 6, 7, 8]);
+    const names = shuffle(E.AN), mechas = shuffle(E.MC.map((_, i) => i)), levels = shuffle([1, 2, 3, 4, 5, 6, 7, 8]);
     const used = new Set();
     const unique = x => { let y = x, i = 2; while (used.has(y)) y = x.slice(0, 12) + ' ' + i++; used.add(y); return y; };
     const seats = [];
@@ -92,7 +92,7 @@ function createGameServer(io, opt = {}) {
         const l = socket.data.loadout;
         p.mc = { id: l.mecha, lv: l.mechaLevel }; p.pl = [...l.robol]; p.skin = l.skin;
       } else {
-        p.mc = { id: mechas[i % 4], lv: kind === 'ffa8' ? levels[i] : Math.max(1, Math.min(10, avg)) };
+        p.mc = { id: mechas[i % mechas.length], lv: kind === 'ffa8' ? levels[i] : Math.max(1, Math.min(10, avg)) };
         p.pl = shuffle([...Array(E.R.length).keys()]).slice(0, 5); p.skin = '';
       }
       p.al = 1;
