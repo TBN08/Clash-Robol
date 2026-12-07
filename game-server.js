@@ -1,7 +1,7 @@
 'use strict';
 const crypto = require('crypto');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v088';
+const RULES = 'cr-v089';
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
@@ -25,7 +25,7 @@ function createGameServer(io, opt = {}) {
     return { robol: [...l.robol], mecha: l.mecha, mechaLevel: l.mechaLevel, skin: l.skin === 'arSS' && l.mecha === 1 ? 'arSS' : '' };
   }
   function cleanBoard(b, max) {
-    if (!b || !Array.isArray(b.bd) || b.bd.length !== 20 || !int(b.mp, 0, 19) || b.bd[b.mp]) return null;
+    if (!b || !Array.isArray(b.bd) || b.bd.length !== 21 || !int(b.mp, 0, 20) || b.bd[b.mp]) return null;
     const sys = Object.keys(E.SY), eqs = Object.keys(E.EQ);
     if (!Array.isArray(b.sy) || new Set(b.sy).size !== b.sy.length || !b.sy.every(k => sys.includes(k))) return null;
     const bd = [];
