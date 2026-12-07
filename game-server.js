@@ -61,7 +61,8 @@ function createGameServer(io, opt = {}) {
   if (opt.dataFile) { try { JSON.parse(fs.readFileSync(opt.dataFile, 'utf8')).forEach(u => users.set(u.id, { ...u, follows: new Set(u.follows) })); } catch (e) { /* belum ada */ } }
   let saveT = null;
   const save = () => { if (!opt.dataFile || saveT) return; saveT = setTimeout(() => { saveT = null; try { fs.writeFileSync(opt.dataFile, JSON.stringify([...users.values()].map(u => ({ ...u, follows: [...u.follows] })))); } catch (e) { /* abaikan */ } }, 2000); };
-  const pub = u => ({ id: u.id, name: u.name, rp: u.rp, rpMax: u.rpMax, online: online.has(u.id) });
+  const pub = u => ({ id: u.id, name: u.name, rp: u.rp, rpMax: u.rpMax, online: online.has(u.id), st: !online.has(u.id) ? 'offline' : online.get(u.id).data.match ? 'battle' : 'online' });
+  const touch = socket => { const u = users.get(socket.data.uid); if (u) { pushFriends(u); presence(u); } };
   const friendsOf = u => [...u.follows].map(id => users.get(id)).filter(v => v && v.follows.has(u.id)).map(pub);
   const pushFriends = u => { const s = online.get(u.id); if (s) s.emit('friends', friendsOf(u)); };
   const presence = u => friendsOf(u).forEach(f => { const v = users.get(f.id); if (v) pushFriends(v); });
@@ -120,6 +121,7 @@ function createGameServer(io, opt = {}) {
     seats.forEach((s, slot) => {
       if (!s.socket) return;
       s.socket.data.match = m;
+      touch(s.socket);
       s.socket.emit('match:start', { matchId: m.id, kind, slot, players: seats.map(x => ({ name: x.p.n, as: x.socket ? (x.socket.data.as || '') : AS_LIST[rand(AS_LIST.length)], mc: { id: x.p.mc.id, lv: x.p.mc.lv } })) });
     });
     nextRound(m);
@@ -128,7 +130,7 @@ function createGameServer(io, opt = {}) {
   const state = m => ({ players: m.seats.map(s => ({ name: s.p.n, hp: Math.max(0, Math.round(s.p.hp)), al: !!s.p.al })),
     boss: m.boss ? { hp: m.boss.hp, max: m.boss.max } : null });
   const later = (m, fn, ms) => { clearTimeout(m.timer); m.timer = setTimeout(() => { if (matches.has(m)) fn(); }, ms); };
-  function endMatch(m) { clearTimeout(m.timer); matches.delete(m); humans(m).forEach(s => { s.socket.data.match = null; s.socket = null; }); }
+  function endMatch(m) { clearTimeout(m.timer); matches.delete(m); const hs = humans(m).map(s => s.socket); hs.forEach(k => { k.data.match = null; }); m.seats.forEach(s => { s.socket = null; }); hs.forEach(touch); }
 
   function rewardOf(kind, win, rank, round) {
     if (kind === 'pvp1') return win ? { coins: 100, xp: 40 } : { coins: 10, xp: 15 };
@@ -294,6 +296,7 @@ function createGameServer(io, opt = {}) {
   function leaveMatch(socket) {
     const m = socket.data.match;
     socket.data.match = null;
+    touch(socket);
     if (!m || !matches.has(m)) return;
     const seat = m.seats.find(s => s.socket === socket);
     if (!seat) return;
