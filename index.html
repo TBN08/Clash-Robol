@@ -164,11 +164,6 @@ h1{background:linear-gradient(#fff6b0,#ffc400 55%,#ff8a00);-webkit-background-cl
 @media (orientation:landscape) and (max-height:640px){
 #app{max-width:1000px;padding:6px max(10px,env(safe-area-inset-right)) 18px max(10px,env(safe-area-inset-left))}
 .card{margin:6px 0;padding:8px}
-#app:has(>.scene){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:14px;align-items:center;min-height:100vh;max-width:none}
-#app:has(>.scene)>h1{grid-column:1;grid-row:1;font-size:30px;margin:0;align-self:end}
-#app:has(>.scene)>.scene{grid-column:1;grid-row:2/span 20;height:auto;min-height:58vh;align-self:stretch}
-#app:has(>.scene)>:not(h1):not(.scene){grid-column:2}
-#app:has(>.scene) .menu{gap:6px;margin-top:4px}.menu button{padding:8px 6px;font-size:14px}.menu .w{padding:10px;font-size:17px}#app:has(>.scene)>.card{margin:4px 0}
 h1{font-size:30px}
 .ov>div{max-height:94vh;overflow:auto}
 #mv{height:min(340px,56vh)!important}
@@ -203,13 +198,30 @@ body:has(#app.fs){overflow:hidden;overscroll-behavior:none;position:fixed;inset:
 .fs>.shopov{top:30px;left:50%;transform:translateX(-50%);width:min(88%,560px);margin:0;padding:8px;background:linear-gradient(160deg,#1b2a6af0,#0d1540f0);z-index:6}
 .fs .shopov .shop{margin-top:6px}.fs .shopov button{padding:6px 10px;font-size:12px}.fs .shopov .shop button{padding:6px 2px}
 #rot{display:none;position:fixed;inset:0;z-index:99998;background:#0a1233f5;align-items:center;justify-content:center;text-align:center;padding:24px}#rot>div{max-width:300px;display:flex;flex-direction:column;align-items:stretch;gap:6px}@media (orientation:portrait){#rot{display:flex}}
-@media (orientation:landscape){body:has(#app.lob){overflow:hidden;position:fixed;inset:0;width:100%}
-#app.lob{position:fixed;inset:0;max-width:none;height:100dvh;min-height:0;overflow:hidden;padding:4px max(10px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left));align-content:center}
-#app.lob>h1{font-size:24px!important}#app.lob>.scene{min-height:0!important;height:100%!important;align-self:stretch}
-#app.lob .menu{grid-template-columns:repeat(6,1fr);gap:5px;margin-top:2px}#app.lob .menu button{grid-column:span 2;padding:7px 4px;font-size:12px}#app.lob .menu .w{grid-column:span 3;padding:9px 4px;font-size:13px}#app.lob .menu button[style*="1/3"]{grid-column:span 6!important}
-#app.lob>.card{margin:3px 0;padding:5px 8px;font-size:13px}#app.lob>button{padding:5px;font-size:12px;margin:0 0 3px!important}}
-#mb{position:fixed;left:8px;bottom:8px;width:36px;height:36px;padding:0;border-radius:50%;z-index:50;font-size:16px;opacity:.65;box-shadow:0 2px 6px #0008}#ld{position:fixed;inset:0;z-index:99999;background:url(/loading.jpg) center top/cover no-repeat,linear-gradient(#1b3aa8,#0a1233);display:flex;flex-direction:column;justify-content:flex-end;padding:0 5% max(18px,env(safe-area-inset-bottom));transition:opacity .45s;color:#fff;font-family:inherit}@media (orientation:portrait){#ld{background-size:auto 48%,100% 100%;background-position:center 30%,0 0}}#ld.hide{opacity:0;pointer-events:none}#ld .lp{font-weight:900;font-size:20px;text-shadow:0 2px 6px #000;margin-bottom:6px}#ld .lp b{color:#ffd24a}#ld .lb{height:16px;border-radius:9px;background:#0a1233cc;border:2px solid #5a6fd0;overflow:hidden}#ld .lb i{display:block;height:100%;width:0;background:linear-gradient(#ffe45a,#ffa800);box-shadow:0 0 10px #ffc83a}#ld .lt{margin-top:10px;padding:8px 12px;border-radius:10px;background:#0a1233cc;border:1px solid #5a6fd088;font-size:13px;text-shadow:0 1px 3px #000}#ld .lt b{color:#ffd24a}
-</style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script></head><body><div id="app"></div><button id="mb" onclick="muteTog()">🔊</button><div id="rot"><div><div style="font-size:54px;transform:rotate(90deg)">📱</div><b>Putar HP ke landscape</b><p>Game ini dimainkan mode landscape (layar penuh).</p><button class=y onclick="goLand()">Mulai Landscape</button><button class=g style="margin-top:8px" onclick="document.getElementById('rot').remove()">Tetap portrait</button></div></div><div id="ld"><div class="lp">Loading... <b id="ldp">0%</b></div><div class="lb"><i id="ldb"></i></div><div class="lt"><b>💡 Tips:</b> <span id="ldt"></span></div></div>
+/* ---- lobby v2, room, panels ---- */
+.toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#000d;color:#fff;padding:9px 16px;border-radius:12px;z-index:100000;font-weight:700;font-size:13px;pointer-events:none;max-width:80vw;text-align:center}
+.dlgb{display:flex;gap:8px;margin-top:12px}.dlgb button{flex:1;margin:0}.ov.tr{background:#0000}.ov.tr>div{background:#0b123ac0;backdrop-filter:blur(8px);border:1px solid #6f86ff66}
+.rbar{height:8px;background:#0006;border-radius:6px;overflow:hidden;margin:4px 0}.rbar i{display:block;height:100%;background:linear-gradient(90deg,#19c7ff,#8dffb0)}
+.bdg{background:#ff4d6d;border-radius:9px;padding:0 6px;font-size:11px}
+.fr{display:flex;align-items:center;gap:6px;padding:5px 4px;border-radius:8px;cursor:pointer}.fr:active{background:#fff2}.fr span{display:flex;flex-direction:column;min-width:0;flex:1;text-align:left}.fr b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr small{font-size:9px;opacity:.8}.fr button{padding:4px 7px;font-size:11px}
+.dot{width:9px;height:9px;border-radius:50%;background:#7a7f99;flex:none;display:inline-block}.dot.on{background:#35e08a;box-shadow:0 0 6px #35e08a}
+.frp{position:absolute;top:8px;right:max(8px,env(safe-area-inset-right));bottom:8px;width:178px;display:flex;flex-direction:column;gap:4px;z-index:3;background:#0b123aa8;border:1px solid #6f86ff44;border-radius:14px;padding:6px}.frh{font-weight:800;font-size:13px}.frl{flex:1;overflow:auto;min-height:0}.frp>button{padding:7px;font-size:12px}
+body:has(#app.lob2),body:has(#app.room){overflow:hidden;position:fixed;inset:0;width:100%}
+.lob2>.ltop{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:12px;align-items:center;font-size:13px;font-weight:800;background:#0b123acc;padding:4px 14px;border-radius:14px;text-shadow:0 1px 2px #000;white-space:nowrap}
+.lob2>.lpf{position:absolute;top:8px;left:max(8px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:6px;z-index:3}
+.lob2>.lbt{position:absolute;left:max(8px,env(safe-area-inset-left));right:196px;bottom:8px;display:flex;gap:6px;align-items:flex-end;z-index:3}
+.lob2 .lbt>button,.lob2 .lpf>button{padding:9px 10px;font-size:12px;white-space:nowrap}.lob2 .rkc{display:flex;flex-direction:column;gap:6px;margin-left:auto}.lob2 .rkc .w{padding:10px 14px;font-size:13px;white-space:nowrap}
+body:has(#app.lob2) #mb,body:has(#app.room) #mb{right:196px;top:6px;bottom:auto}
+#app.room{background:radial-gradient(ellipse at 50% 100%,#1b2a6a,#070b24 75%)}
+.room>.rtop{position:absolute;top:6px;left:8px;right:196px;display:flex;gap:12px;align-items:center;font-size:14px;z-index:3}.rcode{font-size:22px;letter-spacing:4px;color:#ffd24a;cursor:pointer;margin-left:4px}.room .rtop small{font-size:11px}
+.room>.slots{position:absolute;left:10px;right:196px;top:48px;bottom:56px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:8px}
+.slot{background:#16205acc;border:1px solid #6f86ff66;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;overflow:hidden}.slot.empty{opacity:.55;border-style:dashed}
+.slot .av{width:clamp(34px,15vh,60px);height:clamp(34px,15vh,60px);border-radius:50%;background:#2c3a9a;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,8vh,32px)}.slot b{font-size:13px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slot small{font-size:10px}
+.room>.rbot{position:absolute;left:10px;right:196px;bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:3}.rbot button{padding:9px 18px}
+.room>.frp{z-index:3}
+#chat{position:fixed;left:10px;bottom:56px;width:min(360px,60vw);background:#0b123ae6;border:1px solid #6f86ff66;border-radius:12px;padding:8px;z-index:60;display:flex;flex-direction:column;gap:6px}#chm{height:min(34vh,150px);overflow:auto;font-size:12px;text-align:left}
+#mb{position:fixed;right:8px;bottom:8px;width:36px;height:36px;padding:0;border-radius:50%;z-index:50;font-size:16px;opacity:.65;box-shadow:0 2px 6px #0008}#ld{position:fixed;inset:0;z-index:99999;background:url(/loading.jpg) center top/cover no-repeat,linear-gradient(#1b3aa8,#0a1233);display:flex;flex-direction:column;justify-content:flex-end;padding:0 5% max(18px,env(safe-area-inset-bottom));transition:opacity .45s;color:#fff;font-family:inherit}@media (orientation:portrait){#ld{background-size:auto 48%,100% 100%;background-position:center 30%,0 0}}#ld.hide{opacity:0;pointer-events:none}#ld .lp{font-weight:900;font-size:20px;text-shadow:0 2px 6px #000;margin-bottom:6px}#ld .lp b{color:#ffd24a}#ld .lb{height:16px;border-radius:9px;background:#0a1233cc;border:2px solid #5a6fd0;overflow:hidden}#ld .lb i{display:block;height:100%;width:0;background:linear-gradient(#ffe45a,#ffa800);box-shadow:0 0 10px #ffc83a}#ld .lt{margin-top:10px;padding:8px 12px;border-radius:10px;background:#0a1233cc;border:1px solid #5a6fd088;font-size:13px;text-shadow:0 1px 3px #000}#ld .lt b{color:#ffd24a}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script></head><body><div id="app"></div><button id="mb" onclick="muteTog()">🔊</button><div id="rot"><div><div style="font-size:54px;transform:rotate(90deg)">📱</div><b>Putar HP ke landscape</b><p>Game ini hanya bisa dimainkan dalam mode landscape (layar penuh).</p><button class=y onclick="goLand()">Mulai Landscape</button></div></div><div id="ld"><div class="lp">Loading... <b id="ldp">0%</b></div><div class="lb"><i id="ldb"></i></div><div class="lt"><b>💡 Tips:</b> <span id="ldt"></span></div></div>
 <script>
 const $=s=>document.querySelector(s),rnd=n=>Math.floor(Math.random()*n),A=$('#app');
 const LDT=['Gunakan kombinasi Robol dan Mecha untuk memenangkan pertarungan!','Sinergi dari Dimensi Rift bisa mengubah jalannya pertandingan.','Gabungkan 3 robol yang sama untuk menaikkan bintang.','Skin arena hanya mengubah setengah arena timmu, lawan ikut melihatnya.','Klaim Ticket Boss gratis setiap hari di Shop.','Simpan koin untuk gacha Robol dan Mecha.','Cari target utama tiap robol agar susunan tim lebih kuat.'];
@@ -261,7 +273,7 @@ vampire:{n:'Vampire',e:'🧛',d:'Lifesteal 5% (+2%/kill, maks 15%)',t:'Sepanjang
 const SY={tanker:{n:'Tanker',e:'🛡️',d:'Tank +50% HP · Tank B3 reduce dmg 20%'},fight:{n:'Fight',e:'🥊',d:'Fighter kebal 2 dtk (B3: 5 dtk)'},angry:{n:'Angry',e:'😠',d:'Sniper +50% dmg & range +1'},true:{n:'True',e:'✨',d:'Tim kebal stun & pantulan, abaikan reduce dmg'},titan:{n:'Titan',e:'🗿',d:'1 robol B3 jadi raksasa: HP&DMG +150%, splash'},dark:{n:'Dark',e:'🌑',d:'Mage bisa merge hingga B4 (maks 1 robol B4)'},boss:{n:'Boss',e:'👑',d:'Mecha membeku (tidak bergerak, tidak menyerang, tidak dapat diserang/ditargetkan) sampai semua robol kalah, lalu mulai bergerak & menyerang · Mecha +100% DMG&HP'},spectre:{n:'Spectre',e:'👻',d:'Mecha Tank/Fighter: butuh 1 robol Tank B3 + 1 robol Fighter B3. Mecha Sniper/Mage: butuh 1 robol Sniper B3 + 1 robol Mage B3. Keduanya bersatu jadi klon Mecha (100% DMG&HP Mecha), 1x per battle'}};
 const DMG=[2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40],AN=['Mecha','Nova','Zeta','Cyber','Titanus','Volt','Axiom'],M=[1,3,9,27,81];
 let S={};try{S=JSON.parse(localStorage.cr2)}catch(e){}
-S=Object.assign({coins:500,own:{0:1,1:1,2:1,3:1,4:1},pre:[0,1,2,3,4],mown:{0:1},mlv:{},msel:0,name:'Pemain',tb:0,tbd:'',xp:0,m:0,w:0,tw:1,q:{},use:{},skn:{},sku:{},ask:{},asel:''},S);
+S=Object.assign({coins:500,own:{0:1,1:1,2:1,3:1,4:1},pre:[0,1,2,3,4],mown:{0:1},mlv:{},msel:0,name:'Pemain',tb:0,tbd:'',xp:0,m:0,w:0,tw:1,q:{},use:{},skn:{},sku:{},ask:{},asel:'',rp:0,rpMax:0,rpm:0,ssn:null,srw:0,srn:''},S);
 const SK={arSS:{n:'Thunder Crimson',lb:'SS',d:'Skin SS Arthur: pedang bermuatan listrik & slash petir 3D'}},skinFor=i=>i==1&&S.skn&&S.skn.arSS&&S.sku&&S.sku[1]=='arSS'?'arSS':'';
 const sv=()=>{try{localStorage.cr2=JSON.stringify(S)}catch(e){}};
 const QD=[['play','Main 1 pertandingan',1,50],['rw','Menangkan 3 ronde',3,80],['buy','Beli 5 robol',5,60]],QW=[['play','Main 5 pertandingan',5,200],['mw','Juara 1 pertandingan',1,300],['rw','Menangkan 20 ronde',20,250]];
@@ -877,16 +889,10 @@ const crNow=()=>Date.now()+((CR_M||CR_L||{}).off||0);
 const crStop=()=>{clearInterval(G&&G.iv);document.querySelectorAll('.ov').forEach(o=>o.remove())};
 const crMine=m=>CR_M&&m.matchId===CR_M.id;
 /* ---- Online Hub ---- */
-function onlinePage(){
- page('Clash Robol Online',`<div class="card" style="border-color:#21cfff88"><b>👤 Nama pemain</b><input id="crNameIn" maxlength="14" value="${crEsc(S.name)}" onchange="crSetName(this.value)" style="margin:7px 0"><small>Nama ini yang dilihat pemain lain.</small><div class="row sp2" style="margin-top:8px"><span>Server</span><b id="crNetStatus">…</b></div></div>
- <div id="crPlay"></div>
- <details class="card"><summary><b>👥 Main bareng teman (kode room)</b></summary><div class="row" style="margin-top:8px"><button class=g onclick="crCreateRoom('pvp1')">Buat 1 vs 1</button><button class=g onclick="crCreateRoom('coop')">Buat Co-op</button><button class=g onclick="crCreateRoom('ffa8')">Buat 8 Pemain</button></div><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="crRoomCode" maxlength="6" placeholder="Kode room"><button onclick="crJoinRoom()">Gabung</button></div></details>
- <div class="card"><b>🎁 Hadiah online</b><br><small>1 vs 1: menang 100🪙 · kalah 10🪙<br>Co-op Boss: menang 250🪙 · kalah 50🪙 (masuk butuh 1🎟️ dari Shop)<br>8 Pemain: juara 1 dapat 400🪙, peringkat lain sesuai urutan<br>Semua mode juga memberi XP.</small></div>
- <details class="card"><summary><small>⚙️ Pengaturan server</small></summary><input id="crServerUrl" placeholder="https://server-kamu.example.com" value="${crEsc(CR_ONLINE.serverUrl)}" style="margin:7px 0"><button class="g" onclick="crSaveServerUrl()">Simpan alamat server</button></details>`);
- crPlayBox();crRefreshStatus();if(CR_ONLINE.serverUrl)crConnect().catch(()=>{})}
+function onlinePage(){lobby()}
 function crSetName(v){S.name=crName(v)||'Pemain';sv();const e=document.getElementById('crNameIn');if(e)e.value=S.name}
 function crPlayBox(){const el=document.getElementById('crPlay');if(!el)return;const L=CR_L;
- if(!L){el.innerHTML=`<div class=menu style="margin:8px 0">${Object.keys(CR_KIND).map(k=>`<button class=w onclick="crFind('${k}')">Cari ${CR_KIND[k]}${k==='coop'?' · 1🎟️ (punya '+S.tb+')':''}</button>`).join('')}</div>`;return}
+ if(!L){el.innerHTML='';return}
  el.innerHTML=`<div class=card style="text-align:center"><b>${CR_KIND[L.kind]}</b>${L.code?`<br><small>Kode room:</small><br><b style="font-size:26px;letter-spacing:4px;color:#ffd24a">${crEsc(L.code)}</b>`:''}<p style="margin:8px 0"><b>${L.names.length}/${L.need} pemain</b></p><small>${L.names.map(crEsc).join(' · ')}</small><p id=crWait style="margin:8px 0"></p><div class=row style="justify-content:center">${L.code&&L.host?'<button class=y onclick="crStartRoom()">Mulai (slot kosong diisi AI)</button>':''}<button class=r onclick="crCancel()">Batal</button></div></div>`;crTickWait()}
 function crTickWait(){const e=document.getElementById('crWait'),L=CR_L;if(!e||!L)return;e.innerHTML=L.deadline?`Mencari pemain… <b>${Math.max(0,Math.ceil((L.deadline-crNow())/1000))}s</b><br><small>Setelah itu slot kosong diisi AI.</small>`:`<small>${L.host?'Bagikan kode ke teman, lalu tekan Mulai.':'Menunggu pembuat room menekan Mulai.'}</small>`}
 setInterval(crTickWait,500);
@@ -898,22 +904,25 @@ function crConnect(){if(CR_SOCKET&&CR_SOCKET.connected)return Promise.resolve();
  if(CR_SOCKET)CR_SOCKET.disconnect();const so=CR_SOCKET=io(CR_ONLINE.serverUrl,{transports:['websocket','polling'],auth:{guestId:crGuest()}});crBind(so);
  await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('Server tidak menjawab. Coba lagi sebentar.')),20000);so.on('connect',()=>{clearTimeout(t);ok()})})})()
  .catch(e=>{CR_ONLINE_STATUS='offline';crRefreshStatus();throw e}).finally(()=>CR_CONNECTING=null);return CR_CONNECTING}
-async function crSend(ev,data){if(S.pre.length!==5)return alert('Pilih tepat 5 Robol di menu Robol & Tim terlebih dahulu.');try{await crConnect()}catch(e){return alert(e.message||'Gagal terhubung ke server.')}CR_SOCKET.emit(ev,{...data,name:S.name,ask:S.asel||'',ticket:S.tb>0,loadout:crLoadout()})}
+async function crSend(ev,data){if(S.pre.length!==5)return alert('Pilih tepat 5 Robol di menu Robol & Tim terlebih dahulu.');try{await crConnect()}catch(e){return alert(e.message||'Gagal terhubung ke server.')}CR_SOCKET.emit(ev,{...data,name:S.name,rp:S.rp,ask:S.asel||'',ticket:S.tb>0,loadout:crLoadout()})}
 const crFind=kind=>{if(kind==='coop'&&needTk())return;crSend('find',{kind})};
 const crCreateRoom=kind=>{if(kind==='coop'&&needTk())return;crSend('room:create',{kind})};
 function crJoinRoom(){const code=document.getElementById('crRoomCode').value.trim().toUpperCase();if(!code)return alert('Masukkan kode room.');crSend('room:join',{code})}
 const crStartRoom=()=>CR_SOCKET&&CR_SOCKET.emit('room:start');
-function crCancel(){CR_L=null;if(CR_SOCKET)CR_SOCKET.emit('cancel');crPlayBox()}
+function crCancel(){const k=CR_L&&CR_L.kind;CR_L=null;chatX();if(CR_SOCKET)CR_SOCKET.emit('cancel');if(k==='ffa8')lobby();else crPlayBox()}
 function crLobbyExit(){if(CR_L&&!CR_M)crCancel()}
-function crAbort(msg){if(!CR_M&&!CR_L)return;const had=CR_M;CR_M=null;CR_L=null;if(had){crStop();G=null;onlinePage()}else crPlayBox();alert(msg)}
-function crExit(){if(CR_M&&!confirm('Keluar dari pertandingan online? Kamu tidak mendapat hadiah.'))return;CR_M=null;if(CR_SOCKET)CR_SOCKET.emit('match:leave');lobby()}
-function crHub(){crStop();G=null;onlinePage()}
+function crAbort(msg){if(!CR_M&&!CR_L)return;const had=CR_M;CR_M=null;CR_L=null;chatX();if(had){crStop();G=null}lobby();toast(msg)}
+function crExit(){const go=()=>{if(CR_M&&CR_M.kind==='ffa8')rkApply(8);CR_M=null;if(CR_SOCKET)CR_SOCKET.emit('match:leave');lobby()};if(CR_M)cfm('Keluar dari pertandingan online? Kamu tidak mendapat hadiah.'+(CR_M.kind==='ffa8'?' Rank dihitung peringkat 8.':''),go);else go()}
+function crHub(){crStop();G=null;lobby()}
 function crBind(so){
- so.on('connect',()=>{CR_ONLINE_STATUS='connected';crRefreshStatus()});
+ so.on('connect',()=>{CR_ONLINE_STATUS='connected';crRefreshStatus();crHello()});
  so.on('disconnect',()=>{CR_ONLINE_STATUS='offline';crRefreshStatus();crAbort('Koneksi ke server terputus.')});
- so.on('lobby:state',m=>{CR_L={...m,off:m.serverNow-Date.now()};if(!document.getElementById('crPlay')&&!G)onlinePage();else crPlayBox()});
+ so.on('lobby:state',m=>{CR_L={...m,off:m.serverNow-Date.now()};if(m.kind==='ffa8')roomUI();else if(document.getElementById('crPlay'))crPlayBox();else chal()});
+ so.on('friends',l=>{FR=l.map(f=>({...f,following:true,followsMe:true}));frRender()});
+ so.on('room:chat',m=>{CHAT.push(m);chatRender();if(!document.getElementById('chat')){CHU++;if(CR_L&&CR_L.kind==='ffa8')roomUI()}});
+ so.on('room:invited',m=>dlg(`<h3>📨 Undangan Room</h3><p><b>${crEsc(m.from)}</b> mengundangmu ke room <b>${crEsc(m.code)}</b></p>`,[['Gabung',()=>{if(G&&G.mode!='on'){clearInterval(G.iv);G=null}if(CR_M)return;crSend('room:join',{code:m.code})},'y'],['Tolak']]));
  so.on('err',m=>alert(m.message));
- so.on('match:start',m=>{CR_L=null;crStop();if(m.kind==='coop'){S.tb=Math.max(0,S.tb-1);sv()}CR_M={id:m.matchId,slot:m.slot,kind:m.kind,off:0,sent:''};
+ so.on('match:start',m=>{CR_L=null;chatX();crStop();if(m.kind==='coop'){S.tb=Math.max(0,S.tb-1);sv()}CR_M={id:m.matchId,slot:m.slot,kind:m.kind,off:0,sent:''};
   const all=m.players.map((p,j)=>{const o=np(j===m.slot?S.name:p.name,j===m.slot?1:0);o.mc={id:p.mc.id,lv:p.mc.lv};o.as=j===m.slot?(S.asel||''):(p.as||'');return o});
   const order=[m.slot,...all.map((x,j)=>j).filter(j=>j!==m.slot)];
   G={mode:'on',kind:m.kind,phase:'wait',round:1,sp:1,slot:m.slot,seats:all,ps:order.map(j=>all[j]),opp:null};qa('play')});
@@ -967,8 +976,9 @@ function crResult(m){const h=G.ps[0],y=m.you;let n=0;while(G.phase==='battle'&&n
  ov(`<h2>${y.win||y.cleared?'✅':'❌'} Ronde ${m.round}</h2><p>${txt}<br>+${y.dia}💎</p><small>❤️ ${h.hp}${G.kind==='ffa8'?' · Pemain tersisa: '+G.seats.filter(p=>p.al).length+'/8':''}</small>`,'Oke',()=>{})}
 function crOver(m){const M=CR_M;CR_M=null;clearInterval(G&&G.iv);if(G)G.phase='res';const r=m.reward;
  S.m++;if(m.win){S.w++;qa('mw')}S.coins+=r.coins;S.xp+=r.xp;sv();
+ let rkT='';if(G&&G.kind==='ffa8'){const q=rkApply(m.rank);rkT=`<p style="margin:4px 0">🏆 <b>${q.d>=0?'+':''}${q.d} poin</b><br><b style="color:${q.nw.col}">${q.nw.lab}</b>${q.nw.L>q.old.L?' ⬆️ NAIK RANK':q.nw.L<q.old.L?' ⬇️ turun rank':''}</p>`;crHello()}
  const h=G.kind==='ffa8'?(m.rank===1?'🏆 JUARA!':'Peringkat #'+m.rank+' dari 8'):m.win?'🏆 Menang!':'💥 Kalah';
- document.querySelectorAll('.ov').forEach(o=>o.remove());ov(`<h2>${h}</h2><p>${crEsc(m.message)}</p><p style="font-size:20px"><b>+${r.coins}🪙 · +${r.xp} XP</b></p>`,'Kembali ke Online Hub',crHub)}
+ document.querySelectorAll('.ov').forEach(o=>o.remove());ov(`<h2>${h}</h2><p>${crEsc(m.message)}</p><p style="font-size:20px"><b>+${r.coins}🪙 · +${r.xp} XP</b></p>${rkT}`,'Kembali ke Lobi',crHub)}
 /* ---- Dimensi Rift bergiliran ---- */
 function crRift(m){crStop();const M=CR_M,h=G.ps[0],me=G.slot;G.phase='rift';G.round=m.round;crSyncP(m);
  if(M.rift!==m.round){M.rift=m.round;M.got=false;G.rt=''}
@@ -977,12 +987,61 @@ function crRift(m){crStop();const M=CR_M,h=G.ps[0],me=G.slot;G.phase='rift';G.ro
  G.rf={b,o:m.order.map(s=>G.seats[s]),i:m.turn};G.rtEnd=m.deadline?Date.now()+m.deadline-m.serverNow:0;rr();riftClock();
  if(m.turn>=m.order.length)ov(`<h2>🌀 Dimensi Rift selesai</h2><p>Kamu mendapat:<br><b>${G.rt||'-'}</b></p>`,'Oke',()=>{})}
 function crPick(i){const M=CR_M;if(M)CR_SOCKET.emit('rift:pick',{matchId:M.id,round:G.round,index:i})}
+/* ---------- UTIL UI ---------- */
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=String(m);document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+window.alert=m=>toast(m);
+function dlg(h,btns,cls){document.querySelectorAll('.ov.dg').forEach(o=>o.remove());const d=document.createElement('div');d.className='ov dg '+(cls||'');d.innerHTML=`<div>${h}<div class=dlgb></div></div>`;const bx=d.querySelector('.dlgb');
+ btns.forEach(([t,f,c])=>{const b=document.createElement('button');if(c)b.className=c;b.textContent=t;b.onclick=()=>{let k;if(f)k=f(d);if(k!==false)d.remove()};bx.appendChild(b)});
+ d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);return d}
+const cfm=(m,yes)=>dlg(`<p>${m}</p>`,[['Keluar',yes,'r'],['Batal']]);
+/* ---------- RANK ---------- */
+const RT=[['Bronze',3],['Elite',3],['Master',3],['Grandmaster',3],['Berlian',5],['Super',5],['Legend',5]],RTC=['#d38a47','#d6dfee','#ffd24a','#c88bff','#5cc0ff','#ff9a3a','#ffe27a'],RK=[];
+RT.forEach(([n,c],t)=>{for(let i=1;i<=c;i++)RK.push({n,i,t})});
+const RKA=RK.length*500;
+const rkI=tp=>{tp=Math.max(0,tp|0);if(tp>=RKA){const a=tp-RKA,st=Math.floor(a/100)+1;return{L:RK.length,n:'Alpha',i:0,t:7,star:st,pts:a%100,col:'#fff0a0',lab:'Alpha ★'+st,tp}}
+ const L=Math.floor(tp/500),k=RK[L],r=tp%500,st=Math.floor(r/100)+1;return{L,n:k.n,i:k.i,t:k.t,star:st,pts:r%100,col:RTC[k.t],lab:k.n+' '+k.i+' ★'+st,tp}};
+const rkG=r=>r.L>=RK.length?(r.star<=25?10:r.star<=50?8:r.star<=100?5:3):Math.round(500*Math.pow(.02,r.L/RK.length));
+const rkL=r=>10+Math.min(r.L,RK.length)*3;
+const rkDelta=(tp,pl)=>{const r=rkI(tp);return pl<=4?Math.round(rkG(r)*[1,.6,.3,.1][pl-1]):-Math.round(rkL(r)*[.25,.5,.75,1][pl-5])};
+function rkApply(pl){const old=rkI(S.rp);let d=rkDelta(S.rp,Math.max(1,Math.min(8,pl|0)));S.rp=Math.max(0,S.rp+d);d=S.rp-old.tp;S.rpm=(S.rpm||0)+1;S.rpMax=Math.max(S.rpMax||0,S.rp);sv();return{d,old,nw:rkI(S.rp)}}
+const RWD={Bronze:100,Elite:250,Master:500,Grandmaster:1000,Berlian:2500,Super:5000,Legend:7500,Alpha:10000};
+const ssn=()=>{const d=new Date(Date.now()-6*864e5);return d.getFullYear()*12+d.getMonth()};
+const rkNext=()=>{const d=new Date(Date.now()-6*864e5);return new Date(d.getFullYear(),d.getMonth()+1,7).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})};
+function seasonCheck(){const c=ssn();if(S.ssn==null){S.ssn=c;sv();return}if(S.ssn>=c)return;const r=rkI(S.rp);
+ if(S.rpm>0){S.srw=(S.srw||0)+RWD[r.n];S.srn=(S.srn?S.srn+' + ':'')+r.lab}
+ if(r.n=='Alpha')S.rp=(r.star>50?17:16)*500;else if(r.n=='Legend')S.rp=12*500;
+ S.rpm=0;S.ssn=c;sv()}
+const rkBadge=tp=>{const r=rkI(tp);return `<div style="font-size:24px;font-weight:900;color:${r.col};text-shadow:0 0 12px ${r.col}88">${r.lab}</div><div class=rbar><i style="width:${r.pts}%"></i></div><small>${r.pts}/100 poin · Tertinggi: <b style="color:${rkI(S.rpMax).col}">${rkI(S.rpMax).lab}</b></small>`};
+const rkshop=()=>`<div class=card><b>🎖️ Hadiah Season Rank</b><p class=mut>Rank kamu: ${rkI(S.rp).lab} · Reset rank berikutnya: ${rkNext()}</p>${S.srw?`<button class=y onclick="S.coins+=S.srw;toast('+'+S.srw+'🪙 diklaim');S.srw=0;S.srn='';sv();shop()">Klaim +${S.srw}🪙 (${S.srn})</button>`:'<small class=mut>Belum ada hadiah. Hadiah muncul setelah reset rank bulanan.</small>'}</div>`;
+/* ---------- TEMAN ---------- */
+let FR=[],FS=[],CHAT=[],CHU=0;
+const crHello=()=>{if(CR_SOCKET&&CR_SOCKET.connected)CR_SOCKET.emit('hello',{name:S.name,rp:S.rp,rpMax:S.rpMax})};
+const frHtml=inv=>FR.length?FR.map(f=>`<div class=fr data-id="${crEsc(f.id)}" onclick="frView(this.dataset.id)"><i class="dot ${f.online?'on':''}"></i><span><b>${crEsc(f.name)}</b><small>${f.online?'Online':'Offline'} · ${rkI(f.rp).lab}</small></span>${inv&&f.online?`<button class=y onclick="event.stopPropagation();crInvite(this.parentNode.dataset.id)">Undang</button>`:''}</div>`).join(''):`<small class=mut style="padding:4px">${CR_ONLINE_STATUS==='connected'?'Belum ada teman. Tap ＋ untuk mencari pemain lalu follow. Jadi teman kalau saling follow.':'Tidak terhubung ke server.'}</small>`;
+function frRender(){const el=document.getElementById('frl');if(el)el.innerHTML=frHtml(!!document.querySelector('.rbot'));const n=document.getElementById('frn');if(n)n.textContent=FR.filter(f=>f.online).length+'/'+FR.length}
+function pview(p){const r=rkI(p.rp),m=rkI(p.rpMax);dlg(`<h3>👤 ${crEsc(p.name)}</h3><p>${p.online?'🟢 Online':'⚪ Offline'}</p><p>Rank saat ini: <b style="color:${r.col}">${r.lab}</b><br>Rank tertinggi: <b style="color:${m.col}">${m.lab}</b></p><small>${p.following&&p.followsMe?'✅ Berteman (saling follow)':p.following?'Kamu mengikutinya — jadi teman kalau dia follow balik':p.followsMe?'Dia mengikutimu — follow balik untuk berteman':''}</small>`,[[p.following?'Unfollow':'＋ Follow',()=>{frFollow(p.id,!p.following);return false},p.following?'g':'y'],['Tutup']])}
+function frView(id){const p=FS.find(x=>x.id==id)||FR.find(x=>x.id==id);if(p)pview(p)}
+function frFollow(id,on){crConnect().then(()=>CR_SOCKET.emit('friend:follow',{id,on},res=>{if(!res)return toast('Gagal.');const k=FS.findIndex(x=>x.id==id);if(k>=0)FS[k]=res;pview(res)})).catch(e=>toast(e.message||'Server tidak terhubung'))}
+function frAdd(){document.querySelectorAll('.ov.dg').forEach(o=>o.remove());const d=document.createElement('div');d.className='ov dg';d.innerHTML=`<div style="max-width:440px"><h3>＋ Tambah teman</h3><div class=row style="flex-wrap:nowrap"><input id=frq maxlength=14 placeholder="Nama pemain" onkeydown="if(event.key=='Enter')frSearch()"><button onclick="frSearch()">Cari</button></div><div id=frr style="max-height:42vh;overflow:auto;text-align:left;margin-top:8px"></div><button class=g style="margin-top:8px;width:100%" onclick="this.closest('.ov').remove()">Tutup</button></div>`;document.body.appendChild(d)}
+function frSearch(){const q=document.getElementById('frq').value.trim();if(!q)return;crConnect().then(()=>CR_SOCKET.emit('friend:search',{q},rs=>{FS=rs||[];document.getElementById('frr').innerHTML=FS.length?FS.map(p=>`<div class=fr data-id="${crEsc(p.id)}" onclick="frView(this.dataset.id)"><i class="dot ${p.online?'on':''}"></i><span><b>${crEsc(p.name)}</b><small>${p.online?'Online':'Offline'} · ${rkI(p.rp).lab}</small></span></div>`).join(''):'<small>Tidak ada pemain dengan nama itu.</small>'})).catch(e=>toast(e.message||'Server tidak terhubung'))}
+const crInvite=id=>{if(CR_SOCKET){CR_SOCKET.emit('room:invite',{id});toast('Undangan dikirim')}};
+/* ---------- RANK: ROOM ---------- */
+function rkPanel(){dlg(`<h3>🏆 Rank</h3>${rkBadge(S.rp)}<p><small>Reset rank: ${rkNext()}</small></p>`,[['Buat Room',()=>crCreateRoom('ffa8'),'y'],['Join Room',()=>{rkJoin()},''],['Tutup']],'tr')}
+function rkJoin(){dlg(`<h3>Join Room</h3><input id=jrc maxlength=6 autocomplete=off placeholder="KODE ROOM" style="text-align:center;font-size:22px;letter-spacing:4px;text-transform:uppercase">`,[['Gabung',()=>{const c=document.getElementById('jrc').value.trim().toUpperCase();if(!c){toast('Masukkan kode room.');return false}crSend('room:join',{code:c})},'y'],['Batal']],'tr')}
+function roomUI(){const L=CR_L;if(!L)return;A.className='room';
+ const sl=Array.from({length:8},(_,i)=>{const m=L.members&&L.members[i];if(!m)return `<div class="slot empty"><div class=av>＋</div><b>Kosong</b><small>${L.searching?'mencari pemain…':'menunggu'}</small></div>`;const r=rkI(m.rp);return `<div class=slot><div class=av>${MC[m.mc]?MC[m.mc].e:'🤖'}</div><b>${crEsc(m.name)}${i==0?' 👑':''}</b><small style="color:${r.col}">${r.lab}</small></div>`}).join('');
+ A.innerHTML=`<div class=rtop><button class=g onclick="crCancel()">← Kembali</button><b>Room <span class=rcode onclick="try{navigator.clipboard.writeText('${crEsc(L.code)}');toast('Kode disalin')}catch(e){}">${crEsc(L.code)}</span></b><small id=crWait></small></div><div class=slots>${sl}</div>
+ <div class=frp style="top:42px"><div class=frh>👥 Teman <small id=frn></small></div><div class=frl id=frl>${frHtml(1)}</div></div>
+ <div class=rbot><button class=g onclick="chatT()">💬 Chat${CHU?` <b class=bdg>${CHU}</b>`:''}</button>${L.host?`<button class=y ${L.searching?'disabled':''} onclick="crStartRoom()">▶ Mulai</button>`:'<small>Menunggu host menekan Mulai</small>'}</div>`;crTickWait();frRender()}
+function chatT(){let c=document.getElementById('chat');if(c){c.remove();return}CHU=0;c=document.createElement('div');c.id='chat';c.innerHTML=`<div id=chm></div><div class=row style="flex-wrap:nowrap"><input id=chi maxlength=120 autocomplete=off placeholder="Ketik pesan…" onkeydown="if(event.key=='Enter')chatS()"><button onclick="chatS()">Kirim</button></div>`;document.body.appendChild(c);chatRender();if(CR_L&&CR_L.kind==='ffa8')roomUI()}
+function chatS(){const i=document.getElementById('chi'),t=i&&i.value.trim();if(!t||!CR_SOCKET)return;CR_SOCKET.emit('room:chat',{text:t});i.value=''}
+function chatRender(){const m=document.getElementById('chm');if(!m)return;m.innerHTML=CHAT.slice(-40).map(x=>`<div><b>${crEsc(x.name)}:</b> ${crEsc(x.text)}</div>`).join('');m.scrollTop=m.scrollHeight}
+function chatX(){const c=document.getElementById('chat');if(c)c.remove();CHAT=[];CHU=0}
 /* ---------- LOBBY ---------- */
-function lobby(){ASKP='';musicSet(musicFor(S.asel||''));clearInterval(G&&G.iv);G=null;document.querySelectorAll('.ov').forEach(o=>o.remove());
-A.className='lob';A.innerHTML=`<h1>CLASH ROBOL</h1><div class=scene><div class=cube>${['🤖','🦊','🐲','👾'].map((e,i)=>`<i style="transform:rotateY(${i*90}deg) translateZ(45px)">${e}</i>`).join('')}</div></div>
-<button class=g style="width:100%;margin:0 0 6px" onclick="askPage()">🏟️ Skin Arena · ${S.asel&&ASK[S.asel]?ASK[S.asel].n:'Default'}</button><div class="card row sp2"><b>${S.name} · Lv ${lvl()}</b><b>🪙 ${S.coins}</b></div><div class=menu>
-<button class="w" onclick="sm()">▶ MAIN (8 pemain)</button><button class="w" style="background:linear-gradient(#19c7ff,#1454b8);box-shadow:0 4px 0 #08346f" onclick="onlinePage()">🌐 CLASH ROBOL ONLINE</button><button class=g onclick="chars()">🤖 Robol &amp; Tim</button><button class=g onclick="meca()">🦊 Mecha</button><button class=g onclick="shop()">🎰 Shop</button>
-<button class=g onclick="chal()">🏆 Challenge</button><button class=g onclick="quest()">📜 Quest</button><button class=g onclick="prof()">👤 Profil</button><button class=g style="grid-column:1/3" onclick="equip()">🧰 Equipment &amp; 🔗 Synergi</button></div>`;V.lobby()}
+function lobby(){ASKP='';seasonCheck();musicSet(musicFor(S.asel||''));clearInterval(G&&G.iv);G=null;document.querySelectorAll('.ov').forEach(o=>o.remove());if(!CR_L)chatX();const rk=rkI(S.rp);
+A.className='lob2';A.innerHTML=`<div class=scene></div><div class=ltop><b>🪙 ${S.coins}</b><span>${crEsc(S.name)} · Lv ${lvl()}</span><span style="color:${rk.col}">${rk.lab}</span></div>
+<div class=lpf><button class=g onclick="prof()">👤 Profil</button><button class=g onclick="shop()">🎰 Shop${S.srw?' <b class=bdg>!</b>':''}</button><button class=g onclick="chal()">🏆 Challenge</button></div>
+<div class=lbt><button class=g onclick="equip()">🧰 Equipment &amp; 🔗 Synergi</button><button class=g onclick="meca()">🦊 Mecha</button><button class=g onclick="chars()">🤖 Robol &amp; Preset</button><button class=g onclick="quest()">📜 Quest</button><div class=rkc><button class=w onclick="sm()">▶ Main 8 Player</button><button class=w style="background:linear-gradient(#19c7ff,#1454b8);box-shadow:0 4px 0 #08346f" onclick="rkPanel()">🏆 Rank</button></div></div>
+<div class=frp><div class=frh>👥 Teman <small id=frn></small></div><div class=frl id=frl></div><button class=g onclick="frAdd()">＋ Tambah teman</button></div>`;V.lobby();frRender();if(CR_ONLINE.serverUrl)crConnect().then(crHello).catch(()=>{})}
 const synHtml=()=>`<div class=card style="margin-top:10px"><b>🔗 Daftar Synergi</b><br><small>Synergi didapat dari pilihan di Dimensi Rift saat bertanding. Synergi yang sama tidak dapat ditumpuk.</small></div>`+Object.keys(SY).map(k=>`<div class=card><b>${SY[k].e} ${SY[k].n}</b><br><small>${SY[k].d}</small></div>`).join('');function synp(){equip()}
 const page=(t,b)=>{A.className='';A.innerHTML=`<div class="row sp2"><button class=g onclick="crLobbyExit();lobby()">← Lobi</button><b>${t}</b><b>🪙 ${S.coins}</b></div>${b}`};
 function chars(){page('Robol & Tim',`<div class=card><b>Preset tim: ${S.pre.length}/5 robol + Mecha ${MC[S.msel].n}</b><br><small>Hanya 5 robol terpilih yang muncul di toko saat bertanding.</small></div>`+R.map((r,i)=>{const o=S.own[i],p=S.pre.includes(i);return `<div class="card row sp2 ${o?'':'mut'}"><div class=mini>${ico(r)}<div><b>${r.n}</b> <small>${r.ro} · ${RN[r.ra]}</small><br><small>💎${r.c} · HP ${r.h} · ${r.ro=='support'&&r.tg=='ht'?'Heal':'DMG'} ${r.d} · Range ${r.r}${r.pa?'<br>'+r.pa:''}</small></div></div>${o?`<button class="${p?'r':'y'}" onclick="tp(${i})">${p?'Lepas':'Pakai'}</button>`:'<small>🔒 Gacha</small>'}</div>`}).join(''))}
@@ -1020,7 +1079,7 @@ const needTk=()=>{if(S.tb>0)return false;alert('Butuh 1 🎟️ Ticket Boss. Kla
 const skshop=()=>S.skn.arSS?'':`<div class=card style="border-color:#ffb43a88"><b><span class=ssb>SS</span> Featured Skin Arthur — ${SK.arSS.n}</b><p class=mut>${SK.arSS.d}</p><div class=row><button class=g onclick="mview(1,'arSS')">👁 Lihat 360°</button><button class=y onclick="clk()">🎁 Klaim Gratis</button></div></div>`;
 function clk(){S.skn.arSS=1;sv();shop('<b>🎉 Skin SS Arthur — Thunder Crimson diklaim!</b><br><small>Pakai lewat menu 🦊 Mecha → kartu Skin Arthur.</small>')}
 function shop(res){ASKP='shop';page('Shop',`<div class=card><b>🎰 Gacha Robol</b><p class=mut>Rare 50% · Super Rare 20% (Shonjon, Laura, Fosgreen) · Epic 20% (termasuk Build) · Legendary 10%</p><div class=row><button ${S.coins<100?'disabled':''} onclick="gp(1)">×1 · 100🪙</button><button ${S.coins<900?'disabled':''} onclick="gp(10)">×10 · 900🪙</button></div></div>
-<div class=card><b>🦊 Gacha Mecha</b><p class=mut>Rare 70% (Arthur, Hotsteal, Skylark, Kuma) · Epic 20% (Andromeda) · Legendary 10% (Foks, Lioz)</p><button ${S.coins<150?'disabled':''} onclick="gm()">×1 · 150🪙</button></div>${tkshop()}${askshop()}${skshop()}${res?`<div class=card>${res}</div>`:''}`)}
+<div class=card><b>🦊 Gacha Mecha</b><p class=mut>Rare 70% (Arthur, Hotsteal, Skylark, Kuma) · Epic 20% (Andromeda) · Legendary 10% (Foks, Lioz)</p><button ${S.coins<150?'disabled':''} onclick="gm()">×1 · 150🪙</button></div>${rkshop()}${tkshop()}${askshop()}${skshop()}${res?`<div class=card>${res}</div>`:''}`)}
 function gp(n){const cost=n==1?100:900;if(S.coins<cost)return;S.coins-=cost;const results=[];for(let i=0;i<n;i++)results.push(pull());sv();shop();gachaStart(results)}
 function gm(){if(S.coins<150)return;S.coins-=150;const result=pullM();sv();shop();gachaStart([result])}
 /* Galaxy Gacha: one preparation, then each capsule is dropped, clicked five times, opened and revealed. */
@@ -1041,12 +1100,15 @@ function gcReveal(){GC.stage=5;const r=GC.queue[GC.index],item=gcItem(r),scene=$
 function gachaNext(){if(GC.stage!==5)return;if(GC.index<GC.queue.length-1){GC.index++;GC.token++;gcUpdateCount();gcDrop()}else gachaShowResults()}
 function gachaShowResults(){GC.stage=6;const root=$('#gachaCinema');if(!root)return;const counts={};GC.queue.forEach(r=>counts[gcRarity(r.rarity)]=(counts[gcRarity(r.rarity)]||0)+1);const rows=GC.queue.map((r,i)=>{const it=gcItem(r);let src='';try{src=V.pt(it,r.type==='mecha')}catch(e){}return `<div class="gc-result-row"><img src="${src}" alt=""><div class="gc-result-info"><b>${i+1}. ${it.n}</b><span style="color:${r.rarity===3?'#ffd15c':r.rarity===2?'#ff55c8':r.rarity===4?'#b77aff':'#46cfff'}">${gcRarity(r.rarity)} · ${r.type==='mecha'?'Mecha':'Robol'}</span><small>${r.duplicate?'Duplikat':'Baru didapatkan'}</small></div></div>`}).join('');$('#gcScene').className='gc-scene gc-stage-results';$('#gcScene').innerHTML=`<div class="gc-results"><h2>GALAXY GACHA RESULTS</h2><p>${GC.queue.length} hadiah berhasil diperoleh</p><div class="gc-result-list">${rows}</div><div class="gc-result-counts">${Object.entries(counts).map(([k,v])=>`<span>${k}: <b>${v}</b></span>`).join('')}</div></div>`;$('#gcCaption')?.remove();$('#gcSub')?.remove();$('#gcNext').hidden=true;$('#gcClose').hidden=false}
 function gachaFinish(){clearTimeout(GC.timer);GC.token++;const root=$('#gachaCinema');if(root)root.remove();GC.queue=[];GC.index=0;GC.clicks=0;shop()}
-function chal(){page('Challenge',`<div class=card><b>🗼 Tower — Lantai ${S.tw}</b><p class=mut>1 vs 1 · Menang 100🪙 · Kalah 10🪙 · Modal 12💎</p><button onclick="sc('t')">Mulai</button></div><div class=card><b>👹 Boss Titan-Prime</b><p class=mut>Menang 250🪙 · Kalah 50🪙 · Modal 20💎<br>Tiket masuk: 1 🎟️ (kamu punya ${S.tb})</p><button class=r onclick="sc('b')">Lawan Boss · 1🎟️</button></div>`)}
+function chal(){page('Challenge',`<div class=card><b>🗼 Tower — Lantai ${S.tw}</b><p class=mut>1 vs 1 · Menang 100🪙 · Kalah 10🪙 · Modal 12💎</p><button onclick="sc('t')">Mulai</button></div><div class=card><b>👹 Boss Titan-Prime</b><p class=mut>Menang 250🪙 · Kalah 50🪙 · Modal 20💎<br>Tiket masuk: 1 🎟️ (kamu punya ${S.tb})</p><button class=r onclick="sc('b')">Lawan Boss · 1🎟️</button></div>
+<div class=card style="border-color:#21cfff88"><b>⚔️ PvP 1 vs 1 (Online)</b><p class=mut>Menang 100🪙 · Kalah 10🪙</p><div class=row><button onclick="crFind('pvp1')">Cari lawan</button><button class=g onclick="crCreateRoom('pvp1')">Buat room</button></div></div>
+<div class=card style="border-color:#21cfff88"><b>👹 Co-op Boss (Online)</b><p class=mut>Menang 250🪙 · Kalah 50🪙 · Masuk 1🎟️ (punya ${S.tb})</p><div class=row><button onclick="crFind('coop')">Cari tim</button><button class=g onclick="crCreateRoom('coop')">Buat room</button></div></div>
+<div class=card><b>🔑 Gabung room (kode)</b><div class=row style="flex-wrap:nowrap;margin-top:6px"><input id="crRoomCode" maxlength="6" placeholder="Kode room"><button onclick="crJoinRoom()">Gabung</button></div></div><div id="crPlay"></div>`);crPlayBox()}
 function equip(){page('Equipment &amp; Synergi','<div class=card><b>🧰 Equipment</b></div>'+Object.values(EQ).map(q=>`<div class="card row"><span style="font-size:34px;flex:none">${q.e}</span><div><b>${q.n}</b>${q.nw?' <small style="color:#ffd24a">BARU</small>':''}<br><small>${q.d}</small><br><small>⏱ Durasi: ${q.t}</small><br><small>${q.x}</small></div></div>`).join('')+'<small>Equipment ditawarkan tiap ronde kelipatan 3, kecuali ronde Dimensi Rift (pilih 1 dari 3), lalu pasang ke robol di arena.</small>'+synHtml())}
 function quest(){qs();const f=(t,L,k)=>`<b>${t}</b>`+L.map(([q,n,g,r])=>{const p=Math.min(g,S.q[k][q]||0),c=S.q[k]['c'+q];return `<div class="card row sp2"><div>${n}<br><small>${p}/${g} · hadiah ${r}🪙</small></div><button class=y ${p<g||c?'disabled':''} onclick="cq('${k}','${q}',${r})">${c?'✔':'Klaim'}</button></div>`}).join('');page('Quest',f('Harian',QD,'d')+f('Mingguan',QW,'w'))}
 function cq(k,q,r){S.q[k]['c'+q]=1;S.coins+=r;sv();quest()}
 function fav(){let b=-1,n=0;for(const i in S.use)if(S.use[i]>n){n=S.use[i];b=i}return b<0?'-':R[b].n}
-function prof(){page('Profil',`<div class=card><small>Nama</small><input value="${S.name}" maxlength=14 onchange="S.name=this.value||'Pemain';sv()"></div><div class=card>Level pemain: <b>${lvl()}</b> <small>(${S.xp%100}/100 XP)</small><br>Robol favorit: <b>${fav()}</b><br>Total pertandingan: <b>${S.m}</b><br>Win rate (juara 1): <b>${S.m?Math.round(S.w/S.m*100):0}%</b></div><div class=card><b>Mecha & skin dipakai</b><br>${MC[S.msel].e} ${MC[S.msel].n}${S.msel==1&&skinFor(1)?' <span class=ssb>SS</span> '+SK.arSS.n:' (default)'}<br><button class=g style="margin-top:6px" onclick="mview(S.msel)">👁 Lihat 360°</button></div>`)}
+function prof(){page('Profil',`<div class=card><small>Nama</small><input value="${crEsc(S.name)}" maxlength=14 onchange="S.name=crName(this.value)||'Pemain';sv();crHello()"></div><div class=card><b>🏆 Rank</b><br>${rkBadge(S.rp)}</div><div class=card>Level pemain: <b>${lvl()}</b> <small>(${S.xp%100}/100 XP)</small><br>Robol favorit: <b>${fav()}</b><br>Total pertandingan: <b>${S.m}</b><br>Win rate (juara 1): <b>${S.m?Math.round(S.w/S.m*100):0}%</b></div><div class=card><b>Mecha & skin dipakai</b><br>${MC[S.msel].e} ${MC[S.msel].n}${S.msel==1&&skinFor(1)?' <span class=ssb>SS</span> '+SK.arSS.n:' (default)'}<br><button class=g style="margin-top:6px" onclick="mview(S.msel)">👁 Lihat 360°</button></div>`)}
 /* ---------- GAME CORE ---------- */
 const crMax=()=>G&&G.mode=='on'&&G.kind=='coop'?9:10;
 const shf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1073,7 +1135,7 @@ if(G.mode=='m'){G.pr=pair();const x=G.pr.find(z=>z.includes(h));G.opp=x.find(z=>
 roll(h);rp();G.iv=setInterval(()=>{if(--G.t<=0)go();else{const t=$('#tm');if(t)t.textContent='⏱ '+G.t+'s'}},1000)}
 const lb=()=>{if(!G||(G.mode!='m'&&G.mode!='on')||!G.ps)return '';const l=[...G.ps].sort((a,b)=>b.hp-a.hp);return `<div class=lb>${l.map((p,i)=>`<div class="${p.h?'me':''} ${p.al?'':'out'}"><span>${i+1}</span><em>${p.h?'Kamu':p.n}${p.al?'':' 💀'}</em><s>${MC[p.mc.id].e} ${MC[p.mc.id].n} Lv${p.mc.lv}</s><i><b style="width:${Math.max(0,Math.min(100,p.hp))}%"></b><u>${Math.max(0,p.hp)}</u></i></div>`).join('')}</div>`};
 const syx=h=>`<details class=card style="margin-top:6px"><summary><b>📖 Indeks Sinergi</b> <small>(${Object.keys(h.sy).length}/${Object.keys(SY).length} aktif)</small></summary><div style="margin-top:6px">${Object.keys(SY).map(k=>`<div style="padding:4px 0;border-top:1px solid #fff2;${h.sy[k]?'color:#8dffb0':'opacity:.85'}"><b>${SY[k].e} ${SY[k].n}</b> ${h.sy[k]?'✅ aktif':''}<br><small>${SY[k].d}</small></div>`).join('')}<small>Sinergi yang sama tidak dapat ditumpuk.</small></div></details>`;
-function qx(){if(G&&G.mode=='on')return crExit();if(!confirm('Keluar dari pertandingan? Progres ronde ini hilang.'))return;try{clearInterval(G.iv)}catch(e){}lobby()}
+function qx(){if(G&&G.mode=='on')return crExit();cfm('Keluar dari pertandingan? Progres ronde ini hilang.',()=>{try{clearInterval(G.iv)}catch(e){}lobby()})}
 function shT(){G.shop=!G.shop;rp()}
 function synI(k){ov(`<h3>${SY[k].e} ${SY[k].n}</h3><p>${SY[k].d}</p>`,'Tutup',()=>{})}
 function synAll(){const h=G.ps[0];ov(`<h3>📖 Indeks Sinergi</h3><div style="text-align:left;max-height:60vh;overflow:auto">${Object.keys(SY).map(k=>`<div style="padding:4px 0;border-top:1px solid #fff2;${h.sy[k]?'color:#8dffb0':''}"><b>${SY[k].e} ${SY[k].n}</b> ${h.sy[k]?'✅':''}<br><small>${SY[k].d}</small></div>`).join('')}</div>`,'Tutup',()=>{})}

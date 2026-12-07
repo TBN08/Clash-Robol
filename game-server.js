@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('crypto');
+const fs = require('fs');
 const { loadEngine } = require('./engine');
 const RULES = 'cr-v089';
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy'];
@@ -8,6 +9,7 @@ const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 function createGameServer(io, opt = {}) {
   const cfg = { searchMs: 30000, prepMs: 45000, lockGraceMs: 4000, pauseMs: 7000, riftMs: 45000, aiPickMs: 800,
     countdownMs: 3000, tickMs: 100, coopHp: 40000, coopRounds: 12, ...opt };
+  cfg.roomSearchMs = cfg.roomSearchMs == null ? cfg.searchMs : cfg.roomSearchMs;
   const E = loadEngine(cfg.gameFile);
   const queues = {}, rooms = new Map(), matches = new Set();
 
@@ -48,13 +50,26 @@ function createGameServer(io, opt = {}) {
     if (!d || !d.loadout || d.loadout.rules !== RULES) { fail(socket, 'Versi game tidak cocok. Muat ulang halaman.'); return null; }
     if (!loadout) { fail(socket, 'Susunan tim tidak valid.'); return null; }
     socket.data.name = cleanName(d.name) || 'Pemain-' + rand(9000);
+    socket.data.rp = int(d.rp, 0, 1e6) ? d.rp : 0;
     socket.data.as = AS_LIST.includes(d.ask) ? d.ask : '';
     socket.data.loadout = loadout;
     return loadout;
   }
+
+  /* ---------- akun ringan: teman, follow, kehadiran ---------- */
+  const users = new Map(), online = new Map();
+  if (opt.dataFile) { try { JSON.parse(fs.readFileSync(opt.dataFile, 'utf8')).forEach(u => users.set(u.id, { ...u, follows: new Set(u.follows) })); } catch (e) { /* belum ada */ } }
+  let saveT = null;
+  const save = () => { if (!opt.dataFile || saveT) return; saveT = setTimeout(() => { saveT = null; try { fs.writeFileSync(opt.dataFile, JSON.stringify([...users.values()].map(u => ({ ...u, follows: [...u.follows] })))); } catch (e) { /* abaikan */ } }, 2000); };
+  const pub = u => ({ id: u.id, name: u.name, rp: u.rp, rpMax: u.rpMax, online: online.has(u.id) });
+  const friendsOf = u => [...u.follows].map(id => users.get(id)).filter(v => v && v.follows.has(u.id)).map(pub);
+  const pushFriends = u => { const s = online.get(u.id); if (s) s.emit('friends', friendsOf(u)); };
+  const presence = u => friendsOf(u).forEach(f => { const v = users.get(f.id); if (v) pushFriends(v); });
+  const flags = (me, v) => ({ ...pub(v), following: me.follows.has(v.id), followsMe: v.follows.has(me.id) });
   function lobbyState(L) {
+    const members = L.members.map(m => ({ id: m.data.uid, name: m.data.name, rp: m.data.rp || 0, mc: m.data.loadout ? m.data.loadout.mecha : 0 }));
     L.members.forEach((s, i) => s.emit('lobby:state', { kind: L.kind, code: L.code, need: SIZE[L.kind],
-      names: L.members.map(m => m.data.name), deadline: L.deadline, serverNow: Date.now(), host: !!L.code && i === 0 }));
+      names: L.members.map(m => m.data.name), members, deadline: L.deadline, serverNow: Date.now(), host: !!L.code && i === 0, searching: !!L.searching }));
   }
   function leaveLobby(socket) {
     const L = socket.data.lobby;
@@ -306,6 +321,13 @@ function createGameServer(io, opt = {}) {
   io.on('connection', socket => {
     socket.data.lobby = null;
     socket.data.match = null;
+    const gid = String((socket.handshake && socket.handshake.auth && socket.handshake.auth.guestId) || '').slice(0, 80) || 'anon_' + crypto.randomUUID();
+    socket.data.uid = gid;
+    let me = users.get(gid);
+    if (!me) users.set(gid, me = { id: gid, name: 'Pemain', rp: 0, rpMax: 0, follows: new Set() });
+    const prev = online.get(gid); online.set(gid, socket);
+    if (prev && prev !== socket) { try { prev.disconnect(); } catch (e) { /* abaikan */ } }
+    pushFriends(me); presence(me);
     const free = () => !socket.data.match;
 
     socket.on('find', d => {
@@ -336,7 +358,44 @@ function createGameServer(io, opt = {}) {
       leaveLobby(socket);
       enterLobby(socket, L);
     });
-    socket.on('room:start', () => { const L = socket.data.lobby; if (L && L.code && L.members[0] === socket) launch(L); });
+    socket.on('room:start', () => {
+      const L = socket.data.lobby;
+      if (!L || !L.code || L.members[0] !== socket || L.searching) return;
+      if (L.members.length >= SIZE[L.kind]) return launch(L);
+      L.searching = true; L.deadline = Date.now() + cfg.roomSearchMs;
+      L.timer = setTimeout(() => launch(L), cfg.roomSearchMs);
+      lobbyState(L);
+    });
+    socket.on('room:chat', d => {
+      const L = socket.data.lobby; const text = String((d && d.text) || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 120);
+      if (!L || !L.code || !text) return;
+      L.members.forEach(s => s.emit('room:chat', { name: socket.data.name, text }));
+    });
+    socket.on('room:invite', d => {
+      const L = socket.data.lobby, me = users.get(socket.data.uid), v = d && users.get(String(d.id));
+      if (!L || !L.code || !me || !v || !me.follows.has(v.id) || !v.follows.has(me.id)) return;
+      const t = online.get(v.id); if (t && !t.data.match) t.emit('room:invited', { from: socket.data.name, code: L.code, kind: L.kind });
+    });
+    socket.on('hello', d => {
+      const u = users.get(socket.data.uid); if (!u || !d) return;
+      u.name = cleanName(d.name) || u.name;
+      if (int(d.rp, 0, 1e6)) u.rp = d.rp;
+      if (int(d.rpMax, 0, 1e6)) u.rpMax = d.rpMax;
+      save(); pushFriends(u); presence(u);
+    });
+    socket.on('friend:search', (d, cb) => {
+      const me = users.get(socket.data.uid), q = String((d && d.q) || '').trim().toLowerCase().slice(0, 14);
+      if (typeof cb !== 'function') return;
+      if (!me || !q) return cb([]);
+      cb([...users.values()].filter(v => v.id !== me.id && v.name.toLowerCase().includes(q)).slice(0, 15).map(v => flags(me, v)));
+    });
+    socket.on('friend:follow', (d, cb) => {
+      const me = users.get(socket.data.uid), v = d && users.get(String(d.id));
+      if (typeof cb !== 'function') return;
+      if (!me || !v || v === me) return cb(null);
+      if (d.on) { if (me.follows.size >= 200) return cb(null); me.follows.add(v.id); } else me.follows.delete(v.id);
+      save(); pushFriends(me); pushFriends(v); cb(flags(me, v));
+    });
     socket.on('cancel', () => leaveLobby(socket));
     socket.on('match:leave', () => leaveMatch(socket));
     socket.on('round:board', d => boardChange(socket, d, false));
@@ -348,7 +407,7 @@ function createGameServer(io, opt = {}) {
       if (!seat || seat.socket !== socket || !int(d.index, 0, r.blocks.length - 1) || r.blocks[d.index].p !== null) return;
       riftTake(m, d.index);
     });
-    socket.on('disconnect', () => { leaveLobby(socket); leaveMatch(socket); });
+    socket.on('disconnect', () => { leaveLobby(socket); leaveMatch(socket); if (online.get(gid) === socket) { online.delete(gid); presence(me); } });
   });
   return { queues, rooms, matches, engine: E };
 }

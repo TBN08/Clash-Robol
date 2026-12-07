@@ -45,6 +45,6 @@ const server = http.createServer((req, res) => {
   res.writeHead(404); res.end('Not found');
 });
 const io = new Server(server, { cors: { origin: process.env.CORS_ORIGIN || '*' }, maxHttpBufferSize: 1e4 });
-createGameServer(io);
+createGameServer(io, { dataFile: process.env.DATA_FILE || path.join(__dirname, 'users.json') });
 const port = process.env.PORT || 3000;
-server.listen(port, () => console.log('Clash Robol server v0.8.8 di port ' + port));
+server.listen(port, () => console.log('Clash Robol server v0.9.0 di port ' + port));
