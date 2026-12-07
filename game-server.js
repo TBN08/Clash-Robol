@@ -384,6 +384,7 @@ function createGameServer(io, opt = {}) {
       u.name = cleanName(d.name) || u.name;
       if (int(d.rp, 0, 1e6)) u.rp = d.rp;
       if (int(d.rpMax, 0, 1e6)) u.rpMax = d.rpMax;
+      if (Array.isArray(d.follows)) d.follows.slice(0, 200).forEach(id => { id = String(id).slice(0, 80); if (id && id !== u.id && u.follows.size < 200) u.follows.add(id); });
       save(); pushFriends(u); presence(u);
     });
     socket.on('friend:search', (d, cb) => {
