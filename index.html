@@ -245,7 +245,7 @@ const R=[
 {n:'Xpruir',ro:'fighter',ra:1,c:3,d:14,h:94,r:2,ar:1,pa:'Serangan area: 1 petak ke samping & 2 petak ke depan',k:'#ffb02e',fx:['b','💢','#fb4']},
 {n:'GT',ro:'tank',ra:1,c:3,d:8,h:120,r:1,rd:.25,pa:'Reduce damage 25%',k:'#b0803d',fx:['s','🛡️','#db8']},
 {n:'Ferial',ro:'fighter',ra:2,c:3,d:13,h:92,r:1,tg:'tk',pa:'Damage 2x ke tank',k:'#ff4d9d',fx:['s','🔪','#f8c']},
-{n:'Hongkyo',ro:'mage',ra:2,c:2,d:17,h:58,r:2,bn:2,pa:'Serangan memantul ke 2 robol terdekat',k:'#22e0c0',fx:['p','⚡','#4fe']},
+{n:'Hongkyo',ro:'mage',ra:2,c:2,d:17,h:58,r:2,bn:2,pa:'Serangan memantul ke 2 robol terdekat (damage pantulan -50%)',k:'#22e0c0',fx:['p','⚡','#4fe']},
 {n:'Lia',ro:'support',ra:2,c:3,d:5,h:38,r:4,au:1,pa:'Aura 3x3: tim +5/10/15% damage (B1/B2/B3)',k:'#ffd93d',fx:['p','⭐','#fe6']},
 {n:'Leon',ro:'assassin',ra:3,c:4,d:20,h:113,r:1,tg:'sm',tp:1,pa:'Meluncur ke belakang lawan di awal ronde',k:'#ff2d2d',fx:['s','🔥','#f62']},
 {n:'Shonjon',ro:'tank',ra:4,c:4,d:18,h:174,r:1,tg:'ts',pa:'Prioritas target: Sniper & Mage',k:'#2f6bff',fx:['s','🔨','#8bf']},
@@ -263,8 +263,8 @@ const MC=[
 {n:'Skylark',e:'🦅',ro:'support',ra:1,d:6,di:6,h:69,hi:69,r:3,hl:1,pa:'Tiap tim mengalahkan 1 robol/Mecha lawan: heal 8% HP maks seluruh tim',k:'#5de0ff',fx:['p','💠','#6ef']},
 {n:'Kuma',e:'🐻',ro:'tank',ra:1,d:13,di:13,h:200,hi:200,r:2,bf:1,pa:'Awal ronde: mode tank 4 dtk — DMG +200% & Range 4',k:'#b5651d',fx:['s','🐾','#fb7']},
 {n:'Andromeda',e:'🔱',ro:'sniper',ra:2,ai:5,d:16,di:16,h:70,hi:70,r:4,ins:1,pa:'Awal ronde: melempar tombak ke Sniper/Mage lawan berbintang tertinggi, langsung tumbang (tiap ronde)',k:'#b36bff',fx:['p','🔱','#c9f']},
-{n:'Foks',e:'🛩️',ro:'sniper',ra:3,ai:2,d:8,di:8,h:60,hi:60,r:6,fl:1,pa:'Tiap 3 ronde, saat sendirian: mode pesawat 4 dtk (tak bisa ditarget, serang 3 target)',k:'#ffd24a',fx:['p','✈️','#fe8']},
-{n:'Lioz',e:'🐆',ro:'assassin',ra:3,d:20,di:20,h:93,hi:93,r:1,tg:'sx',sx:1,ult:1,pa:'Menghilang (tidak bisa ditarget), teleport ke robol terdekat dan menebas tiap 0,3 dtk selama 3,6 dtk (50% DMG per tebasan)',k:'#8a6bff',fx:['s','⚔️','#cf6']}];
+{n:'Foks',e:'🛩️',ro:'sniper',ra:3,ai:2,d:8,di:8,h:60,hi:60,r:6,fl:1,pa:'Tiap 3 ronde, saat tersisa 1 robol: mode pesawat 3,6 dtk (tak bisa ditarget, serang 3 target)',k:'#ffd24a',fx:['p','✈️','#fe8']},
+{n:'Lioz',e:'🐆',ro:'assassin',ra:3,d:20,di:20,h:93,hi:93,r:1,tg:'sx',sx:1,ult:1,pa:'Menghilang (tidak bisa ditarget), teleport ke robol terdekat dan menebas tiap 0,25 dtk selama 4 dtk (40% DMG per tebasan)',k:'#8a6bff',fx:['s','⚔️','#cf6']}];
 const EQ={rage:{n:'Rage Spell',e:'😡',d:'+50% damage',t:'Sepanjang battle',x:'Damage serangan Robol naik 50% sejak awal battle.'},
 winter:{n:'Winter',e:'❄️',d:'Menyerang lagi 5 dtk setelah kalah',t:'5 detik',x:'Saat HP 0 Robol tidak langsung gugur: ia tetap menyerang selama 5 detik (tidak bisa ditargetkan) lalu gugur permanen.'},
 immortal:{n:'Immortal',e:'👼',d:'Hidup kembali sekali',t:'1 kali / battle',x:'Saat HP habis, Robol hidup kembali dengan HP penuh (sekali per battle).'},
@@ -272,7 +272,7 @@ invis:{n:'Invisible',e:'👻',d:'Menghilang 4 dtk di awal battle',t:'4 detik',x:
 clone:{n:'Klon',e:'🧬',d:'Menduplikasi robol',t:'Sepanjang battle',x:'Di awal battle muncul 1 klon di petak kosong terdekat dengan DMG & HP sama dengan aslinya. Klon tidak bisa menduplikasi lagi dan tidak dihitung batas 10 robol.',nw:1},
 heal:{n:'Heal',e:'🩹',d:'HP<50% → pulihkan 35%',t:'1 kali / battle',x:'Saat HP Robol turun di bawah 50%, Robol memulihkan 35% HP maksimalnya (sekali per battle).',nw:1},
 vampire:{n:'Vampire',e:'🧛',d:'Lifesteal 5% (+2%/kill, maks 15%)',t:'Sepanjang battle',x:'Serangan Robol menyembuhkan 5% dari damage. Setiap kill menambah lifesteal 2% (maksimal 15%).',nw:1}};
-const SY={tanker:{n:'Tanker',e:'🛡️',d:'Tank +50% HP · Tank B3 reduce dmg 20%'},fight:{n:'Fight',e:'🥊',d:'Fighter kebal 2 dtk (B3: 5 dtk)'},angry:{n:'Angry',e:'😠',d:'Sniper +50% dmg & range +1'},true:{n:'True',e:'✨',d:'Tim kebal stun & pantulan, abaikan reduce dmg'},titan:{n:'Titan',e:'🗿',d:'1 robol B3 jadi raksasa: HP&DMG +150%, splash'},dark:{n:'Dark',e:'🌑',d:'Mage bisa merge hingga B4 (maks 1 robol B4)'},angel:{n:'Angel',e:'😇',d:'Heal & Shield +50% (heal Jane/Skylark/Hana/equipment, HP tembok Build)'},boss:{n:'Boss',e:'👑',d:'Mecha membeku (tidak bergerak, tidak menyerang, tidak dapat diserang/ditargetkan) sampai semua robol kalah, lalu mulai bergerak & menyerang · Mecha +100% DMG&HP'},spectre:{n:'Spectre',e:'👻',d:'Mecha Tank/Fighter: butuh 1 robol Tank B3 + 1 robol Fighter B3. Mecha Sniper/Mage: butuh 1 robol Sniper B3 + 1 robol Mage B3. Keduanya bersatu jadi klon Mecha (100% DMG&HP Mecha), 1x per battle'}};
+const SY={tanker:{n:'Tanker',e:'🛡️',d:'Tank +50% HP · Tank B3 reduce dmg 20%'},fight:{n:'Fight',e:'🥊',d:'Fighter kebal 2 dtk (B3: 5 dtk)'},angry:{n:'Angry',e:'😠',d:'Sniper +50% dmg & range +1'},true:{n:'True',e:'✨',d:'Tim kebal stun & pantulan, abaikan reduce dmg'},titan:{n:'Titan',e:'🗿',d:'Robol yang pertama mencapai B3 jadi raksasa: HP&DMG +150%, serangan area 3 block mendatar'},dark:{n:'Dark',e:'🌑',d:'Mage bisa merge hingga B4 (maks 1 robol B4)'},angel:{n:'Angel',e:'😇',d:'Heal & Shield +50% (heal Jane/Skylark/Hana/equipment, HP tembok Build)'},boss:{n:'Boss',e:'👑',d:'Mecha membeku (tidak bergerak, tidak menyerang, tidak dapat diserang/ditargetkan) sampai semua robol kalah, lalu mulai bergerak & menyerang · Mecha +100% DMG&HP'},spectre:{n:'Spectre',e:'👻',d:'Mecha Tank/Fighter: butuh 1 robol Tank B3 + 1 robol Fighter B3. Mecha Sniper/Mage: butuh 1 robol Sniper B3 + 1 robol Mage B3. Keduanya bersatu jadi klon Mecha (100% DMG&HP Mecha), 1x per battle'}};
 const DMG=[2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40],AN=['Mecha','Nova','Zeta','Cyber','Titanus','Volt','Axiom'],M=[1,3,9,27,81],STM=M;
 let S={};try{S=JSON.parse(localStorage.cr2)}catch(e){}
 S=Object.assign({coins:500,own:{0:1,1:1,2:1,3:1,4:1},pre:[0,1,2,3,4],mown:{0:1},mlv:{},msel:0,name:'Pemain',tb:0,tbd:'',xp:0,m:0,w:0,tw:1,q:{},use:{},skn:{},sku:{},ask:{},asel:'',rp:0,rpMax:0,rpm:0,ssn:null,srw:0,srn:'',fo:[],fl:{}},S);
@@ -878,7 +878,7 @@ const ico=(b,mc)=>{if(V.ok)try{return `<img class="pt${mc?' mc':''}" data-ra=${b
 /* ---------- CLASH ROBOL ONLINE (v0.8) ---------- */
 const CR_ONLINE={serverUrl:localStorage.getItem('cr2_server_url')||(location.protocol.startsWith('http')?location.origin:''),supabaseUrl:'',supabaseAnonKey:''};
 let CR_SOCKET=null,CR_SESSION=null,CR_ONLINE_STATUS='offline',CR_M=null,CR_L=null;
-const CR_RULES='cr-v092',CR_TICK=100;
+const CR_RULES='cr-v093',CR_TICK=100;
 const CR_KIND={pvp1:'⚔️ PvP 1 vs 1',coop:'👹 Co-op Boss',ffa8:'🏟️ 8 Pemain'};
 const crGuest=()=>{let id=localStorage.getItem('cr2_guest_id');if(!id){id='guest_'+(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now());localStorage.setItem('cr2_guest_id',id)}return id};
 const crLoadScript=(src)=>new Promise((resolve,reject)=>{if(document.querySelector('script[data-crsrc="'+src+'"]'))return resolve();const x=document.createElement('script');x.src=src;x.dataset.crsrc=src;x.onload=resolve;x.onerror=reject;document.head.appendChild(x)});
@@ -941,7 +941,7 @@ function crPrep(m){crStop();const M=CR_M,h=G.ps[0];M.off=m.serverNow-Date.now();
  G.round=m.round;crSyncP(m);G.opp=G.kind==='coop'?G.boss:m.opp<0?null:G.seats[m.opp];G.phase='prep';G.shop=0;G.sel=null;G.eqp=null;G.u=null;G.eqc=G.round%3==0&&G.round%6?shf(Object.keys(EQ)).slice(0,3):null;
  G.t=Math.max(0,Math.ceil((M.deadline-crNow())/1000));roll(h);rp();
  G.iv=setInterval(()=>{if(!CR_M||G.phase!=='prep')return;G.t=Math.max(0,Math.ceil((M.deadline-crNow())/1000));const t=$('#tm');if(t)t.textContent='⏱ '+G.t+'s';if(G.t<=0)crLock()},500)}
-const crBoard=()=>{const h=G.ps[0];return{bd:h.bd.map(u=>u?{id:u.id,t:u.t,q:u.q||null}:null),mp:h.mp,sy:Object.keys(h.sy)}};
+const crBoard=()=>{const h=G.ps[0];return{bd:h.bd.map(u=>u?{id:u.id,t:u.t,q:u.q||null,s3:u.s3||0}:null),mp:h.mp,sy:Object.keys(h.sy)}};
 function crDraft(){const M=CR_M;if(!M||G.phase!=='prep')return;const b=crBoard(),s=JSON.stringify(b);if(s===M.sent)return;M.sent=s;CR_SOCKET.emit('round:board',{matchId:M.id,round:G.round,board:b})}
 function crWaiting(t){A.className='';A.innerHTML=`<div class="row sp2"><button class=g onclick="crExit()">← Keluar</button><b>Ronde ${G.round}</b></div>${lb()}<div class=card style="text-align:center">${t}</div>`}
 function crLock(){const M=CR_M;if(!M||G.phase!=='prep')return;clearInterval(G.iv);G.phase='locked';
@@ -1119,7 +1119,7 @@ const np=(n,h)=>({n,h,hp:100,dia:10,bd:Array(GN).fill(null),bn:Array(8).fill(nul
 const pool=p=>p.h?S.pre:p.pl;
 function roll(p){const a=pool(p);p.off=[0,0,0,0].map(()=>a[rnd(a.length)])}
 function merge(p){let ch=1;while(ch){ch=0;const all=[];p.bd.forEach((u,i)=>u&&all.push(['bd',i,u]));p.bn.forEach((u,i)=>u&&all.push(['bn',i,u]));
-for(const a of all){const cap=R[a[2].id].ro=='mage'&&p.sy&&p.sy.dark?4:3;if(a[2].t>=cap||(a[2].t==3&&all.some(x=>x[2].t==4)))continue;const m=all.filter(b=>b[2].id==a[2].id&&b[2].t==a[2].t);if(m.length>=3){const q=m.map(x=>x[2].q).find(x=>x);m.slice(0,3).forEach(x=>p[x[0]][x[1]]=null);p[m[0][0]][m[0][1]]={id:a[2].id,t:a[2].t+1,q};ch=1;break}}}}
+for(const a of all){const cap=R[a[2].id].ro=='mage'&&p.sy&&p.sy.dark?4:3;if(a[2].t>=cap||(a[2].t==3&&all.some(x=>x[2].t==4)))continue;const m=all.filter(b=>b[2].id==a[2].id&&b[2].t==a[2].t);if(m.length>=3){const q=m.map(x=>x[2].q).find(x=>x);m.slice(0,3).forEach(x=>p[x[0]][x[1]]=null);const n3=a[2].t+1,s3=n3>=3?(m.map(x=>x[2].s3).find(x=>x)||(G.s3=(G.s3||0)+1)):0;p[m[0][0]][m[0][1]]={id:a[2].id,t:n3,q,s3};ch=1;break}}}}
 function buy(p,i){const id=p.off[i],f=p.bn.indexOf(null);if(id==null||f<0||p.dia<R[id].c)return 0;p.dia-=R[id].c;p.off[i]=null;p.bn[f]={id,t:1};merge(p);if(p.h)qa('buy');return 1}
 function ai(p){roll(p);for(let k=0;k<8;k++){const c=p.off.map((id,i)=>i).filter(i=>p.off[i]!=null&&R[p.off[i]].c<=p.dia);if(c.length)buy(p,c[rnd(c.length)]);else if(p.dia>=2&&k<4&&Math.random()<.6){p.dia-=2;roll(p)}else break}
 p.bn.forEach((u,i)=>{if(!u)return;const e=p.bd.map((x,j)=>x||j==p.mp?-1:j).filter(j=>j>=0);if(e.length&&p.bd.filter(x=>x).length<crMax()){p.bd[e[rnd(e.length)]]=u;p.bn[i]=null}});
@@ -1185,7 +1185,7 @@ function rick(i){if(G.mode=='on')return crPick(i);const r=G.rf,p=r.o[r.i];if(!p|
 function rend(){rr();ov(`<h2>🌀 Dimensi Rift selesai</h2><p>Kamu mendapat:<br><b>${G.rt}</b></p><small>Lanjut ke ronde ${G.round+1}</small>`,'Lanjut',()=>{G.round++;prep()})}
 function rr(){const r=G.rf,cur=r.o[r.i];A.className='';A.innerHTML=`<div class="row sp2"><b>🌀 Dimensi Rift</b><b id=rtm>${cur&&G.rtEnd?'⏱ '+Math.max(0,Math.ceil((G.rtEnd-Date.now())/1000))+'s':''}</b><b>Ronde ${G.round}</b></div>${lb()}<div class=card><small>${cur?(cur.h?'<b>Giliran KAMU</b> — letakkan Mecha di satu block (tidak bisa diubah)':cur.n+' sedang memilih…'):'Semua sudah memilih'}<br>Urutan (HP terbanyak lebih dulu): ${r.o.map((p,j)=>`<span style="${j==r.i?'color:#ffd24a;font-weight:800':''}">${p.h?'Kamu':p.n}</span>`).join(' › ')}</small></div><div class=rift>${r.b.map((b,i)=>`<button class="${b.p?'g':''}" ${b.p||!cur||!cur.h?'disabled':''} onclick="rick(${i})"><b>${rbl(b)}</b><small>${rbd(b)}${b.k=='s'&&G.ps[0].sy[b.v]?' · ✔ sudah dimiliki (tidak menumpuk)':''}</small>${b.p?`<span>${MC[b.p.mc.id].e} ${b.p.h?'KAMU':b.p.n}</span>`:''}</button>`).join('')}</div>`}
 /* ---------- BATTLE ---------- */
-const dist=(a,c)=>Math.max(Math.abs(a.x-c.x),Math.abs(a.y-c.y)),near=(u,l)=>l.reduce((m,e)=>!m||dist(u,e)<dist(u,m)?e:m,null),low=l=>l.reduce((m,e)=>!m||e.hp<m.hp?e:m,null);
+const dist=(a,c)=>Math.max(Math.abs(a.x-c.x),Math.abs(a.y-c.y)),near=(u,l)=>l.reduce((m,e)=>!m||dist(u,e)<dist(u,m)||(dist(u,e)==dist(u,m)&&e.hp<m.hp)?e:m,null),low=l=>l.reduce((m,e)=>!m||e.hp<m.hp?e:m,null);
 const inA=(u,e)=>{const dy=(e.y-u.y)*(u.side?-1:1);return Math.abs(e.x-u.x)<=1&&dy>=1&&dy<=2};
 function pullE(u,U,en){const t=near(u,en.filter(e=>!e.mc&&!e.wl));if(!t)return;const c=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const x=u.x+a,y=u.y+b;if(x<0||x>=GW||y<0||y>=GH||U.some(z=>z!=t&&!z.dead&&z.x==x&&z.y==y))continue;c.push([x,y])}
 c.sort((p,q)=>Math.abs(p[0]-t.x)+Math.abs(p[1]-t.y)-Math.abs(q[0]-t.x)-Math.abs(q[1]-t.y));if(c.length){t.x=c[0][0];t.y=c[0][1];t.mv=6;pop(t,'🧲','#f9d');fx(u,t,u.b.fx)}}
@@ -1194,11 +1194,11 @@ function kd(v){v.dead=1;if(!v.wl)G.u.forEach(s=>{if(s.b.hl&&s.side!=v.side&&!s.d
 const onTop=u=>u.b.jp&&!u.dead&&G.u.some(z=>z!==u&&!z.dead&&z.x===u.x&&z.y===u.y);
 const vx=u=>G&&G.flip?GW-1-u.x:u.x,vy=u=>G&&G.flip?GH-1-u.y:u.y,vs=u=>G&&G.flip?1-u.side:u.side;
 function nu(b,side,x,y,h,d,t,q,mc){return{b,side,x,y,hp:h,mh:h,d,t,q,mc,cd:((G&&G.rng)||rnd)(5),mv:0,inv:Math.max(b.iv||0,q=='invis'?40:0),bf:b.bf?40:0,fy:0,ac:0,st:0,sc:100,dead:0}}
-function mk(p,side){const o=[],sy=p.sy||{};let ti=!!sy.titan;p.bd.forEach((u,i)=>{if(!u)return;const b=R[u.id],m=M[u.t-1],x=i%GW,y=Math.floor(i/GW),ro=b.ro;let hp=b.h*m,d=b.d*m*(u.q=='rage'?1.5:1);
+function mk(p,side){const o=[],sy=p.sy||{};let ti=-1;if(sy.titan){let bs=1e12;p.bd.forEach((u,i)=>{if(u&&u.t>=3){const k=(u.s3||1e6)*100+i;if(k<bs){bs=k;ti=i}}})}p.bd.forEach((u,i)=>{if(!u)return;const b=R[u.id],m=M[u.t-1],x=i%GW,y=Math.floor(i/GW),ro=b.ro;let hp=b.h*m,d=b.d*m*(u.q=='rage'?1.5:1);
 if(sy.tanker&&ro=='tank')hp*=1.5;if(sy.angry&&ro=='sniper')d*=1.5;
 const n=nu(b,side,side?x:GW-1-x,side?GHR+y:GHR-1-y,hp,d,u.t,u.q);if(sy.angel)n.an=1;
 if(sy.angry&&ro=='sniper')n.rb=1;if(sy.fight&&ro=='fighter')n.sh=u.t>=3?50:20;if(sy.tanker&&ro=='tank'&&u.t>=3)n.rd2=.2;
-if(ti&&u.t>=3){ti=false;n.ti=1;n.hp=n.mh=hp*2.5;n.d=d*2.5}
+if(ti==i){n.ti=1;n.hp=n.mh=hp*2.5;n.d=d*2.5}
 if(sy.true)n.tr=1;o.push(n)});
 const b=MC[p.mc.id],l=1+.1*(p.mc.lv-1),n=G.round-1;const mx=p.mp%GW,my=Math.floor(p.mp/GW),mu2=nu(b,side,side?mx:GW-1-mx,side?GHR+my:GHR-1-my,(b.h+b.hi*n)*l,(b.d+b.di*n)*l,0,null,1);mu2.pm=p.mc;if(sy.angel)mu2.an=1;if(p.h&&p.mc.id==1&&skinFor(1))mu2.sk=skinFor(1);if(sy.true)mu2.tr=1;if(sy.boss){mu2.hp=mu2.mh=mu2.mh*2;mu2.d*=2;mu2.fz=1}o.push(mu2);
 if(sy.spectre){const mr=mu2.b.ro,pr=['tank','fighter'].includes(mr)?['tank','fighter']:['sniper','mage'].includes(mr)?['sniper','mage']:null,f=r=>o.find(z=>!z.mc&&z.b.ro==r&&z.t>=3),s1=pr&&f(pr[0]),s2=pr&&f(pr[1]);if(s1&&s2){[s1,s2].forEach(z=>o.splice(o.indexOf(z),1));const c=nu(mu2.b,side,s1.x,s1.y,mu2.mh,mu2.d,0,null,1);c.pm={last:G.round};c.cl=1;c.sp3=1;c.an=mu2.an;c.sk=mu2.sk;if(sy.true)c.tr=1;o.push(c)}}
@@ -1231,15 +1231,15 @@ if(g=='tk'){const t=en.filter(e=>e.b.ro=='tank');if(t.length)return near(u,t)}re
 function att(u,T,U){if(V.ok)V.at(u,T);const b=u.b,f=b.fx;
 if(b.tg=='ht'){const hv=u.d*(u.an?1.5:1);T.hp=Math.min(T.mh,T.hp+hv);fx(u,T,f);pop(T,'+'+Math.round(hv),'#6f9');return}
 const dm=u.d*(1+U.filter(a=>a.b.au&&a.side==u.side&&!a.dead&&a.hp>0&&dist(a,u)<=1).reduce((s,a)=>s+.05*a.t,0))*(u.bf>0?3:1),en=U.filter(e=>e.side!=u.side&&!e.dead&&e.hp>0&&e.inv<=0&&!e.fz&&!(e.fy>0));let L=[T];
-if(b.ar||u.ti){L=en.filter(e=>inA(u,e));if(!L.length)L=[T]}
+if(b.ar){L=en.filter(e=>inA(u,e));if(!L.length)L=[T]}if(u.ti)L=[T,...en.filter(e=>e!==T&&e.y==T.y&&Math.abs(e.x-T.x)<=1)];
 if(b.bn)L=[T,...en.filter(e=>e!=T).sort((p,q)=>dist(T,p)-dist(T,q)).slice(0,b.bn)];
 if(u.fy>0)L=[T,...en.filter(e=>e!=T).sort((p,q)=>dist(T,p)-dist(T,q)).slice(0,2)];if(b.st){if(u.ac>=4){if(!T.tr){T.st=17.5;pop(T,'💫','#9df')}u.ac=0}else u.ac++}
-L.forEach((e,i)=>{if(i&&b.bn&&e.tr)return;if(e.sh>0){pop(e,'🛡','#8cf');fx(i?L[i-1]:u,e,f);return}let rd=e.b.rd?1-e.b.rd:1;if(e.rd2)rd*=1-e.rd2;if(e.b.jp&&U.some(z=>z!==e&&!z.dead&&z.x==e.x&&z.y==e.y))rd*=.75;if(u.tr)rd=1;const x=dm*(b.tg=='tk'&&e.b.ro=='tank'?2:1)*rd,ls=Math.min(.15,.05+.02*(u.kl||0));e.hp-=x;e.hit=1;if(e.hp<=0&&!e.kk){e.kk=1;u.kl=(u.kl||0)+1}if(u.q=='vampire'&&u.hp>0)u.hp=Math.min(u.mh,u.hp+x*ls);pop(e,Math.round(x),f[2]);if(e.b.rf&&!u.tr&&u.hp>0&&u.inv<=0)u.hp-=x*e.b.rf;fx(i?L[i-1]:u,e,f)})}
-function ult(u,U){const L=u.ul,n=++L.n,N=36;if(n>N){u.ul=null;u.inv=0;return}if((n-1)%3)return;
+L.forEach((e,i)=>{if(i&&b.bn&&e.tr)return;if(e.sh>0){pop(e,'🛡','#8cf');fx(i?L[i-1]:u,e,f);return}let rd=e.b.rd?1-e.b.rd:1;if(e.rd2)rd*=1-e.rd2;if(e.b.jp&&U.some(z=>z!==e&&!z.dead&&z.x==e.x&&z.y==e.y))rd*=.75;if(u.tr)rd=1;const x=dm*(b.tg=='tk'&&e.b.ro=='tank'?2:1)*rd*(i&&b.bn?.5:1),ls=Math.min(.15,.05+.02*(u.kl||0));e.hp-=x;e.hit=1;if(e.hp<=0&&!e.kk){e.kk=1;u.kl=(u.kl||0)+1}if(u.q=='vampire'&&u.hp>0)u.hp=Math.min(u.mh,u.hp+x*ls);pop(e,Math.round(x),f[2]);if(e.b.rf&&!u.tr&&u.hp>0&&u.inv<=0)u.hp-=x*e.b.rf;fx(i?L[i-1]:u,e,f)})}
+function ult(u,U){const L=u.ul,n=++L.n,N=40;if(n>N){u.ul=null;u.inv=0;return}if(Math.floor((n-1)/2.5)==Math.floor((n-2)/2.5))return;
 const kk=z=>z.b.ro=='sniper'||z.b.ro=='mage'?0:1,cc=U.filter(z=>z.side!=u.side&&!z.dead&&z.hp>0&&!z.mc&&!z.wl&&!z.fz).sort((p,q)=>dist(u,p)-dist(u,q)),cs=cc.filter(z=>z!==L.last),e=(cs.length?cs:cc)[0];if(!e){u.ul=null;u.inv=0;return}L.h.push(e);L.last=e;
 let s=null;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const x=e.x+a,y=e.y+c;if((!a&&!c)||x<0||x>=GW||y<0||y>=GH||U.some(z=>z!==u&&!z.dead&&z.x==x&&z.y==y))continue;const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(!s||d<s[2])s=[x,y,d]}if(s){u.x=s[0];u.y=s[1];u.mv=6}
 if(e.sh>0){pop(e,'🛡','#8cf');return}
-let rd=e.b.rd?1-e.b.rd:1;if(e.rd2)rd*=1-e.rd2;if(e.b.jp&&U.some(z=>z!==e&&!z.dead&&z.x==e.x&&z.y==e.y))rd*=.75;if(u.tr)rd=1;const v=u.d*.5*rd;e.hp-=v;e.hit=1;if(e.hp<=0&&!e.kk){e.kk=1;u.kl=(u.kl||0)+1}pop(e,Math.round(v),'#c9f');fx(u,e,u.b.fx);if(V.ok){const q=V.u.get(u);if(q)V.at(u,e)}}
+let rd=e.b.rd?1-e.b.rd:1;if(e.rd2)rd*=1-e.rd2;if(e.b.jp&&U.some(z=>z!==e&&!z.dead&&z.x==e.x&&z.y==e.y))rd*=.75;if(u.tr)rd=1;const v=u.d*.4*rd;e.hp-=v;e.hit=1;if(e.hp<=0&&!e.kk){e.kk=1;u.kl=(u.kl||0)+1}pop(e,Math.round(v),'#c9f');fx(u,e,u.b.fx);if(V.ok){const q=V.u.get(u);if(q)V.at(u,e)}}
 function stepTo(u,T,U,R){const occ=new Set();U.forEach(z=>{if(!z.dead&&z!==u)occ.add(z.x+','+z.y)});const dd=[[1,0],[-1,0],[0,1],[0,-1]].sort((p,q)=>Math.abs(u.x+p[0]-T.x)+Math.abs(u.y+p[1]-T.y)-Math.abs(u.x+q[0]-T.x)-Math.abs(u.y+q[1]-T.y));
 const Q=[[u.x,u.y,null]],seen=new Set([u.x+','+u.y]);while(Q.length){const[x,y,f]=Q.shift();if(f&&Math.max(Math.abs(x-T.x),Math.abs(y-T.y))<=R)return f;for(const d of dd){const nx=x+d[0],ny=y+d[1],k=nx+','+ny;if(nx<0||nx>=GW||ny<0||ny>=GH||seen.has(k)||occ.has(k))continue;seen.add(k);Q.push([nx,ny,f||d])}}return null}
 function bt(){const U=G.u;G.k++;
@@ -1253,11 +1253,11 @@ if(u.st>0){u.st--;continue}u.cd--;u.mv--;if(b.ah&&G.k%10==0)aH(u,U);
 const al=U.filter(e=>!e.dead&&e.hp>0),en=al.filter(e=>e.side!=u.side&&e.inv<=0&&!e.fz&&!(e.fy>0));if(!en.length&&b.tg!='ht')continue;
 if(b.lu&&!u.pu){u.pu=1;pullE(u,U,en)}
 if(b.ins&&!u.ia){u.ia=1;const c=en.filter(e=>e.b.ro=='sniper'||e.b.ro=='mage'),m=Math.max(0,...c.map(e=>e.t)),v=near(u,c.filter(e=>e.t==m));if(v){v.hp=0;v.ix=1;v.hit=1;fx(u,v,b.fx);pop(v,'☠','#f55')}}
-if(b.fl&&!u.fy&&u.pm&&G.round-(u.pm.last==null?-9:u.pm.last)>=3&&!U.some(e=>e.side==u.side&&e!=u&&!e.dead&&(e.hp>0||e.zw))){u.fy=40;u.pm.last=G.round;pop(u,'✈️','#7ef')}
-const T=pick(u,al,en);if(!T)continue;const d=dist(u,T),inr=(b.ar||u.ti)?en.some(e=>inA(u,e)):d<=(u.bf>0?4:b.r)+(u.rb||0);
+if(b.fl&&!u.fy&&u.pm&&G.round-(u.pm.last==null?-9:u.pm.last)>=3&&U.filter(e=>e.side==u.side&&e!=u&&!e.wl&&!e.dead&&(e.hp>0||e.zw)).length<=1){u.fy=36;u.pm.last=G.round;pop(u,'✈️','#7ef')}
+const T=pick(u,al,en);if(!T)continue;const d=dist(u,T),inr=b.ar?en.some(e=>inA(u,e)):d<=(u.bf>0?4:b.r)+(u.rb||0);
 if(inr){if(u.cd<=0){att(u,T,U);const iv=u.b.ai||10;u.cd=iv%1?Math.max(u.cd,-.99)+iv:iv}}
 else if(u.mv<=0){u.mv=6;if(b.jp){const dx=Math.sign(T.x-u.x),dy=Math.sign(T.y-u.y),o=Math.abs(T.x-u.x)>=Math.abs(T.y-u.y)?[[dx,0],[0,dy]]:[[0,dy],[dx,0]];
-for(const[a,c]of o){if(!a&&!c)continue;u.x+=a;u.y+=c;break}}else{const st=stepTo(u,T,U,(b.ar||u.ti)?1:(u.bf>0?4:b.r)+(u.rb||0));if(st){u.x+=st[0];u.y+=st[1]}else u.mv=2}}}
+for(const[a,c]of o){if(!a&&!c)continue;u.x+=a;u.y+=c;break}}else{const st=stepTo(u,T,U,b.ar?1:(u.bf>0?4:b.r)+(u.rb||0));if(st){u.x+=st[0];u.y+=st[1]}else u.mv=2}}}
 for(const u of U){if(u.dead||u.hp>0||u.zw&&u.zt>0)continue;if(u.ix)kd(u);else if(u.q=='immortal'&&!u.rv){u.rv=1;u.hp=u.mh}else if(u.q=='winter'&&!u.zw){u.zw=1;u.zt=50}else kd(u)}
 dr();const left=Math.max(0,180-Math.floor(G.k/10)),t=$('#tm');if(t)t.textContent='⏱ '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
 const a=U.some(u=>!u.dead&&!u.wl&&u.side==1&&(u.hp>0||u.zw)),b=U.some(u=>!u.dead&&!u.wl&&u.side==0&&(u.hp>0||u.zw));

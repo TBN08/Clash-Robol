@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v092';
+const RULES = 'cr-v093';
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
@@ -34,7 +34,7 @@ function createGameServer(io, opt = {}) {
     for (const u of b.bd) {
       if (u === null) { bd.push(null); continue; }
       if (!u || !int(u.id, 0, E.R.length - 1) || !int(u.t, 1, 4) || !(u.q === null || eqs.includes(u.q))) return null;
-      bd.push({ id: u.id, t: u.t, q: u.q });
+      bd.push({ id: u.id, t: u.t, q: u.q, s3: Number.isInteger(u.s3) && u.s3 > 0 && u.s3 < 1e6 ? u.s3 : 0 });
     }
     return bd.filter(Boolean).length > max ? null : { bd, mp: b.mp, sy: [...b.sy] };
   }
@@ -176,7 +176,7 @@ function createGameServer(io, opt = {}) {
     later(m, () => fight(m), cfg.prepMs + cfg.lockGraceMs);
   }
 
-  const spec = s => ({ name: s.p.n, mc: { id: s.p.mc.id, lv: s.p.mc.lv, last: s.p.mc.last }, bd: s.p.bd.map(u => (u ? { id: u.id, t: u.t, q: u.q || null } : null)),
+  const spec = s => ({ name: s.p.n, mc: { id: s.p.mc.id, lv: s.p.mc.lv, last: s.p.mc.last }, bd: s.p.bd.map(u => (u ? { id: u.id, t: u.t, q: u.q || null, s3: u.s3 || 0 } : null)),
     mp: s.p.mp, sy: Object.keys(s.p.sy), skin: s.p.skin });
 
   /* server menghitung semua pertarungan; HP pemain hanya memutar ulang dengan seed yang sama */
