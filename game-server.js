@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v093';
+const RULES = 'cr-v094';
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
@@ -61,12 +61,12 @@ function createGameServer(io, opt = {}) {
   if (opt.dataFile) { try { JSON.parse(fs.readFileSync(opt.dataFile, 'utf8')).forEach(u => users.set(u.id, { ...u, follows: new Set(u.follows) })); } catch (e) { /* belum ada */ } }
   let saveT = null;
   const save = () => { if (!opt.dataFile || saveT) return; saveT = setTimeout(() => { saveT = null; try { fs.writeFileSync(opt.dataFile, JSON.stringify([...users.values()].map(u => ({ ...u, follows: [...u.follows] })))); } catch (e) { /* abaikan */ } }, 2000); };
-  const pub = u => ({ id: u.id, name: u.name, rp: u.rp, rpMax: u.rpMax, online: online.has(u.id), st: !online.has(u.id) ? 'offline' : online.get(u.id).data.match ? 'battle' : 'online' });
+  const pub = u => ({ id: u.id, name: u.name, rp: u.rp, rpMax: u.rpMax, av: u.av || 0, dm: u.dm || 0, lk: (u.lk || []).length, online: online.has(u.id), st: !online.has(u.id) ? 'offline' : online.get(u.id).data.match ? 'battle' : 'online' });
   const touch = socket => { const u = users.get(socket.data.uid); if (u) { pushFriends(u); presence(u); } };
   const friendsOf = u => [...u.follows].map(id => users.get(id)).filter(v => v && v.follows.has(u.id)).map(pub);
   const pushFriends = u => { const s = online.get(u.id); if (s) s.emit('friends', friendsOf(u)); };
   const presence = u => friendsOf(u).forEach(f => { const v = users.get(f.id); if (v) pushFriends(v); });
-  const flags = (me, v) => ({ ...pub(v), following: me.follows.has(v.id), followsMe: v.follows.has(me.id) });
+  const flags = (me, v) => ({ ...pub(v), following: me.follows.has(v.id), followsMe: v.follows.has(me.id), liked: (v.lk || []).includes(me.id) });
   function lobbyState(L) {
     const members = L.members.map(m => ({ id: m.data.uid, name: m.data.name, rp: m.data.rp || 0, mc: m.data.loadout ? m.data.loadout.mecha : 0 }));
     L.members.forEach((s, i) => s.emit('lobby:state', { kind: L.kind, code: L.code, need: SIZE[L.kind],
@@ -330,7 +330,7 @@ function createGameServer(io, opt = {}) {
     if (!me) users.set(gid, me = { id: gid, name: 'Pemain', rp: 0, rpMax: 0, follows: new Set() });
     const prev = online.get(gid); online.set(gid, socket);
     if (prev && prev !== socket) { try { prev.disconnect(); } catch (e) { /* abaikan */ } }
-    pushFriends(me); presence(me);
+    pushFriends(me); presence(me); socket.emit('me', { lk: (me.lk || []).length });
     const free = () => !socket.data.match;
 
     socket.on('find', d => {
@@ -384,6 +384,9 @@ function createGameServer(io, opt = {}) {
       u.name = cleanName(d.name) || u.name;
       if (int(d.rp, 0, 1e6)) u.rp = d.rp;
       if (int(d.rpMax, 0, 1e6)) u.rpMax = d.rpMax;
+      if (int(d.av, 0, 99)) u.av = d.av;
+      if (int(d.dm, 0, E.MC.length - 1)) u.dm = d.dm;
+      socket.emit('me', { lk: (u.lk || []).length });
       if (Array.isArray(d.follows)) d.follows.slice(0, 200).forEach(id => { id = String(id).slice(0, 80); if (id && id !== u.id && u.follows.size < 200) u.follows.add(id); });
       save(); pushFriends(u); presence(u);
     });
@@ -392,6 +395,15 @@ function createGameServer(io, opt = {}) {
       if (typeof cb !== 'function') return;
       if (!me || !q) return cb([]);
       cb([...users.values()].filter(v => v.id !== me.id && v.name.toLowerCase().includes(q)).slice(0, 15).map(v => flags(me, v)));
+    });
+    socket.on('profile:like', (d, cb) => {
+      const me = users.get(socket.data.uid), v = d && users.get(String(d.id));
+      if (typeof cb !== 'function') return;
+      if (!me || !v || v === me) return cb(null);
+      v.lk = v.lk || [];
+      if (!v.lk.includes(me.id) && v.lk.length < 100000) v.lk.push(me.id);
+      save(); const t = online.get(v.id); if (t) t.emit('me', { lk: v.lk.length });
+      cb(flags(me, v));
     });
     socket.on('friend:follow', (d, cb) => {
       const me = users.get(socket.data.uid), v = d && users.get(String(d.id));
