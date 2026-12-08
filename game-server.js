@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v094';
+const RULES = 'cr-v095';
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
@@ -68,7 +68,7 @@ function createGameServer(io, opt = {}) {
   const presence = u => friendsOf(u).forEach(f => { const v = users.get(f.id); if (v) pushFriends(v); });
   const flags = (me, v) => ({ ...pub(v), following: me.follows.has(v.id), followsMe: v.follows.has(me.id), liked: (v.lk || []).includes(me.id) });
   function lobbyState(L) {
-    const members = L.members.map(m => ({ id: m.data.uid, name: m.data.name, rp: m.data.rp || 0, mc: m.data.loadout ? m.data.loadout.mecha : 0 }));
+    const members = L.members.map(m => ({ id: m.data.uid, name: m.data.name, rp: m.data.rp || 0, av: (users.get(m.data.uid) || {}).av || 0, mc: m.data.loadout ? m.data.loadout.mecha : 0 }));
     L.members.forEach((s, i) => s.emit('lobby:state', { kind: L.kind, code: L.code, need: SIZE[L.kind],
       names: L.members.map(m => m.data.name), members, deadline: L.deadline, serverNow: Date.now(), host: !!L.code && i === 0, searching: !!L.searching }));
   }
@@ -187,10 +187,12 @@ function createGameServer(io, opt = {}) {
     const you = m.seats.map(() => ({ win: false, bye: false, damage: 0, dia: 0, cleared: false }));
     const startAt = Date.now() + cfg.countdownMs;
     let longest = 0;
+    const runs = [], byes = [];
     const run = (idx, boss) => {
       const list = idx.map(i => spec(m.seats[i])), seed = crypto.randomBytes(4).readUInt32BE(0);
       const bossNow = boss ? { ...boss } : null;
       const r = E.crRun(m.kind, JSON.parse(JSON.stringify(list)), bossNow, m.round, rng32(seed));
+      runs.push({ idx, list, seed, r });
       idx.forEach((i, j) => {
         m.seats[i].p.mc.last = r.mcLast[j] === null ? undefined : r.mcLast[j];
         const s = m.seats[i].socket;
@@ -215,7 +217,7 @@ function createGameServer(io, opt = {}) {
       });
     } else {
       m.pairs.forEach(([a, b]) => {
-        if (b < 0) return apply.push(() => { m.seats[a].p.dia += 10; m.seats[a].p.lw = 1; Object.assign(you[a], { win: true, bye: true, dia: 10 }); });
+        if (b < 0) return byes.push(a), apply.push(() => { m.seats[a].p.dia += 10; m.seats[a].p.lw = 1; Object.assign(you[a], { win: true, bye: true, dia: 10 }); });
         const r = run([a, b]);
         const w = r.win === 1 ? a : b, l = w === a ? b : a;
         apply.push(() => {
@@ -223,6 +225,17 @@ function createGameServer(io, opt = {}) {
           W.dia += 10; W.lw = 1; L.dia += 5; L.lw = 0; L.hp = Math.max(0, L.hp - damage);
           Object.assign(you[w], { win: true, dia: 10 }); Object.assign(you[l], { damage, dia: 5 });
         });
+      });
+    }
+    if (byes.length && runs.length && m.kind !== 'coop') {
+      const rank = m.seats.map((s, i) => i).filter(i => m.seats[i].p.al).sort((x, y) => m.seats[y].p.hp - m.seats[x].p.hp);
+      let best = null;
+      runs.forEach(u => { const sc = Math.min(...u.idx.map(i => rank.indexOf(i))); if (!best || sc < best.sc) best = { u, sc }; });
+      const top = best.u.idx.slice().sort((x, y) => rank.indexOf(x) - rank.indexOf(y))[0];
+      byes.forEach(a => {
+        const s = m.seats[a].socket; if (!s) return;
+        longest = Math.max(longest, best.u.r.ticks);
+        s.emit('battle:begin', { matchId: m.id, round: m.round, seed: best.u.seed, serverNow: Date.now(), startAt, list: best.u.list, boss: null, flip: false, spectate: true, specName: m.seats[top].p.n });
       });
     }
     m.resolve = () => { m.resolve = null; apply.forEach(f => f()); conclude(m, you); };
@@ -368,6 +381,14 @@ function createGameServer(io, opt = {}) {
       L.searching = true; L.deadline = Date.now() + cfg.roomSearchMs;
       L.timer = setTimeout(() => launch(L), cfg.roomSearchMs);
       lobbyState(L);
+    });
+    socket.on('room:kick', d => {
+      const L = socket.data.lobby;
+      if (!L || !L.code || L.members[0] !== socket) return;
+      const t = L.members.find(s => s.data.uid === String((d && d.id) || ''));
+      if (!t || t === socket) return;
+      t.data.lobby = null; L.members = L.members.filter(s => s !== t);
+      t.emit('room:kicked', {}); lobbyState(L); touch(t);
     });
     socket.on('room:chat', d => {
       const L = socket.data.lobby; const text = String((d && d.text) || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 120);
