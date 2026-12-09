@@ -134,6 +134,11 @@ input{font:inherit;padding:8px;border-radius:8px;border:0;background:#323a73;col
 @keyframes tggl{from{box-shadow:0 0 4px #ffe27a;filter:brightness(1)}to{box-shadow:0 0 16px #fff6b0;filter:brightness(1.3)}}
 .pfs2{position:absolute;top:8px;right:max(10px,env(safe-area-inset-right));display:flex;gap:6px}.pfs2 button{padding:6px 10px;font-size:12px}
 .plk[onclick]{cursor:pointer}
+
+.syi{width:2.1em;height:2.1em}.lft .sy i .syi{width:38px;height:38px}.fs .sy{width:54px}.fs .sy i{width:46px;height:46px;line-height:42px}
+.rift .syi{width:46px;height:46px;margin-right:4px}.card .syi{width:44px;height:44px;margin-right:6px}
+.lb .lsy{flex:1 1 100%;display:flex;gap:1px;flex-wrap:wrap}.lb .lsy .syi{width:14px;height:14px;margin:0}.fs .lb>div{flex-wrap:wrap}.fs .lbw{width:132px}
+.inbx{position:absolute;top:8px;right:max(8px,env(safe-area-inset-right));z-index:4;padding:6px 12px;font-size:16px}.lob2>.frp{top:54px}
 </style><style>
 body{background:radial-gradient(ellipse at 50% -5%,#1b3a8f 0,#0a1233 45%,#04060f 100%) fixed;font-family:system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:.2px}
 body:before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,#4cf,#4cf 1px,transparent 1px,transparent 3px);opacity:.04;pointer-events:none}
@@ -337,13 +342,13 @@ const R=[
 {n:'Laura',ro:'support',ra:4,c:3,d:15,h:66,r:3,lu:1,pa:'1x per ronde menarik robol lawan terdekat ke dekat Laura',k:'#ff7ad9',fx:['p','🧲','#f9d']},
 {n:'Jane',ro:'support',ra:2,c:3,d:20,h:75,r:3,tg:'ht',mo:1,pa:'Peri penyembuh: heal hanya ke Mecha (B1/B2/B3: 20/60/180 HP)',k:'#ffe14a',fx:['p','✨','#ffe14a']},
 {n:'Build',ro:'tank',ra:2,c:3,d:16,h:150,r:1,bw:1,pa:'Membangun tembok di depannya (HP = HP Build). Robol yang tertimpa tembok terpental ke belakang / petak kosong',k:'#e8323c',fx:['s','🔨','#f66']},
-{n:'Fosgreen',ro:'fighter',ra:4,c:3,d:20,h:160,r:1,rf:.18,pa:'Memantulkan 18% damage lawan kembali ke penyerang',k:'#3fcf4a',fx:['s','🦗','#7f7']},
+{n:'Fosgreen',ro:'fighter',ra:4,c:3,d:20,h:160,r:1,rf:.23,pa:'Memantulkan 23% damage lawan kembali ke penyerang',k:'#3fcf4a',fx:['s','🦗','#7f7']},
 {n:'Bihanabi',ro:'sniper',ra:2,c:3,d:32,h:87,r:3,ai:6,bn:2,pa:'Serangan memantul hingga 3 target (DMG tiap pantulan -50%)',k:'#3a3a66',fx:['p','✴️','#9bf']},
-{n:'Amj',ro:'sniper',ra:3,c:4,d:25,h:86,r:4,ai:18,far:1,pa:'Makin jauh targetnya, makin besar DMG (x1 sampai x4)',k:'#8fa0b8',fx:['p','🔸','#8df']}];
+{n:'AMJ',ro:'sniper',ra:3,c:4,d:50,h:86,r:4,ai:18,far:1,pa:'Makin jauh targetnya, makin besar DMG (jarak 1-4: 50/75/100/125)',k:'#8fa0b8',fx:['p','🔸','#8df']}];
 R.forEach((r,i)=>{if(i<14&&r.n!='Hana'){r.d=+(r.d*1.5).toFixed(1);if(r.n!='Leon')r.h=Math.round(r.h*1.5)}});
 /* angka akhir hasil update keseimbangan */
 Object.entries({Easy:{h:110,ai:8},Roket:{d:35,ai:12},Ninja:{d:32},Wolked:{h:100,jp:1,pa:'Melompati robol lain, bahkan menyerang dari atasnya, untuk mengejar target utama (HP terendah). Saat di atas robol lain: reduce dmg 25%'},Xpruir:{d:20,h:140},Ferial:{d:21},Hongkyo:{h:80,d:25,ai:15},Leon:{h:126,d:21,ai:5,pa:'Meluncur ke belakang lawan di awal ronde, lalu kebal 1,5 dtk. Target utama: Sniper & Mage'},Shonjon:{h:255}}).forEach(([n,v])=>Object.assign(R.find(r=>r.n===n),v));
-Object.entries({Jen:{h:500},GT:{h:430},Shonjon:{h:465},Build:{h:410},Roket:{d:60,ai:13,h:85},Plane:{d:47,h:100},Hongkyo:{d:34,ai:15,h:80},Easy:{d:38,h:98},Leon:{d:23,ai:5},Ninja:{d:40,h:102},Wolked:{d:42},TBN:{h:250,d:28},Xpruir:{h:190,d:23},Ferial:{h:230,d:30},Hana:{h:80,r:2,pa:'Aura 3x3: heal 3/5/7% HP maks (B1/B2/B3) tiap 0,5 dtk ke tim di sekitarnya, termasuk Mecha'},Jane:{h:69,d:18,ai:5,pa:'Peri penyembuh: heal hanya ke Mecha tiap 0,5 dtk (B1/B2/B3: 18/54/162 HP)'},Lia:{h:87,r:2},Laura:{h:75}}).forEach(([n,v])=>Object.assign(R.find(r=>r.n===n),v));
+Object.entries({Jen:{h:500},GT:{h:442},Shonjon:{h:480},Build:{h:410},Roket:{d:60,ai:13,h:85},Plane:{d:47,h:100},Hongkyo:{d:34,ai:15,h:80},Easy:{d:38,h:98},Leon:{d:23,ai:5},Ninja:{d:40,h:102},Wolked:{d:42},TBN:{h:250,d:28},Xpruir:{h:190,d:23},Ferial:{h:230,d:30},Hana:{h:80,r:2,pa:'Aura 3x3: heal 3/5/7% HP maks (B1/B2/B3) tiap 0,5 dtk ke tim di sekitarnya, termasuk Mecha'},Jane:{h:69,d:18,ai:5,pa:'Peri penyembuh: heal hanya ke Mecha tiap 0,5 dtk (B1/B2/B3: 18/54/162 HP)'},Lia:{h:87,r:2},Laura:{h:75}}).forEach(([n,v])=>Object.assign(R.find(r=>r.n===n),v));
 const MC=[
 {n:'FireFox',e:'🦊',ro:'sniper',ra:0,ai:2.5,d:8,di:8,h:76,hi:76,r:8,k:'#ff7a1a',fx:['p','🔥','#f80']},
 {n:'Arthur',e:'🦁',ro:'fighter',ra:1,ai:8,d:15,di:15,h:170,hi:170,r:2,st:1,pa:'Setelah 4 serangan, serangan ke-5 stun 1,75 dtk (lalu hitung ulang)',k:'#4cb0ff',fx:['s','⚔️','#9df']},
@@ -891,7 +896,7 @@ const r=Math.max(.001,Math.min(1,u.hp/u.mh));s.hf.scale.x=1*r;s.hf.position.x=-.
 if(s.stun&&!s.stn){const m=glow(0xffe36b);s.stn=TR(.3,.04,m);s.stn.rotation.x=PI/2;s.stn.position.y=s.mc?2.5:1.55;s.W.add(s.stn);s.own.push(m)}
 if(!u.dead){h[vs(u)]+=Math.max(0,u.hp);h[vs(u)+2]+=u.mh}});
 const a=document.getElementById('hb1'),b=document.getElementById('hb0');if(a)a.style.width=(h[3]?h[1]/h[3]*100:0)+'%';if(b)b.style.width=(h[2]?h[0]/h[2]*100:0)+'%'};
-V.at=(u,T2)=>{const s=V.u.get(u),t=V.u.get(T2);if(!s)return;s.atk=.3;if(t)s.fa=Math.atan2(t.W.position.x-s.W.position.x,t.W.position.z-s.W.position.z)};
+V.at=(u,T2)=>{const s=V.u.get(u),t=V.u.get(T2);if(!s)return;s.atk=.3;s.fat=V.t;if(t)s.fa=Math.atan2(t.W.position.x-s.W.position.x,t.W.position.z-s.W.position.z)};
 V.fx=(a,c,f)=>{const A2=V.u.get(a),C2=V.u.get(c);if(!A2||!C2)return;const pa=A2.W.position,pc=C2.W.position,col=f[2],ty=f[0];
 if(ty=='p'){const m=glow(col),x0=pa.x,z0=pa.z,dx=pc.x-x0,dz=pc.z-z0,L2=Math.hypot(dx,dz)||.01;
 if(a.b.ro=='sniper'){const o=BX(.06,.06,1,m);o.position.set(x0+dx/2,.6,z0+dz/2);o.scale.z=L2;o.lookAt(pc.x,.85,pc.z);V.add(o,.22,q=>m.opacity=.9*(1-q),1)}
@@ -948,7 +953,7 @@ V.sl.forEach(o=>V.an(o.s.g,o.s.ph,0));
 V.u.forEach((s,u)=>{const W=s.W,g=s.g,d=g.userData,k=Math.min(1,dt*10*sp2);
 if(s.dead){if(!s.dd){s.dd=.01;V.bs(W.position,'#9ff',16,3);V.bs(W.position,'#fa4',10,2);V.rg(W.position,'#9ff')}s.dd+=dt*1.5;const p=Math.min(1,s.dd);g.rotation.z=p*1.2;g.rotation.x=p*.5;g.position.y=-p*.2;d.cm.emissiveIntensity=Math.max(0,2.4*(1-p*2));W.scale.setScalar(Math.max(.01,1-Math.max(0,p-.5)*2));if(p>=1){W.visible=false;s.hb.visible=false}return}
 W.position.x+=(s.tx-W.position.x)*k;W.position.z+=(s.tz-W.position.z)*k;
-const dx=s.tx-W.position.x,dz=s.tz-W.position.z,mv=Math.hypot(dx,dz)>.05;let fy=vs(u)?PI:0;if(mv)fy=Math.atan2(dx,dz);else if(s.atk>0&&s.fa!=null)fy=s.fa;
+const dx=s.tx-W.position.x,dz=s.tz-W.position.z,mv=Math.hypot(dx,dz)>.05;let fy=vs(u)?PI:0;if(mv)fy=Math.atan2(dx,dz);else if(s.fa!=null&&V.t-(s.fat||0)<2.2)fy=s.fa;else{let bd=1e9,bt=null;V.u.forEach((o,e)=>{if(e.side!=u.side&&!o.dead&&e.hp>0&&!e.wl){const q=(o.W.position.x-W.position.x)**2+(o.W.position.z-W.position.z)**2;if(q<bd){bd=q;bt=o}}});if(bt)fy=Math.atan2(bt.W.position.x-W.position.x,bt.W.position.z-W.position.z)}
 let a=fy-W.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));W.rotation.y+=a*k;
 V.an(g,s.ph,mv);if(d.alt)d.alt(s.big,s.fly);s.fh=(s.fh||0)+((s.fly?1.6:0)+(s.up||0)-(s.fh||0))*k;g.position.y+=s.fh;W.scale.setScalar(W.scale.x+((s.big?1.4:1)*(s.mc||s.tit?.85:.75)-W.scale.x)*k);
 if(s.atk>0){s.atk-=dt*sp2;const p=Math.max(0,s.atk)/.3;d.ar.rotation.x=-Math.sin(p*PI)*2.1;g.position.z=Math.sin(p*PI)*.28}else g.position.z*=.8;
@@ -977,7 +982,7 @@ const ico=(b,mc)=>{if(V.ok)try{return `<img class="pt${mc?' mc':''}" data-ra=${b
 /* ---------- CLASH ROBOL ONLINE (v0.8) ---------- */
 const CR_ONLINE={serverUrl:localStorage.getItem('cr2_server_url')||(location.protocol.startsWith('http')?location.origin:''),supabaseUrl:'',supabaseAnonKey:''};
 let CR_SOCKET=null,CR_SESSION=null,CR_ONLINE_STATUS='offline',CR_M=null,CR_L=null;
-const CR_RULES='cr-v096',CR_TICK=100;
+const CR_RULES='cr-v097',CR_TICK=100;
 const CR_KIND={pvp1:'⚔️ PvP 1 vs 1',coop:'👹 Co-op Boss',ffa8:'🏟️ 8 Pemain'};
 const crGuest=()=>{let id=localStorage.getItem('cr2_guest_id');if(!id){id='guest_'+(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now());localStorage.setItem('cr2_guest_id',id)}return id};
 const crLoadScript=(src)=>new Promise((resolve,reject)=>{if(document.querySelector('script[data-crsrc="'+src+'"]'))return resolve();const x=document.createElement('script');x.src=src;x.dataset.crsrc=src;x.onload=resolve;x.onerror=reject;document.head.appendChild(x)});
@@ -1037,7 +1042,7 @@ function crBind(so){
 }
 /* ---- fase susun: layar yang sama dengan mode 8 pemain ---- */
 const crBossP=b=>({n:'👹 Titan-Prime',hp:Math.ceil(b.hp),max:b.max,al:1,h:0,mc:{id:2,lv:8},sy:{}});
-function crSyncP(m){m.players.forEach((p,j)=>{const o=G.seats[j];o.hp=p.hp;o.al=p.al?1:0;o.n=j===G.slot?o.n:p.name});if(m.boss)G.boss=crBossP(m.boss)}
+function crSyncP(m){m.players.forEach((p,j)=>{const o=G.seats[j];o.hp=p.hp;o.al=p.al?1:0;if(j!==G.slot&&p.sy){o.sy={};p.sy.forEach(k=>o.sy[k]=1)}o.n=j===G.slot?o.n:p.name});if(m.boss)G.boss=crBossP(m.boss)}
 function crPrep(m){crStop();const M=CR_M,h=G.ps[0];M.off=m.serverNow-Date.now();M.deadline=m.deadline;M.sent='';M.local=null;
  G.round=m.round;crSyncP(m);G.opp=G.kind==='coop'?G.boss:m.opp<0?null:G.seats[m.opp];G.phase='prep';G.shop=0;G.sel=null;G.eqp=null;G.u=null;G.eqc=G.round%3==0&&G.round%6?shf(Object.keys(EQ)).slice(0,3):null;
  G.t=Math.max(0,Math.ceil((M.deadline-crNow())/1000));roll(h);rp();
@@ -1112,20 +1117,26 @@ const SSg=()=>{if(!S.sst||typeof S.sst!='object'||!S.sst.mu)S.sst=SST0();if(!S.s
 const rbImg=(t,sz,cls)=>{t=Math.min(7,Math.max(0,t));return `<span class="rbi t${t} ${cls||''}" style="--s:${typeof sz=='number'?sz+'px':sz};--r:${RKAR[t]}${t==4?';--im:url('+RKIMG[4]+')':''}"><img src="${RKIMG[t]}" alt=""><i class=fxa></i><i class=fxb></i></span>`};
 const fmtK=n=>{n=Math.round(n||0);return n<1e3?''+n:n<1e6?(n/1e3).toFixed(1)+'K':n<1e9?(n/1e6).toFixed(1)+'M':n<1e12?(n/1e9).toFixed(1)+'B':(n/1e12).toFixed(1)+'T'};
 function stRound(U){if(!U)return;const q=SSg();U.filter(u=>u.side==1&&!u.wl).forEach(u=>{q.dmg+=Math.round(u.dd||0);q.kr+=u.kr||0;q.km+=u.km||0});q.rd++;sv()}
-function pfData(){const p=myProf();return{st:p.st,top:p.top,mo:p.mo,ro:p.ro,hist:p.hist.map(h=>({mode:h.mode,mc:h.mc,pre:h.pre,pl:h.pl,pts:h.pts})),mown:p.mown,mst:p.mst,dsk:p.dsk}}
-function hist(mode,pl,pts,rk){const q=SSg(),mc=G&&G.ps&&G.ps[0]&&G.ps[0].mc?G.ps[0].mc.id:S.msel;S.hist=[{t:Date.now(),mode,mc,pre:[...S.pre],pl,pts:pts==null?null:pts},...(S.hist||[])].slice(0,8);q.m++;if(pl==1)q.w++;if(rk&&pl==2)q.p2++;if(rk&&pl==3)q.p3++;q.mu[mc]=(q.mu[mc]||0)+1;const ms=(S.mst=S.mst||{});ms[mc]=ms[mc]||{m:0,w:0};ms[mc].m++;if(pl==1)ms[mc].w++;sv();try{crHello()}catch(e){}}
+function pfData(){const p=myProf();return{st:p.st,top:p.top,mo:p.mo,ro:p.ro,hist:p.hist.slice(0,15).map(h=>({mode:h.mode,mc:h.mc,pre:h.pre,pl:h.pl,pts:h.pts})),mown:p.mown,mst:p.mst,dsk:p.dsk}}
+function hist(mode,pl,pts,rk){const q=SSg(),mc=G&&G.ps&&G.ps[0]&&G.ps[0].mc?G.ps[0].mc.id:S.msel;S.hist=[{t:Date.now(),mode,mc,pre:[...S.pre],pl,pts:pts==null?null:pts},...(S.hist||[])].slice(0,15);q.m++;if(pl==1)q.w++;if(rk&&pl==2)q.p2++;if(rk&&pl==3)q.p3++;q.mu[mc]=(q.mu[mc]||0)+1;const ms=(S.mst=S.mst||{});ms[mc]=ms[mc]||{m:0,w:0};ms[mc].m++;if(pl==1)ms[mc].w++;sv();try{crHello()}catch(e){}}
 const rkI=tp=>{tp=Math.max(0,tp|0);if(tp>=RKA){const a=tp-RKA,st=Math.floor(a/100)+1;return{L:RK.length,n:'Alpha',i:0,t:7,star:st,pts:a%100,col:'#fff0a0',lab:'Alpha ★'+st,tp}}
  const L=Math.floor(tp/500),k=RK[L],r=tp%500,st=Math.floor(r/100)+1;return{L,n:k.n,i:k.i,t:k.t,star:st,pts:r%100,col:RTC[k.t],lab:k.n+' '+k.i+' ★'+st,tp}};
-const rkG=r=>r.L>=RK.length?(r.star<=25?10:r.star<=50?8:r.star<=100?5:3):Math.round(500*Math.pow(.02,r.L/RK.length));
+const rkG=r=>r.L>=RK.length?(r.star<=25?10:r.star<=50?8:r.star<=100?5:3):Math.round(500*(1+Math.max(0,1-r.L/(RK.length*.5)))*Math.pow(.02,r.L/RK.length));
 const rkL=r=>10+Math.min(r.L,RK.length)*3;
 const rkDelta=(tp,pl)=>{const r=rkI(tp);return pl<=4?Math.round(rkG(r)*[1,.6,.3,.1][pl-1]):-Math.round(rkL(r)*[.25,.5,.75,1][pl-5])};
-function rkApply(pl){const old=rkI(S.rp);let d=rkDelta(S.rp,Math.max(1,Math.min(8,pl|0)));S.rp=Math.max(0,S.rp+d);d=S.rp-old.tp;S.rpm=(S.rpm||0)+1;S.rpMax=Math.max(S.rpMax||0,S.rp);sv();return{d,old,nw:rkI(S.rp)}}
+function rkApply(pl){setTimeout(tagCheck,0);const old=rkI(S.rp);let d=rkDelta(S.rp,Math.max(1,Math.min(8,pl|0)));S.rp=Math.max(0,S.rp+d);d=S.rp-old.tp;S.rpm=(S.rpm||0)+1;S.rpMax=Math.max(S.rpMax||0,S.rp);sv();return{d,old,nw:rkI(S.rp)}}
 const RWD={Bronze:100,Elite:250,Master:500,Grandmaster:1000,Berlian:2500,Super:5000,Legend:7500,Alpha:10000};
 const ssn=()=>{const d=new Date();return d.getFullYear()*12+d.getMonth()};
 const rkNext=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,1).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})};
 const rkLeft=()=>{const d=new Date(),t=new Date(d.getFullYear(),d.getMonth()+1,1)-d,m=Math.max(0,Math.floor(t/6e4));return{d:Math.floor(m/1440),h:Math.floor(m%1440/60),m:m%60}};
+function inboxAdd(o){S.inbox=S.inbox||[];S.inbox.unshift({id:Date.now()+Math.random(),...o});S.inbox=S.inbox.slice(0,40);sv()}
+const inbN=()=>(S.inbox||[]).filter(x=>!x.claimed&&x.coins).length;
+function tagCheck(){const r=rkI(S.rp);if(r.t<3)return;const sn=ssn()-24323+1;if(sn<1)return;const key='S'+sn;S.tags=S.tags||[];const cur=S.tags.find(x=>x.split(':')[0]==key);if(cur&&+cur.split(':')[1]>=r.t)return;const nw=key+':'+r.t;S.tags=S.tags.filter(x=>x!=cur);S.tags.push(nw);if(!S.tag||(cur&&S.tag==cur))S.tag=nw;inboxAdd({title:'Tag '+key+' diterima',txt:'Kamu mencapai '+r.n+'. Tag otomatis tersimpan (atur di Profil > Pengaturan).',tag:nw,claimed:1});sv();try{crHello()}catch(e){}}
+function inbox(){document.querySelectorAll('.ov').forEach(o=>o.remove());const L=S.inbox||[];dlg(`<h3>📬 Kotak Masuk</h3><div style="text-align:left;max-height:56vh;overflow:auto">${L.length?L.map(x=>`<div class=card style="margin:4px 0"><b>${x.title}</b>${x.tag?' '+tagH(x.tag):''}<br><small>${x.txt||''}</small>${x.coins?`<br>${x.claimed?'<small>✔ Diklaim</small>':`<button class=y onclick="inbClaim('${x.id}')">Klaim +${x.coins}🪙</button>`}`:''}</div>`).join(''):'<small class=mut>Belum ada pesan.</small>'}</div>${inbN()>1?'<button class=y onclick="inbClaim()">Klaim semua</button>':''}`,[['Tutup']],'jrd')}
+function inbClaim(id){let n=0;(S.inbox||[]).forEach(x=>{if(!x.claimed&&x.coins&&(id==null||String(x.id)==String(id))){x.claimed=1;S.coins+=x.coins;n+=x.coins}});if(n)toast('+'+n+'🪙 diklaim');sv();inbox();const b=document.getElementById('inbb');if(b)b.innerHTML=inbBadge()}
+const inbBadge=()=>'✉️'+(inbN()?` <b class=bdg>${inbN()}</b>`:'');
 function seasonCheck(){const c=ssn();if(S.ssn==null){S.ssn=c;sv();return}if(S.ssn>=c)return;const r=rkI(S.rp);
- if(S.rpm>0){S.srw=(S.srw||0)+RWD[r.n];S.srn=(S.srn?S.srn+' + ':'')+r.lab;const sn=S.ssn-24323+1;if(r.t>=3&&sn>=1)S.srt=(S.srt?S.srt+',':'')+'S'+sn+':'+r.t}
+ if(S.rpm>0)inboxAdd({title:'Reward reset season',txt:'Rank akhir season: '+r.lab,coins:RWD[r.n]});
  if(r.n=='Alpha')S.rp=(r.star>50?17:16)*500;else if(r.n=='Legend')S.rp=12*500;
  S.rpm=0;S.sst=SST0();S.ssn=c;sv()}
 const rkBadge=tp=>{const r=rkI(tp);return `<div style="font-size:24px;font-weight:900;color:${r.col};text-shadow:0 0 12px ${r.col}88">${r.lab}</div><div class=rbar><i style="width:${r.pts}%"></i></div><small>${r.pts}/100 poin · Tertinggi: <b style="color:${rkI(S.rpMax).col}">${rkI(S.rpMax).lab}</b></small>`};
@@ -1152,7 +1163,7 @@ function rkPanel(){rkClose();const r=rkI(S.rp),q=SSg(),d=document.createElement(
  d.innerHTML=`<button class="g rkb" onclick="rkClose()">⮌ Kembali</button><div class=rkt>⏳ Reset season: <b id=rkt></b></div><div class=rkn style="color:${r.col}">${r.n=='Alpha'?'Alpha':r.n+' '+r.i}</div><div class=rkl>${rbImg(r.t,'min(360px,74vh)')}</div>${stars}<div class=rkp>⭐ ${r.pts}/100 poin bintang</div><div class=rkbr><i style="width:${r.pts}%"></i></div><button class="g rkj" onclick="rkJourney()">🗺 Perjalanan Rank</button><div class=rkbt><button class=y onclick="rkClose();crCreateRoom('ffa8')">Buat Room</button><button class=g onclick="rkClose();rkJoin()">Join Room</button></div><div class=rkx>Season ini<br>Total pertandingan: <b>${q.m}</b><br>Win rate: <b>${q.m?Math.round(q.w/q.m*100):0}%</b></div>`;
  document.body.appendChild(d);const tick=()=>{const e=document.getElementById('rkt');if(!e){clearInterval(iv);return}const l=rkLeft();e.textContent=l.d+' hari '+l.h+' jam '+l.m+' mnt'};const iv=setInterval(tick,15000);tick()}
 function rkJourney(){const r=rkI(S.rp),nx=rkI(S.rp+(100-r.pts)),tn=['Bronze','Elite','Master','Grandmaster','Berlian','Super','Legend','Alpha'];
- const rows=tn.map((n,t)=>{const st=t<7?RK.findIndex(k=>k.t==t)*500:RKA,cur=t==r.t,done=r.t>t;return `<div class="jr${cur?' cur':''}${done?' dn':''}">${rbImg(t,52)}<b style="color:${t<7?RTC[t]:'#fff0a0'}">${n}</b><small>${t<7?RK.filter(k=>k.t==t).length+' tingkat':'★ tanpa batas'} · reward reset ${RWD[n]} coin</small><span>${done?'✓':cur?'◀ kamu':''}</span></div>`}).join('');
+ const rows=tn.map((n,t)=>{const st=t<7?RK.findIndex(k=>k.t==t)*500:RKA,cur=t==r.t,done=r.t>t;return `<div class="jr${cur?' cur':''}${done?' dn':''}">${rbImg(t,52)}<b style="color:${t<7?RTC[t]:'#fff0a0'}">${n}</b><small>${t<7?RK.filter(k=>k.t==t).length+' tingkat':'★ tanpa batas'} · reward reset ${RWD[n]} coin${t>=3?' · Tag '+tagH('S'+(ssn()-24323+1)+':'+t):''}</small><span>${done?'✓':cur?'◀ kamu':''}</span></div>`}).join('');
  dlg(`<h3>🗺 Perjalanan Rank</h3><p style="margin:2px 0"><b style="color:${r.col}">${r.lab}</b> → <b style="color:${nx.col}">${nx.lab}</b><br><small>Butuh ${100-r.pts} poin lagi · Tertinggi: ${rkI(S.rpMax).lab}</small></p><div class=jrl>${rows}</div>`,[['Tutup']],'jrd')}
 let PFT='p';
 function profClose(){document.querySelectorAll('.pfv').forEach(o=>o.remove());try{V.vw=0;V.vd=0;const cv=V.cv;if(cv){cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null;cv.style.touchAction=''}if(V.ok&&document.querySelector('.scene'))V.lobby()}catch(e){console.error(e)}}
@@ -1161,7 +1172,7 @@ function pv3d(i,sk){const box=document.getElementById('pv');if(!box)return;const
  const cv=V.cv;let x0=0;cv.style.touchAction='none';cv.onpointerdown=e=>{V.vd=1;x0=e.clientX;cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(V.vd){V.vy+=(e.clientX-x0)*.012;x0=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>{V.vd=0}}catch(e){console.error(e);em()}}
 let PFP=null;
 function myProf(){const q=SSg(),own=Object.keys(S.mown).map(Number).filter(i=>MC[i]),dm=S.dm!=null&&S.mown[S.dm]?S.dm:S.msel,mst={};own.forEach(i=>{if(S.mst&&S.mst[i])mst[i]={m:S.mst[i].m,w:S.mst[i].w}});
- return{own:1,id:crGuest(),name:S.name,av:S.av||0,dm,dsk:dm==1&&S.skn&&S.skn.arSS&&S.dsk=='arSS'?'arSS':'',rp:S.rp,rpMax:S.rpMax,lk:Math.max(MYLK,S.lkc||0),tg:S.tag||'',st:{m:S.m,w:S.w,p2:q.p2,p3:q.p3,kr:q.kr,km:q.km,dmg:q.dmg,rd:q.rd},top:Object.entries(q.mu).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>[+x[0],x[1]]),mo:own.length,ro:Object.keys(S.own).length,hist:(S.hist||[]).slice(0,8),mst,mown:own}}
+ return{own:1,id:crGuest(),name:S.name,av:S.av||0,dm,dsk:dm==1&&S.skn&&S.skn.arSS&&S.dsk=='arSS'?'arSS':'',rp:S.rp,rpMax:S.rpMax,lk:Math.max(MYLK,S.lkc||0),tg:S.tag||'',st:{m:S.m,w:S.w,p2:q.p2,p3:q.p3,kr:q.kr,km:q.km,dmg:q.dmg,rd:q.rd},top:Object.entries(q.mu).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>[+x[0],x[1]]),mo:own.length,ro:Object.keys(S.own).length,hist:(S.hist||[]).slice(0,15),mst,mown:own}}
 function profUI(tab,Pn){PFT=tab||PFT||'p';if(arguments.length>1)PFP=Pn&&!Pn.own?Pn:null;const P=PFP||myProf(),vw=!P.own;document.querySelectorAll('.pfv').forEach(o=>o.remove());const d=document.createElement('div');d.className='pfv';
  const r=rkI(P.rp||0),m=rkI(P.rpMax||0),st=P.st||{},dm=MC[P.dm]?P.dm:0,sk=P.dsk=='arSS'?'arSS':'',top=P.top||[],lk=P.lk||0,own=(P.mown||[]).filter(i=>MC[i]);
  const rc=(x,t)=>`<div class=prc><small>${t}</small><b style="color:${x.col}">${x.lab}</b>${rbImg(x.t,'min(150px,34vh)')}</div>`;
@@ -1171,7 +1182,7 @@ function profUI(tab,Pn){PFT=tab||PFT||'p';if(arguments.length>1)PFP=Pn&&!Pn.own?
   <div class=pbt><div class=pmu><small>Mecha sering dipakai · season ini</small><div class=row style="gap:6px;flex-wrap:nowrap">${[0,1,2].map(k=>top[k]&&MC[top[k][0]]?`<div class=pm3>${MC[top[k][0]].e}<small>${MC[top[k][0]].n}<br>${top[k][1]}x</small></div>`:`<div class="pm3 em">–</div>`).join('')}</div></div>
   <div class=pown><div>🦊 Mecha dimiliki: <b>${P.mo!=null?P.mo+'/'+MC.length:'-'}</b></div><div>🤖 Robol dimiliki: <b>${P.ro!=null?P.ro+'/'+R.length:'-'}</b></div></div></div></div>
   <div class=pfr><div id=pv class=pv3d></div><div class=pcap><b>${MC[dm].n}</b>${sk?' <span class=ssb>SS</span> <small>'+SK.arSS.n+'</small>':' <small>Mecha pajangan · geser untuk memutar 360°</small>'}</div></div>`;
- else if(PFT=='h'){const H=(P.hist||[]).slice(0,8);c=`<div class=phl>${H.length?H.map(h=>`<div class=phr><b>${crEsc(h.mode)}</b><span>${(MC[h.mc]||MC[0]).e} ${(MC[h.mc]||MC[0]).n}</span><small class=phs>${(h.pre||[]).map(i=>R[i]?IC[R[i].ro]+R[i].n:'').join(' · ')}</small><span class=${h.pl==1?'pwin':''}>${h.pl?(h.pl==1?'🏆 Juara 1':'Juara '+h.pl):'💥 Kalah'}${h.pts!=null?` <b style="color:${h.pts>=0?'#6f9':'#f77'}">${h.pts>=0?'+':''}${h.pts} poin</b>`:''}</span></div>`).join(''):'<small class=mut>Belum ada pertandingan.</small>'}</div>`}
+ else if(PFT=='h'){const H=(P.hist||[]).slice(0,15);c=`<div class=phl>${H.length?H.map(h=>`<div class=phr><b>${crEsc(h.mode)}</b><span>${(MC[h.mc]||MC[0]).e} ${(MC[h.mc]||MC[0]).n}</span><small class=phs>${(h.pre||[]).map(i=>R[i]?IC[R[i].ro]+R[i].n:'').join(' · ')}</small><span class=${h.pl==1?'pwin':''}>${h.pl?(h.pl==1?'🏆 Juara 1':'Juara '+h.pl):'💥 Kalah'}${h.pts!=null?` <b style="color:${h.pts>=0?'#6f9':'#f77'}">${h.pts>=0?'+':''}${h.pts} poin</b>`:''}</span></div>`).join(''):'<small class=mut>Belum ada pertandingan.</small>'}</div>`}
  else c=`<div class=pstw><div class=pst>${[['Total pertandingan',st.m||0],['Win rate',(st.m?Math.round((st.w||0)/st.m*100):0)+'%'],['Juara 2 (season)',st.p2||0],['Juara 3 (season)',st.p3||0],['Kill robol (season)',st.kr||0],['Kill Mecha (season)',st.km||0],['Total DMG season',fmtK(st.dmg)],['Ronde (season)',st.rd||0]].map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>
   <div class=pmc><small>Mecha dimiliki · total pertandingan & win rate</small><div class=pmg>${own.map(i=>{const t=(P.mst||{})[i]||{m:0,w:0};return `<div class=pmi>${MC[i].e}<b>${MC[i].n}</b><small>${t.m} main · ${t.m?Math.round(t.w/t.m*100):0}%</small></div>`}).join('')}</div></div></div>`;
  d.innerHTML=`<div class=pfn><button class=g onclick="profClose()">⮌ Kembali</button>${[['p','Profil'],['h','Riwayat Battle'],['s','Statistik']].map(x=>`<button class="${PFT==x[0]?'on':'g'}" onclick="profUI('${x[0]}')">${x[1]}</button>`).join('')}</div><div class=pfc>${c}</div>${vw?`<div class=pfs2><button class="${P.liked?'g':'y'}" onclick="frLike(PFP.id)">👍 ${P.liked?'Disukai':'Suka'}</button><button class=g onclick="frFollow(PFP.id,${!P.following})">${P.following?'Unfollow':'＋ Follow'}</button></div>`:'<button class="g pfs" onclick="profSet()">⚙ Pengaturan</button>'}`;
@@ -1191,8 +1202,8 @@ function chatS(){const i=document.getElementById('chi'),t=i&&i.value.trim();if(!
 function chatRender(){const m=document.getElementById('chm');if(!m)return;m.innerHTML=CHAT.slice(-40).map(x=>`<div><b>${crEsc(x.name)}:</b> ${crEsc(x.text)}</div>`).join('');m.scrollTop=m.scrollHeight}
 function chatX(){const c=document.getElementById('chat');if(c)c.remove();CHAT=[];CHU=0}
 /* ---------- LOBBY ---------- */
-function lobby(){ASKP='';seasonCheck();musicSet(musicFor(S.asel||''));clearInterval(G&&G.iv);G=null;document.querySelectorAll('.ov').forEach(o=>o.remove());if(!CR_L)chatX();const rk=rkI(S.rp);
-A.className='lob2';A.innerHTML=`<div class=scene></div><div class=ltop><b>🪙 ${S.coins}</b></div>
+function lobby(){ASKP='';seasonCheck();if(S.srw){inboxAdd({title:'Reward reset season',txt:S.srn||'',coins:S.srw});S.srw=0;S.srn=''}tagCheck();musicSet(musicFor(S.asel||''));clearInterval(G&&G.iv);G=null;document.querySelectorAll('.ov').forEach(o=>o.remove());if(!CR_L)chatX();const rk=rkI(S.rp);
+A.className='lob2';A.innerHTML=`<div class=scene></div><div class=ltop><b>🪙 ${S.coins}</b></div><button class="g inbx" id=inbb onclick="inbox()">${inbBadge()}</button>
 <div class=lph><button class="g avb" id=avb onclick="profUI('p',null)"><span>${AVS[S.av||0]}</span></button><div class=lpi><b>${crEsc(S.name)}${tagH(S.tag)}</b><small>Lv ${lvl()}</small><span style="color:${rk.col}">${rk.lab}</span></div></div><div class=lpm><button class=g onclick="shop()">🎰 Shop${S.srw?' <b class=bdg>!</b>':''}</button><button class=g onclick="chal()">🏆 Challenge</button></div>
 <div class=lbt><button class=g onclick="equip()">🧰 Equipment &amp; 🔗 Synergi</button><button class=g onclick="meca()">🦊 Mecha</button><button class=g onclick="chars()">🤖 Robol &amp; Preset</button><button class=g onclick="quest()">📜 Quest</button><div class=rkc><button class=w onclick="sm()">▶ Main 8 Player</button><button class=w style="background:linear-gradient(#19c7ff,#1454b8);box-shadow:0 4px 0 #08346f" onclick="rkPanel()">🏆 Rank</button></div></div>
 <div class=frp><div class=frh>👥 Teman <small id=frn></small></div><div class=frl id=frl></div><button class=g onclick="frAdd()">＋ Tambah teman</button></div>`;V.lobby();frRender();if(CR_ONLINE.serverUrl)crConnect().then(crHello).catch(()=>{})}
@@ -1288,7 +1299,7 @@ function pair(){const a=G.ps.filter(p=>p.al),sh=shf,l=[...sh(a.filter(p=>p.lw)),
 function prep(){clearInterval(G.iv);G.phase='prep';G.t=45;G.sel=null;G.shop=0;G.eqp=null;const h=G.ps[0];
 if(G.mode=='m'){G.pr=pair();const x=G.pr.find(z=>z.includes(h));G.opp=x.find(z=>z&&z!=h)||null;G.ps.forEach(p=>p.al&&!p.h&&ai(p));G.eqc=G.round%3==0&&G.round%6?shf(Object.keys(EQ)).slice(0,3):null}
 roll(h);rp();G.iv=setInterval(()=>{if(--G.t<=0)go();else{const t=$('#tm');if(t)t.textContent='⏱ '+G.t+'s'}},1000)}
-const lb=()=>{if(!G||(G.mode!='m'&&G.mode!='on')||!G.ps)return '';const l=[...G.ps].sort((a,b)=>b.hp-a.hp);return `<div class=lb>${l.map((p,i)=>`<div class="${p.h?'me':''} ${p.al?'':'out'}"><span>${i+1}</span><em>${p.h?'Kamu':p.n}${tagH(p.tg)}${p.al?'':' 💀'}</em><s>${MC[p.mc.id].e} ${MC[p.mc.id].n} Lv${p.mc.lv}</s><i><b style="width:${Math.max(0,Math.min(100,p.hp))}%"></b><u>${Math.max(0,p.hp)}</u></i></div>`).join('')}</div>`};
+const lb=()=>{if(!G||(G.mode!='m'&&G.mode!='on')||!G.ps)return '';const l=[...G.ps].sort((a,b)=>b.hp-a.hp);return `<div class=lb>${l.map((p,i)=>`<div class="${p.h?'me':''} ${p.al?'':'out'}"><span>${i+1}</span><em>${p.h?'Kamu':p.n}${tagH(p.tg)}${p.al?'':' 💀'}</em>${Object.keys(p.sy||{}).length?`<div class=lsy>${Object.keys(p.sy).map(k=>syI(k)).join('')}</div>`:''}<s>${MC[p.mc.id].e} ${MC[p.mc.id].n} Lv${p.mc.lv}</s><i><b style="width:${Math.max(0,Math.min(100,p.hp))}%"></b><u>${Math.max(0,p.hp)}</u></i></div>`).join('')}</div>`};
 const syx=h=>`<details class=card style="margin-top:6px"><summary><b>📖 Indeks Sinergi</b> <small>(${Object.keys(h.sy).length}/${Object.keys(SY).length} aktif)</small></summary><div style="margin-top:6px">${Object.keys(SY).map(k=>`<div style="padding:4px 0;border-top:1px solid #fff2;${h.sy[k]?'color:#8dffb0':'opacity:.85'}"><b>${syI(k)} ${SY[k].n}</b> ${h.sy[k]?'✅ aktif':''}<br><small>${SY[k].d}</small></div>`).join('')}<small>Sinergi yang sama tidak dapat ditumpuk.</small></div></details>`;
 function qx(){if(G&&G.mode=='on')return crExit();cfm('Keluar dari pertandingan? Progres ronde ini hilang.',()=>{try{clearInterval(G.iv)}catch(e){}lobby()})}
 function shT(){G.shop=!G.shop;rp()}
@@ -1346,14 +1357,13 @@ function kd(v){v.dead=1;if(!v.wl)G.u.forEach(s=>{if(s.b.hl&&s.side!=v.side&&!s.d
 const onTop=u=>u.b.jp&&!u.dead&&G.u.some(z=>z!==u&&!z.dead&&z.x===u.x&&z.y===u.y);
 const vx=u=>G&&G.flip?GW-1-u.x:u.x,vy=u=>G&&G.flip?GH-1-u.y:u.y,vs=u=>G&&G.flip?1-u.side:u.side;
 function nu(b,side,x,y,h,d,t,q,mc){return{b,side,x,y,hp:h,mh:h,d,t,q,mc,cd:((G&&G.rng)||rnd)(5),mv:0,inv:Math.max(b.iv||0,q=='invis'?40:0),bf:b.bf?40:0,fy:0,ac:0,st:0,sc:100,dead:0}}
-function mk(p,side){const o=[],sy=p.sy||{};let ti=-1;if(sy.titan){let bs=1e12;p.bd.forEach((u,i)=>{if(u&&u.t>=3){const k=(u.s3||1e6)*100+i;if(k<bs){bs=k;ti=i}}})}p.bd.forEach((u,i)=>{if(!u)return;const b=R[u.id],m=M[u.t-1],x=i%GW,y=Math.floor(i/GW),ro=b.ro;let hp=b.h*m,d=b.d*m*(u.q=='rage'?1.5:1);
-if(sy.tanker&&ro=='tank')hp*=1.5;if(sy.angry&&ro=='sniper')d*=1.5;
+function mk(p,side){const o=[],sy=p.sy||{};let ti=-1;if(sy.titan){let bs=1e12;p.bd.forEach((u,i)=>{if(u&&u.t>=3){const k=(u.s3||1e6)*100+i;if(k<bs){bs=k;ti=i}}})}p.bd.forEach((u,i)=>{if(!u)return;const b=R[u.id],m=M[u.t-1],x=i%GW,y=Math.floor(i/GW),ro=b.ro;const pd=(u.q=='rage'?.5:0)+(sy.angry&&ro=='sniper'?.5:0)+(ti==i?1.5:0),ph=(sy.tanker&&ro=='tank'?.5:0)+(ti==i?1.5:0);let hp=b.h*m*(1+ph),d=b.d*m*(1+pd);
 const n=nu(b,side,side?x:GW-1-x,side?GHR+y:GHR-1-y,hp,d,u.t,u.q);if(sy.angel)n.an=1;
 if(sy.angry&&ro=='sniper')n.rb=1;if(sy.fight&&ro=='fighter')n.sh=u.t>=3?50:20;if(sy.tanker&&ro=='tank'&&u.t>=3)n.rd2=.2;
-if(ti==i){n.ti=1;n.hp=n.mh=hp*2.5;n.d=d*2.5}
+if(ti==i)n.ti=1;n.pb=pd;
 if(sy.true)n.tr=1;o.push(n)});
-const b=MC[p.mc.id],l=1+.1*(p.mc.lv-1),n=G.round-1;const mx=p.mp%GW,my=Math.floor(p.mp/GW),mu2=nu(b,side,side?mx:GW-1-mx,side?GHR+my:GHR-1-my,(b.h+b.hi*n)*l,(b.d+b.di*n)*l,0,null,1);mu2.pm=p.mc;if(sy.angel)mu2.an=1;if(p.h&&p.mc.id==1&&skinFor(1))mu2.sk=skinFor(1);if(sy.true)mu2.tr=1;if(sy.boss){mu2.hp=mu2.mh=mu2.mh*2;mu2.d*=2;mu2.fz=1}o.push(mu2);
-if(sy.spectre){const mr=mu2.b.ro,pr=['tank','fighter'].includes(mr)?['tank','fighter']:['sniper','mage'].includes(mr)?['sniper','mage']:null,f=r=>o.find(z=>!z.mc&&z.b.ro==r&&z.t>=3),s1=pr&&f(pr[0]),s2=pr&&f(pr[1]);if(s1&&s2){[s1,s2].forEach(z=>o.splice(o.indexOf(z),1));const c=nu(mu2.b,side,s1.x,s1.y,mu2.mh,mu2.d,0,null,1);c.pm={last:G.round};c.cl=1;c.sp3=1;c.an=mu2.an;c.sk=mu2.sk;if(sy.true)c.tr=1;o.push(c)}}
+const b=MC[p.mc.id],l=1+.1*(p.mc.lv-1),n=G.round-1;const mx=p.mp%GW,my=Math.floor(p.mp/GW),mu2=nu(b,side,side?mx:GW-1-mx,side?GHR+my:GHR-1-my,(b.h+b.hi*n)*l,(b.d+b.di*n)*l,0,null,1);mu2.pm=p.mc;if(sy.angel)mu2.an=1;if(p.h&&p.mc.id==1&&skinFor(1))mu2.sk=skinFor(1);if(sy.true)mu2.tr=1;if(sy.boss){mu2.hp=mu2.mh=mu2.mh*2;mu2.d*=2;mu2.fz=1;mu2.pb=1}o.push(mu2);
+if(sy.spectre){const mr=mu2.b.ro,pr=['tank','fighter'].includes(mr)?['tank','fighter']:['sniper','mage'].includes(mr)?['sniper','mage']:null,f=r=>o.find(z=>!z.mc&&z.b.ro==r&&z.t>=3),s1=pr&&f(pr[0]),s2=pr&&f(pr[1]);if(s1&&s2){[s1,s2].forEach(z=>o.splice(o.indexOf(z),1));const c=nu(mu2.b,side,s1.x,s1.y,mu2.mh,mu2.d,0,null,1);c.pm={last:G.round};c.cl=1;c.sp3=1;c.pb=mu2.pb||0;c.an=mu2.an;c.sk=mu2.sk;if(sy.true)c.tr=1;o.push(c)}}
 return o}
 function deploy(){const WB={n:'Tembok',ro:'wall',ra:0,r:0,d:0,h:0,k:'#9a8f84',fx:['s','🧱','#ccd'],wl:1};
 G.u.filter(u=>u.b.bw).forEach(u=>{const fy=u.y+(u.side?-1:1);if(fy<0||fy>=GH||G.u.some(z=>z.wl&&z.x==u.x&&z.y==fy))return;
@@ -1384,17 +1394,17 @@ if(g=='tk'){const t=en.filter(e=>e.b.ro=='tank');if(t.length)return near(u,t)}re
 function kc(u,e){u.kl=(u.kl||0)+1;if(!e.wl){if(e.mc)u.km=(u.km||0)+1;else u.kr=(u.kr||0)+1}}
 function att(u,T,U){if(V.ok)V.at(u,T);const b=u.b,f=b.fx;
 if(b.tg=='ht'){const hv=u.d*(u.an?1.5:1);T.hp=Math.min(T.mh,T.hp+hv);fx(u,T,f);pop(T,'+'+Math.round(hv),'#6f9');return}
-const dm=u.d*(1+U.filter(a=>a.b.au&&a.side==u.side&&!a.dead&&a.hp>0&&dist(a,u)<=1).reduce((s,a)=>s+.05*a.t,0))*(u.bf>0?3:1)*(b.far?Math.max(1,Math.min(5,dist(u,T))):1),en=U.filter(e=>e.side!=u.side&&!e.dead&&e.hp>0&&e.inv<=0&&!e.fz&&!(e.fy>0));let L=[T];
+const pb=u.pb||0,dm=u.d/(1+pb)*(1+pb+U.filter(a=>a.b.au&&a.side==u.side&&!a.dead&&a.hp>0&&dist(a,u)<=1).reduce((s,a)=>s+.05*a.t,0)+(u.bf>0?2:0))*(b.far?1+.5*(Math.max(1,Math.min(4,dist(u,T)))-1):1),en=U.filter(e=>e.side!=u.side&&!e.dead&&e.hp>0&&e.inv<=0&&!e.fz&&!(e.fy>0));let L=[T];
 if(b.ar){L=en.filter(e=>inA(u,e));if(!L.length)L=[T]}if(u.ti)L=[T,...en.filter(e=>e!==T&&e.y==T.y&&Math.abs(e.x-T.x)<=1)];
 if(b.bn)L=[T,...en.filter(e=>e!=T).sort((p,q)=>dist(T,p)-dist(T,q)).slice(0,b.bn)];
 if(u.fy>0)L=[T,...en.filter(e=>e!=T).sort((p,q)=>dist(T,p)-dist(T,q)).slice(0,2)];if(b.st){if(u.ac>=4){if(!T.tr){T.st=17.5;pop(T,'💫','#9df')}u.ac=0}else u.ac++}
 L.forEach((e,i)=>{if(i&&b.bn&&e.tr)return;if(e.sh>0){pop(e,'🛡','#8cf');fx(i?L[i-1]:u,e,f);return}let rd=e.b.rd?1-e.b.rd:1;if(e.rd2)rd*=1-e.rd2;if(e.b.jp&&U.some(z=>z!==e&&!z.dead&&z.x==e.x&&z.y==e.y))rd*=.75;if(u.tr)rd=1;const x=dm*(b.tg=='tk'&&e.b.ro=='tank'?2:1)*rd*(i&&b.bn?Math.pow(.5,i):1),ls=Math.min(.15,.05+.02*(u.kl||0));e.hp-=x;u.dd=(u.dd||0)+x;e.hit=1;if(e.hp<=0&&!e.kk){e.kk=1;kc(u,e)}if(u.q=='vampire'&&u.hp>0)u.hp=Math.min(u.mh,u.hp+x*ls);pop(e,Math.round(x),f[2]);if(e.b.rf&&!u.tr&&u.hp>0&&u.inv<=0)u.hp-=x*e.b.rf;fx(i?L[i-1]:u,e,f)})}
 function ult(u,U){const L=u.ul,n=++L.n,N=40;if(n>N){u.ul=null;u.inv=0;return}if(Math.floor((n-1)/2.5)==Math.floor((n-2)/2.5))return;
 const cc=U.filter(z=>z.side!=u.side&&!z.dead&&z.hp>0&&!z.wl&&!z.fz).sort((p,q)=>dist(u,p)-dist(u,q));if(!cc.length){u.ul=null;u.inv=0;return}
-let e=L.cur;if(!e||e.dead||e.hp<=0||e.fz||L.hn>=3){if(e&&L.hn>=3)L.done.add(e);let pl=cc.filter(z=>!L.done.has(z)&&z!==e);if(!pl.length){L.done.clear();pl=cc.filter(z=>z!==e);if(!pl.length)pl=cc}e=pl[0];L.cur=e;L.hn=0;L.tp=1}L.hn++;L.h.push(e);
+let e=L.cur;if(!e||e.dead||e.hp<=0||e.fz||L.hn>=4){if(e&&L.hn>=4)L.done.add(e);let pl=cc.filter(z=>!L.done.has(z)&&z!==e);if(!pl.length){L.done.clear();pl=cc.filter(z=>z!==e);if(!pl.length)pl=cc}e=pl[0];L.cur=e;L.hn=0;L.tp=1}L.hn++;L.h.push(e);
 if(L.tp){L.tp=0;let s=null;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const x=e.x+a,y=e.y+c;if((!a&&!c)||x<0||x>=GW||y<0||y>=GH||U.some(z=>z!==u&&!z.dead&&z.x==x&&z.y==y))continue;const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(!s||d<s[2])s=[x,y,d]}if(s){u.x=s[0];u.y=s[1];u.mv=6}}
 if(e.sh>0){pop(e,'🛡','#8cf');return}
-let rd=e.b.rd?1-e.b.rd:1;if(e.rd2)rd*=1-e.rd2;if(e.b.jp&&U.some(z=>z!==e&&!z.dead&&z.x==e.x&&z.y==e.y))rd*=.75;if(u.tr)rd=1;const v=u.d*.4*rd;e.hp-=v;u.dd=(u.dd||0)+v;e.hit=1;if(e.hp<=0&&!e.kk){e.kk=1;kc(u,e)}pop(e,Math.round(v),'#c9f');fx(u,e,u.b.fx);if(V.ok){const q=V.u.get(u);if(q)V.at(u,e)}}
+let rd=e.b.rd?1-e.b.rd:1;if(e.rd2)rd*=1-e.rd2;if(e.b.jp&&U.some(z=>z!==e&&!z.dead&&z.x==e.x&&z.y==e.y))rd*=.75;if(u.tr)rd=1;const v=u.d*.5*rd;e.hp-=v;u.dd=(u.dd||0)+v;e.hit=1;if(e.hp<=0&&!e.kk){e.kk=1;kc(u,e)}pop(e,Math.round(v),'#c9f');fx(u,e,u.b.fx);if(V.ok){const q=V.u.get(u);if(q)V.at(u,e)}}
 function stepTo(u,T,U,R){const occ=new Set();U.forEach(z=>{if(!z.dead&&z!==u)occ.add(z.x+','+z.y)});const dd=[[1,0],[-1,0],[0,1],[0,-1]].sort((p,q)=>Math.abs(u.x+p[0]-T.x)+Math.abs(u.y+p[1]-T.y)-Math.abs(u.x+q[0]-T.x)-Math.abs(u.y+q[1]-T.y));
 const Q=[[u.x,u.y,null]],seen=new Set([u.x+','+u.y]);while(Q.length){const[x,y,f]=Q.shift();if(f&&Math.max(Math.abs(x-T.x),Math.abs(y-T.y))<=R)return f;for(const d of dd){const nx=x+d[0],ny=y+d[1],k=nx+','+ny;if(nx<0||nx>=GW||ny<0||ny>=GH||seen.has(k)||occ.has(k))continue;seen.add(k);Q.push([nx,ny,f||d])}}return null}
 function bt(){const U=G.u;G.k++;

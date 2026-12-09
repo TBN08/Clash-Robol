@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v096';
+const RULES = 'cr-v097';
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
@@ -33,7 +33,7 @@ function createGameServer(io, opt = {}) {
     ['m', 'w', 'p2', 'p3', 'kr', 'km', 'dmg', 'rd'].forEach(k => { const v = Math.round(Number(st[k])); o.st[k] = ci(v, 0, 1e12) ? v : 0; });
     o.top = (Array.isArray(p.top) ? p.top : []).slice(0, 3).filter(t => Array.isArray(t) && ci(t[0], 0, E.MC.length - 1) && ci(t[1], 0, 1e6)).map(t => [t[0], t[1]]);
     o.mo = ci(p.mo, 0, 99) ? p.mo : 0; o.ro = ci(p.ro, 0, 99) ? p.ro : 0;
-    o.hist = (Array.isArray(p.hist) ? p.hist : []).slice(0, 8).map(h => h && ({ mode: String(h.mode || '').replace(/[<>]/g, '').slice(0, 24), mc: ci(h.mc, 0, E.MC.length - 1) ? h.mc : 0, pre: (Array.isArray(h.pre) ? h.pre : []).slice(0, 5).filter(i => ci(i, 0, E.R.length - 1)), pl: ci(h.pl, 0, 8) ? h.pl : 0, pts: h.pts == null ? null : (ci(h.pts, -10000, 10000) ? h.pts : null) })).filter(Boolean);
+    o.hist = (Array.isArray(p.hist) ? p.hist : []).slice(0, 15).map(h => h && ({ mode: String(h.mode || '').replace(/[<>]/g, '').slice(0, 24), mc: ci(h.mc, 0, E.MC.length - 1) ? h.mc : 0, pre: (Array.isArray(h.pre) ? h.pre : []).slice(0, 5).filter(i => ci(i, 0, E.R.length - 1)), pl: ci(h.pl, 0, 8) ? h.pl : 0, pts: h.pts == null ? null : (ci(h.pts, -10000, 10000) ? h.pts : null) })).filter(Boolean);
     o.mown = (Array.isArray(p.mown) ? p.mown : []).filter(i => ci(i, 0, E.MC.length - 1)).slice(0, 20);
     o.mst = {}; o.mown.forEach(i => { const t = p.mst && p.mst[i]; if (t && ci(t.m, 0, 1e6) && ci(t.w, 0, 1e6)) o.mst[i] = { m: t.m, w: t.w }; });
     o.dsk = p.dsk === 'arSS' ? 'arSS' : '';
@@ -141,7 +141,7 @@ function createGameServer(io, opt = {}) {
     nextRound(m);
   }
   const humans = m => m.seats.filter(s => s.socket);
-  const state = m => ({ players: m.seats.map(s => ({ name: s.p.n, hp: Math.max(0, Math.round(s.p.hp)), al: !!s.p.al })),
+  const state = m => ({ players: m.seats.map(s => ({ name: s.p.n, hp: Math.max(0, Math.round(s.p.hp)), al: !!s.p.al, sy: Object.keys(s.p.sy || {}) })),
     boss: m.boss ? { hp: m.boss.hp, max: m.boss.max } : null });
   const later = (m, fn, ms) => { clearTimeout(m.timer); m.timer = setTimeout(() => { if (matches.has(m)) fn(); }, ms); };
   function endMatch(m) { clearTimeout(m.timer); matches.delete(m); const hs = humans(m).map(s => s.socket); hs.forEach(k => { k.data.match = null; }); m.seats.forEach(s => { s.socket = null; }); hs.forEach(touch); }
