@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v095';
+const RULES = 'cr-v096';
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
@@ -25,6 +25,19 @@ function createGameServer(io, opt = {}) {
     if (new Set(l.robol).size !== 5 || !l.robol.every(i => int(i, 0, E.R.length - 1))) return null;
     if (!int(l.mecha, 0, E.MC.length - 1) || !int(l.mechaLevel, 1, 10)) return null;
     return { robol: [...l.robol], mecha: l.mecha, mechaLevel: l.mechaLevel, skin: l.skin === 'arSS' && l.mecha === 1 ? 'arSS' : '' };
+  }
+  const ci = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+  function cleanPf(p) {
+    if (!p || typeof p !== 'object') return null;
+    const o = { st: {} }, st = p.st || {};
+    ['m', 'w', 'p2', 'p3', 'kr', 'km', 'dmg', 'rd'].forEach(k => { const v = Math.round(Number(st[k])); o.st[k] = ci(v, 0, 1e12) ? v : 0; });
+    o.top = (Array.isArray(p.top) ? p.top : []).slice(0, 3).filter(t => Array.isArray(t) && ci(t[0], 0, E.MC.length - 1) && ci(t[1], 0, 1e6)).map(t => [t[0], t[1]]);
+    o.mo = ci(p.mo, 0, 99) ? p.mo : 0; o.ro = ci(p.ro, 0, 99) ? p.ro : 0;
+    o.hist = (Array.isArray(p.hist) ? p.hist : []).slice(0, 8).map(h => h && ({ mode: String(h.mode || '').replace(/[<>]/g, '').slice(0, 24), mc: ci(h.mc, 0, E.MC.length - 1) ? h.mc : 0, pre: (Array.isArray(h.pre) ? h.pre : []).slice(0, 5).filter(i => ci(i, 0, E.R.length - 1)), pl: ci(h.pl, 0, 8) ? h.pl : 0, pts: h.pts == null ? null : (ci(h.pts, -10000, 10000) ? h.pts : null) })).filter(Boolean);
+    o.mown = (Array.isArray(p.mown) ? p.mown : []).filter(i => ci(i, 0, E.MC.length - 1)).slice(0, 20);
+    o.mst = {}; o.mown.forEach(i => { const t = p.mst && p.mst[i]; if (t && ci(t.m, 0, 1e6) && ci(t.w, 0, 1e6)) o.mst[i] = { m: t.m, w: t.w }; });
+    o.dsk = p.dsk === 'arSS' ? 'arSS' : '';
+    return o;
   }
   function cleanBoard(b, max) {
     if (!b || !Array.isArray(b.bd) || b.bd.length !== 21 || !int(b.mp, 0, 20) || b.bd[b.mp]) return null;
@@ -51,6 +64,7 @@ function createGameServer(io, opt = {}) {
     if (!loadout) { fail(socket, 'Susunan tim tidak valid.'); return null; }
     socket.data.name = cleanName(d.name) || 'Pemain-' + rand(9000);
     socket.data.rp = int(d.rp, 0, 1e6) ? d.rp : 0;
+    { const uu = users.get(socket.data.uid); if (uu) { uu.name = socket.data.name; uu.rp = socket.data.rp; } }
     socket.data.as = AS_LIST.includes(d.ask) ? d.ask : '';
     socket.data.loadout = loadout;
     return loadout;
@@ -61,14 +75,14 @@ function createGameServer(io, opt = {}) {
   if (opt.dataFile) { try { JSON.parse(fs.readFileSync(opt.dataFile, 'utf8')).forEach(u => users.set(u.id, { ...u, follows: new Set(u.follows) })); } catch (e) { /* belum ada */ } }
   let saveT = null;
   const save = () => { if (!opt.dataFile || saveT) return; saveT = setTimeout(() => { saveT = null; try { fs.writeFileSync(opt.dataFile, JSON.stringify([...users.values()].map(u => ({ ...u, follows: [...u.follows] })))); } catch (e) { /* abaikan */ } }, 2000); };
-  const pub = u => ({ id: u.id, name: u.name, rp: u.rp, rpMax: u.rpMax, av: u.av || 0, dm: u.dm || 0, lk: (u.lk || []).length, online: online.has(u.id), st: !online.has(u.id) ? 'offline' : online.get(u.id).data.match ? 'battle' : 'online' });
+  const pub = u => ({ id: u.id, name: u.name, rp: u.rp, rpMax: u.rpMax, av: u.av || 0, dm: u.dm || 0, tg: u.tg || '', dsk: (u.pf && u.pf.dsk) || '', lk: (u.lk || []).length, online: online.has(u.id), st: !online.has(u.id) ? 'offline' : online.get(u.id).data.match ? 'battle' : 'online' });
   const touch = socket => { const u = users.get(socket.data.uid); if (u) { pushFriends(u); presence(u); } };
   const friendsOf = u => [...u.follows].map(id => users.get(id)).filter(v => v && v.follows.has(u.id)).map(pub);
   const pushFriends = u => { const s = online.get(u.id); if (s) s.emit('friends', friendsOf(u)); };
   const presence = u => friendsOf(u).forEach(f => { const v = users.get(f.id); if (v) pushFriends(v); });
   const flags = (me, v) => ({ ...pub(v), following: me.follows.has(v.id), followsMe: v.follows.has(me.id), liked: (v.lk || []).includes(me.id) });
   function lobbyState(L) {
-    const members = L.members.map(m => ({ id: m.data.uid, name: m.data.name, rp: m.data.rp || 0, av: (users.get(m.data.uid) || {}).av || 0, mc: m.data.loadout ? m.data.loadout.mecha : 0 }));
+    const members = L.members.map(m => ({ id: m.data.uid, name: m.data.name, rp: m.data.rp || 0, av: (users.get(m.data.uid) || {}).av || 0, tg: (users.get(m.data.uid) || {}).tg || '', mc: m.data.loadout ? m.data.loadout.mecha : 0 }));
     L.members.forEach((s, i) => s.emit('lobby:state', { kind: L.kind, code: L.code, need: SIZE[L.kind],
       names: L.members.map(m => m.data.name), members, deadline: L.deadline, serverNow: Date.now(), host: !!L.code && i === 0, searching: !!L.searching }));
   }
@@ -122,7 +136,7 @@ function createGameServer(io, opt = {}) {
       if (!s.socket) return;
       s.socket.data.match = m;
       touch(s.socket);
-      s.socket.emit('match:start', { matchId: m.id, kind, slot, players: seats.map(x => ({ name: x.p.n, as: x.socket ? (x.socket.data.as || '') : AS_LIST[rand(AS_LIST.length)], mc: { id: x.p.mc.id, lv: x.p.mc.lv } })) });
+      s.socket.emit('match:start', { matchId: m.id, kind, slot, players: seats.map(x => ({ name: x.p.n, tg: x.socket ? ((users.get(x.socket.data.uid) || {}).tg || '') : '', as: x.socket ? (x.socket.data.as || '') : AS_LIST[rand(AS_LIST.length)], mc: { id: x.p.mc.id, lv: x.p.mc.lv } })) });
     });
     nextRound(m);
   }
@@ -407,6 +421,8 @@ function createGameServer(io, opt = {}) {
       if (int(d.rpMax, 0, 1e6)) u.rpMax = d.rpMax;
       if (int(d.av, 0, 99)) u.av = d.av;
       if (int(d.dm, 0, E.MC.length - 1)) u.dm = d.dm;
+      u.tg = /^S\d{1,2}:[3-7]$/.test(String(d.tg || '')) ? d.tg : '';
+      { const pf = cleanPf(d.pf); if (pf) u.pf = pf; }
       socket.emit('me', { lk: (u.lk || []).length });
       if (Array.isArray(d.follows)) d.follows.slice(0, 200).forEach(id => { id = String(id).slice(0, 80); if (id && id !== u.id && u.follows.size < 200) u.follows.add(id); });
       save(); pushFriends(u); presence(u);
@@ -414,8 +430,14 @@ function createGameServer(io, opt = {}) {
     socket.on('friend:search', (d, cb) => {
       const me = users.get(socket.data.uid), q = String((d && d.q) || '').trim().toLowerCase().slice(0, 14);
       if (typeof cb !== 'function') return;
-      if (!me || !q) return cb([]);
-      cb([...users.values()].filter(v => v.id !== me.id && v.name.toLowerCase().includes(q)).slice(0, 15).map(v => flags(me, v)));
+      if (!me) return cb([]);
+      cb([...users.values()].filter(v => v.id !== me.id && (q ? (v.name.toLowerCase().includes(q) || v.id.toLowerCase().startsWith(q)) : online.has(v.id))).slice(0, 15).map(v => flags(me, v)));
+    });
+    socket.on('profile:get', (d, cb) => {
+      const me = users.get(socket.data.uid), v = d && users.get(String(d.id));
+      if (typeof cb !== 'function') return;
+      if (!me || !v) return cb(null);
+      cb({ ...flags(me, v), pf: v.pf || null });
     });
     socket.on('profile:like', (d, cb) => {
       const me = users.get(socket.data.uid), v = d && users.get(String(d.id));
