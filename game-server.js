@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v097';
+const RULES = 'cr-v099';
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
@@ -436,8 +436,8 @@ function createGameServer(io, opt = {}) {
     socket.on('profile:get', (d, cb) => {
       const me = users.get(socket.data.uid), v = d && users.get(String(d.id));
       if (typeof cb !== 'function') return;
-      if (!me || !v) return cb(null);
-      cb({ ...flags(me, v), pf: v.pf || null });
+      if (!v) return cb(null);
+      cb({ ...flags(me || v, v), pf: v.pf || null });
     });
     socket.on('profile:like', (d, cb) => {
       const me = users.get(socket.data.uid), v = d && users.get(String(d.id));
