@@ -32,6 +32,7 @@ function serveAudio(req, res, name) {
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
   if (url === '/galaxy.mp3') return serveAudio(req, res, 'galaxy.mp3');
+  if (url === '/volcano.mp3') return serveAudio(req, res, 'volcano.mp3');
   if (url === '/health') { res.writeHead(200); return res.end('ok'); }
   if (url === '/' || url === '/index.html') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });

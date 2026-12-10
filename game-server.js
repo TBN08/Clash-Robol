@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v103';
+const RULES = 'cr-v104';
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy', 'volcano'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
@@ -93,8 +93,10 @@ function createGameServer(io, opt = {}) {
     L.members = L.members.filter(s => s !== socket);
     if (L.members.length) return lobbyState(L);
     clearTimeout(L.timer);
-    if (L.code) rooms.delete(L.code); else if (queues[L.kind] === L) delete queues[L.kind];
+    if (L.code) rooms.delete(L.code); else if (queues[L.qk || L.kind] === L) delete queues[L.qk || L.kind];
   }
+  const TIER_END = [3, 6, 9, 12, 17, 22, 27];
+  const tierOf = rp => { const i = TIER_END.findIndex(e => Math.floor((rp || 0) / 500) < e); return i < 0 ? 7 : i; };
   function enterLobby(socket, L) {
     L.members.push(socket);
     socket.data.lobby = L;
@@ -103,7 +105,7 @@ function createGameServer(io, opt = {}) {
   }
   function launch(L) {
     clearTimeout(L.timer);
-    if (L.code) rooms.delete(L.code); else if (queues[L.kind] === L) delete queues[L.kind];
+    if (L.code) rooms.delete(L.code); else if (queues[L.qk || L.kind] === L) delete queues[L.qk || L.kind];
     L.members.forEach(s => { s.data.lobby = null; });
     if (L.members.length) startMatch(L.kind, L.members);
   }
@@ -397,9 +399,10 @@ function createGameServer(io, opt = {}) {
       const kind = d && SIZE[d.kind] ? d.kind : 'pvp1';
       if (!free() || !playerInfo(socket, d) || noTicket(socket, kind, d)) return;
       leaveLobby(socket);
-      let L = queues[kind];
+      const qk = kind + '|' + tierOf(socket.data.rp);
+      let L = queues[qk];
       if (!L) {
-        L = queues[kind] = { kind, code: null, members: [], deadline: Date.now() + cfg.searchMs };
+        L = queues[qk] = { kind, qk, code: null, members: [], deadline: Date.now() + cfg.searchMs };
         L.timer = setTimeout(() => launch(L), cfg.searchMs);
       }
       enterLobby(socket, L);
