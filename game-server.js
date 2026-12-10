@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v099';
+const RULES = 'cr-v100';
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
@@ -127,7 +127,7 @@ function createGameServer(io, opt = {}) {
       }
       p.al = 1;
       if (kind === 'coop') p.dia = 15;
-      seats.push({ socket, p, locked: false });
+      seats.push({ socket, p, locked: false, uid: socket ? socket.data.uid : null });
     }
     const m = { id: crypto.randomUUID(), kind, seats, round: 0, phase: 'wait', timer: null, subs: new Set() };
     if (kind === 'coop') m.boss = { hp: cfg.coopHp, max: cfg.coopHp, dmg: 0, tier: 1, minions: 3 };
@@ -160,7 +160,7 @@ function createGameServer(io, opt = {}) {
   }
 
   function nextRound(m) {
-    if (!humans(m).length) return endMatch(m);
+    if (!humans(m).length && !(m.kind !== 'pvp1' && m.seats.some(s => s.away && Date.now() - s.away.at < 120000))) return endMatch(m);
     m.round++;
     if (m.round % 6 === 0) return startRift(m);
     m.phase = 'prep';
@@ -181,6 +181,7 @@ function createGameServer(io, opt = {}) {
       for (let i = 0; i < order.length; i += 2) m.pairs.push([order[i], i + 1 < order.length ? order[i + 1] : -1]);
     }
     const now = Date.now();
+    m.deadline = now + cfg.prepMs;
     m.seats.forEach((s, i) => {
       if (!s.socket) return;
       const pair = m.pairs.find(p => p.includes(i));
@@ -277,7 +278,7 @@ function createGameServer(io, opt = {}) {
         return endMatch(m);
       }
     }
-    if (!humans(m).length) return endMatch(m);
+    if (!humans(m).length && !(m.kind !== 'pvp1' && m.seats.some(s => s.away && Date.now() - s.away.at < 120000))) return endMatch(m);
     later(m, () => nextRound(m), cfg.pauseMs);
   }
 
@@ -320,21 +321,52 @@ function createGameServer(io, opt = {}) {
   }
 
   /* pemain keluar: kursinya diambil alih AI; di 1 vs 1 lawan langsung menang */
-  function leaveMatch(socket) {
+  function leaveMatch(socket, drop) {
     const m = socket.data.match;
     socket.data.match = null;
     touch(socket);
     if (!m || !matches.has(m)) return;
     const seat = m.seats.find(s => s.socket === socket);
     if (!seat) return;
+    const pn = seat.p.n;
     seat.socket = null;
-    if (!humans(m).length) return endMatch(m);
+    const keep = drop && m.kind !== 'pvp1' && seat.p.al && seat.uid;
+    if (keep) seat.away = { uid: seat.uid, n: pn, at: Date.now() };
+    if (!humans(m).length && !keep) return endMatch(m);
     if (m.kind === 'pvp1') { humans(m).forEach(s => dismiss(m, s, true, 1, seat.p.n + ' keluar dari pertandingan.')); return endMatch(m); }
     seat.p.n = '🤖 ' + seat.p.n.slice(0, 11);
     seat.p.dia = Math.max(seat.p.dia, 10);
     if (m.phase === 'prep' && humans(m).filter(s => s.p.al).every(s => s.locked)) fight(m);
     else if (m.phase === 'rift' && m.rift.order[m.rift.turn] === m.seats.indexOf(seat)) riftTurn(m);
   }
+
+  /* tersambung lagi setelah terputus saat bertanding: tawarkan lanjut */
+  function findAway(uid) {
+    for (const m of matches) {
+      if (!matches.has(m)) continue;
+      const seat = m.seats.find(s => s.away && s.away.uid === uid && !s.socket && s.p.al && Date.now() - s.away.at < 600000);
+      if (seat) return { m, seat };
+    }
+    return null;
+  }
+  function offerRejoin(socket) {
+    if (socket.data.match) return;
+    const f = findAway(socket.data.uid);
+    if (f) socket.emit('rejoin:offer', { matchId: f.m.id, kind: f.m.kind, round: f.m.round });
+  }
+  function acceptRejoin(socket, d) {
+    if (socket.data.match || !d) return;
+    const f = findAway(socket.data.uid);
+    if (!f || f.m.id !== d.matchId) return socket.emit('rejoin:gone', {});
+    const { m, seat } = f, slot = m.seats.indexOf(seat);
+    seat.socket = socket; seat.p.n = seat.away.n; delete seat.away; seat.locked = false;
+    socket.data.match = m; touch(socket);
+    socket.emit('match:start', { matchId: m.id, kind: m.kind, slot, rejoin: true, players: m.seats.map(x => ({ name: x.p.n, tg: x.socket ? ((users.get(x.socket.data.uid) || {}).tg || '') : '', as: x.socket ? (x.socket.data.as || '') : '', mc: { id: x.p.mc.id, lv: x.p.mc.lv } })) });
+    const p = seat.p;
+    socket.emit('rejoin:state', { matchId: m.id, p: { bd: p.bd, bn: p.bn, dia: p.dia, inv: p.inv, mp: p.mp, lw: p.lw, hp: p.hp, sy: Object.keys(p.sy || {}) } });
+    if (m.phase === 'prep') socket.emit('round:start', { matchId: m.id, round: m.round, serverNow: Date.now(), deadline: m.deadline || Date.now() + 15000, opp: (() => { const pr = (m.pairs || []).find(q => q.includes(slot)); return pr ? (pr[0] === slot ? pr[1] : pr[0]) : -1; })(), ...state(m) });
+  }
+  function declineRejoin(socket) { const f = findAway(socket.data.uid); if (f) delete f.seat.away; }
 
   function boardChange(socket, d, lock) {
     const m = socket.data.match;
@@ -426,6 +458,7 @@ function createGameServer(io, opt = {}) {
       socket.emit('me', { lk: (u.lk || []).length });
       if (Array.isArray(d.follows)) d.follows.slice(0, 200).forEach(id => { id = String(id).slice(0, 80); if (id && id !== u.id && u.follows.size < 200) u.follows.add(id); });
       save(); pushFriends(u); presence(u);
+      offerRejoin(socket);
     });
     socket.on('friend:search', (d, cb) => {
       const me = users.get(socket.data.uid), q = String((d && d.q) || '').trim().toLowerCase().slice(0, 14);
@@ -455,6 +488,8 @@ function createGameServer(io, opt = {}) {
       if (d.on) { if (me.follows.size >= 200) return cb(null); me.follows.add(v.id); } else me.follows.delete(v.id);
       save(); pushFriends(me); pushFriends(v); cb(flags(me, v));
     });
+    socket.on('rejoin:accept', d => acceptRejoin(socket, d));
+    socket.on('rejoin:decline', () => declineRejoin(socket));
     socket.on('cancel', () => leaveLobby(socket));
     socket.on('match:leave', () => leaveMatch(socket));
     socket.on('round:board', d => boardChange(socket, d, false));
@@ -466,7 +501,7 @@ function createGameServer(io, opt = {}) {
       if (!seat || seat.socket !== socket || !int(d.index, 0, r.blocks.length - 1) || r.blocks[d.index].p !== null) return;
       riftTake(m, d.index);
     });
-    socket.on('disconnect', () => { leaveLobby(socket); leaveMatch(socket); if (online.get(gid) === socket) { online.delete(gid); presence(me); } });
+    socket.on('disconnect', () => { leaveLobby(socket); leaveMatch(socket, true); if (online.get(gid) === socket) { online.delete(gid); presence(me); } });
   });
   return { queues, rooms, matches, engine: E };
 }
