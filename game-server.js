@@ -2,8 +2,8 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v102';
-const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy'];
+const RULES = 'cr-v103';
+const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy', 'volcano'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
 function createGameServer(io, opt = {}) {
@@ -141,7 +141,7 @@ function createGameServer(io, opt = {}) {
     nextRound(m);
   }
   const humans = m => m.seats.filter(s => s.socket);
-  const state = m => ({ players: m.seats.map(s => ({ name: s.p.n, hp: Math.max(0, Math.round(s.p.hp)), al: !!s.p.al, sy: Object.keys(s.p.sy || {}) })),
+  const state = m => ({ players: m.seats.map(s => ({ name: s.p.n, hp: Math.max(0, Math.round(s.p.hp)), al: !!s.p.al, en: (s.p.mc && s.p.mc.en) || 0, sy: Object.keys(s.p.sy || {}) })),
     boss: m.boss ? { hp: m.boss.hp, max: m.boss.max } : null });
   const later = (m, fn, ms) => { clearTimeout(m.timer); m.timer = setTimeout(() => { if (matches.has(m)) fn(); }, ms); };
   function endMatch(m) { clearTimeout(m.timer); matches.delete(m); const hs = humans(m).map(s => s.socket); hs.forEach(k => { k.data.match = null; }); m.seats.forEach(s => { s.socket = null; }); hs.forEach(touch); }
@@ -191,7 +191,7 @@ function createGameServer(io, opt = {}) {
     later(m, () => fight(m), cfg.prepMs + cfg.lockGraceMs);
   }
 
-  const spec = s => ({ name: s.p.n, mc: { id: s.p.mc.id, lv: s.p.mc.lv, last: s.p.mc.last }, bd: s.p.bd.map(u => (u ? { id: u.id, t: u.t, q: u.q || null, s3: u.s3 || 0 } : null)),
+  const spec = s => ({ name: s.p.n, mc: { id: s.p.mc.id, lv: s.p.mc.lv, last: s.p.mc.last, en: s.p.mc.en || 0 }, bd: s.p.bd.map(u => (u ? { id: u.id, t: u.t, q: u.q || null, s3: u.s3 || 0 } : null)),
     mp: s.p.mp, sy: Object.keys(s.p.sy), skin: s.p.skin });
 
   /* server menghitung semua pertarungan; HP pemain hanya memutar ulang dengan seed yang sama */
@@ -210,6 +210,7 @@ function createGameServer(io, opt = {}) {
       runs.push({ idx, list, seed, r });
       idx.forEach((i, j) => {
         m.seats[i].p.mc.last = r.mcLast[j] === null ? undefined : r.mcLast[j];
+        m.seats[i].p.mc.en = (r.mcEn && r.mcEn[j]) || 0;
         const s = m.seats[i].socket;
         if (!s) return;
         longest = Math.max(longest, r.ticks);
