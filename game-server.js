@@ -107,11 +107,11 @@ function createGameServer(io, opt = {}) {
     clearTimeout(L.timer);
     if (L.code) rooms.delete(L.code); else if (queues[L.qk || L.kind] === L) delete queues[L.qk || L.kind];
     L.members.forEach(s => { s.data.lobby = null; });
-    if (L.members.length) startMatch(L.kind, L.members);
+    if (L.members.length) startMatch(L.kind, L.members, !!L.code);
   }
 
   /* ---------- pertandingan ---------- */
-  function startMatch(kind, sockets) {
+  function startMatch(kind, sockets, isRoom) {
     const n = SIZE[kind];
     const avg = Math.round(sockets.reduce((a, s) => a + s.data.loadout.mechaLevel, 0) / sockets.length);
     const names = shuffle(E.AN), mechas = shuffle(E.MC.map((_, i) => i)), levels = shuffle([1, 2, 3, 4, 5, 6, 7, 8]);
@@ -137,13 +137,14 @@ function createGameServer(io, opt = {}) {
     seats.forEach((s, slot) => {
       if (!s.socket) return;
       s.socket.data.match = m;
+      s.gf = !!(isRoom && s.uid && seats.some(o => o !== s && o.uid && ((users.get(s.uid) || {}).follows || new Set()).has(o.uid) && ((users.get(o.uid) || {}).follows || new Set()).has(s.uid)));
       touch(s.socket);
-      s.socket.emit('match:start', { matchId: m.id, kind, slot, players: seats.map(x => ({ name: x.p.n, tg: x.socket ? ((users.get(x.socket.data.uid) || {}).tg || '') : '', as: x.socket ? (x.socket.data.as || '') : AS_LIST[rand(AS_LIST.length)], mc: { id: x.p.mc.id, lv: x.p.mc.lv } })) });
+      s.socket.emit('match:start', { matchId: m.id, kind, slot, gf: s.gf ? 1 : 0, players: seats.map(x => ({ name: x.p.n, tg: x.socket ? ((users.get(x.socket.data.uid) || {}).tg || '') : '', as: x.socket ? (x.socket.data.as || '') : AS_LIST[rand(AS_LIST.length)], mc: { id: x.p.mc.id, lv: x.p.mc.lv } })) });
     });
     nextRound(m);
   }
   const humans = m => m.seats.filter(s => s.socket);
-  const state = m => ({ players: m.seats.map(s => ({ name: s.p.n, hp: Math.max(0, Math.round(s.p.hp)), al: !!s.p.al, en: (s.p.mc && s.p.mc.en) || 0, sy: Object.keys(s.p.sy || {}) })),
+  const state = m => ({ players: m.seats.map(s => ({ name: s.p.n, hp: Math.max(0, Math.round(s.p.hp)), al: !!s.p.al, en: (s.p.mc && s.p.mc.en) || 0, last: (s.p.mc && s.p.mc.last != null) ? s.p.mc.last : null, sy: Object.keys(s.p.sy || {}) })),
     boss: m.boss ? { hp: m.boss.hp, max: m.boss.max } : null });
   const later = (m, fn, ms) => { clearTimeout(m.timer); m.timer = setTimeout(() => { if (matches.has(m)) fn(); }, ms); };
   function endMatch(m) { clearTimeout(m.timer); matches.delete(m); const hs = humans(m).map(s => s.socket); hs.forEach(k => { k.data.match = null; }); m.seats.forEach(s => { s.socket = null; }); hs.forEach(touch); }
@@ -364,7 +365,7 @@ function createGameServer(io, opt = {}) {
     const { m, seat } = f, slot = m.seats.indexOf(seat);
     seat.socket = socket; seat.p.n = seat.away.n; delete seat.away; seat.locked = false;
     socket.data.match = m; touch(socket);
-    socket.emit('match:start', { matchId: m.id, kind: m.kind, slot, rejoin: true, players: m.seats.map(x => ({ name: x.p.n, tg: x.socket ? ((users.get(x.socket.data.uid) || {}).tg || '') : '', as: x.socket ? (x.socket.data.as || '') : '', mc: { id: x.p.mc.id, lv: x.p.mc.lv } })) });
+    socket.emit('match:start', { matchId: m.id, kind: m.kind, slot, rejoin: true, gf: seat.gf ? 1 : 0, players: m.seats.map(x => ({ name: x.p.n, tg: x.socket ? ((users.get(x.socket.data.uid) || {}).tg || '') : '', as: x.socket ? (x.socket.data.as || '') : '', mc: { id: x.p.mc.id, lv: x.p.mc.lv } })) });
     const p = seat.p;
     socket.emit('rejoin:state', { matchId: m.id, p: { bd: p.bd, bn: p.bn, dia: p.dia, inv: p.inv, mp: p.mp, lw: p.lw, hp: p.hp, sy: Object.keys(p.sy || {}) } });
     if (m.phase === 'prep') socket.emit('round:start', { matchId: m.id, round: m.round, serverNow: Date.now(), deadline: m.deadline || Date.now() + 15000, opp: (() => { const pr = (m.pairs || []).find(q => q.includes(slot)); return pr ? (pr[0] === slot ? pr[1] : pr[0]) : -1; })(), ...state(m) });

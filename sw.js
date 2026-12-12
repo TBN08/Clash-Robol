@@ -1,4 +1,4 @@
-const C='cr-pwa-21';
+const C='cr-pwa-22';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['/loading.jpg','/icon-192.png','/icon-512.png'])).then(()=>self.skipWaiting()).catch(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/socket.io')||/\.mp3$/.test(u.pathname))return;
