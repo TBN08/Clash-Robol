@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v105';
+const RULES = 'cr-v106';
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy', 'volcano'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
@@ -24,7 +24,7 @@ function createGameServer(io, opt = {}) {
     if (!l || !Array.isArray(l.robol) || l.robol.length !== 5) return null;
     if (new Set(l.robol).size !== 5 || !l.robol.every(i => int(i, 0, E.R.length - 1))) return null;
     if (!int(l.mecha, 0, E.MC.length - 1) || !int(l.mechaLevel, 1, 10)) return null;
-    return { robol: [...l.robol], mecha: l.mecha, mechaLevel: l.mechaLevel, skin: l.skin === 'arSS' && l.mecha === 1 ? 'arSS' : '' };
+    return { robol: [...l.robol], mecha: l.mecha, mechaLevel: l.mechaLevel, skin: (l.skin === 'arSS' && l.mecha === 1) || (l.skin === 'foSS' && l.mecha === 6) ? l.skin : '' };
   }
   const ci = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
   function cleanPf(p) {
