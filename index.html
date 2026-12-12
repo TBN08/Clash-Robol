@@ -778,9 +778,9 @@ const mecFoS=()=>{const px0=px;px=0;try{const[g,u]=fr(0xd02a22);
 const SM=(r,m,x,y,z)=>{const o=new T.Mesh(cache('S3'+r,()=>new T.SphereGeometry(r,26,16)),m);if(x)o.scale.set(x,y,z);return o};
 const FT=(L,w,th,m)=>{const o=new T.Mesh(cache('F4'+[L,w],()=>new T.ConeGeometry(w,L,4)),m);o.scale.set(1,1,th/w);return o};
 const Rd=mt(0xc8141c,.55,.28,0x3a0004,.5),Rd2=mt(0x8a0c16,.6,.3,0x2a0004,.4),Rd3=mt(0xe8452a,.5,.3,0x500a00,.5),Dk=mt(0x1c1a20,.7,.3),Gy=mt(0x4a4d58,.75,.3),Wh=mt(0xf2efe8,.6,.2),Go=mt(0xf0b838,.85,.2,0x6a4400,.7),Gl=mt(0x0a0608,.9,.1,0x8a1a0a,.6),Gn=mt(0,0,.5,0x4dff7a,2.6),Fy=mt(0,0,.5,0xffc040,2.8),Or=mt(0xff7a1a,.4,.3,0xff5a10,2.4);u.cm=Or;
-const FG=cache('foFG',()=>{const a=glow(0xff2a00),b=glow(0xff8a10),c=glow(0xffe060);a.opacity=.5;b.opacity=.65;c.opacity=.8;return[a,b,c]});
+const FG=cache('foFG2',()=>{const n=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}),a=n(0x8a0a04,.9),b=n(0xe83a0a,.92),c=n(0xffa820,.95);return[a,b,c]});
 const FLM=[],EM=[];
-const flame=(par,x,y,z,k,rx,ry,rz)=>{const f=ad(par,new T.Group(),x,y,z,rx,ry,rz);ad(f,CN(.14*k,.85*k,FG[0]),0,.42*k,0);ad(f,CN(.1*k,.62*k,FG[1]),0,.31*k,0);ad(f,CN(.055*k,.42*k,FG[2]),0,.21*k,0);ad(f,CN(.08*k,.5*k,FG[0]),.07*k,.22*k,0,0,0,-.35);ad(f,CN(.08*k,.5*k,FG[0]),-.07*k,.22*k,0,0,0,.35);ad(f,CN(.06*k,.4*k,FG[1]),0,.2*k,.05*k,.3,0,0);FLM.push(f);return f};
+const flame=(par,x,y,z,k,rx,ry,rz)=>{const f=ad(par,new T.Group(),x,y,z,rx,ry,rz);k*=1.3;ad(f,CN(.14*k,.85*k,FG[0]),0,.42*k,0);ad(f,CN(.1*k,.62*k,FG[1]),0,.31*k,0);ad(f,CN(.055*k,.42*k,FG[2]),0,.21*k,0);ad(f,CN(.08*k,.5*k,FG[0]),.07*k,.22*k,0,0,0,-.35);ad(f,CN(.08*k,.5*k,FG[0]),-.07*k,.22*k,0,0,0,.35);ad(f,CN(.06*k,.4*k,FG[1]),0,.2*k,.05*k,.3,0,0);FLM.push(f);return f};
 const ember=(par,x,y,z,h)=>{const e=ad(par,SP(.04,FG[2]),x,y,z);EM.push({o:e,x,y,z,h,ph:Math.random()})};
 const wing=(par,sd,n,a0,da,L0,dL,rx)=>{for(let j=0;j<n;j++){const L=L0-j*dL,pv=ad(par,new T.Group(),0,0,-j*.018,rx,0,-sd*(a0+j*da)),m=j%3==0?Gy:j%3==1?Rd:Rd2;ad(pv,FT(L,.13,.05,m),0,L/2,0);ad(pv,FT(L*.7,.04,.07,Go),0,L*.42,.015);ad(pv,FT(L*.4,.06,.06,j%2?Wh:Rd3),0,L*.2,.02);if(j%2==0||j==n-1){flame(pv,0,L*.78,0,.55+(n-j)*.04);ember(pv,.04,L*.7,0,.7)}}};
 const nm=new T.Group();g.add(nm);
@@ -1036,111 +1036,83 @@ else if(ty=='s'){const m=glow(col),o=TR(.45,.05,m,PI*1.3);o.position.set(pc.x,.5
 else{const m=glow(col),o=SP(.5,m);o.position.set(pc.x,.5,pc.z);V.add(o,.45,q=>{o.scale.setScalar(.4+q*2.2);m.opacity=.8*(1-q)},1);V.rg(pc,col);V.bs(pc,col,14,3.5)}
 V.bs(pc,col,5,2.2)};
 {const f3=V.fx;V.fx=(a,c,f)=>{f3(a,c,f);if(a.dg&&a.b&&a.b.vt){try{const C2=V.u.get(c);if(C2)V.hit(C2.W.position)}catch(e){}}}}
-/* ---- SS Foks: Phoenix Sonic VFX ---- */
+/* ---- SS Foks: Phoenix Sonic VFX (v2: pekat, tebal) ---- */
 {
- const f1=V.fx,p1=V.pop;
- const foksRing=(pos,color,size,duration=.55)=>{
-   const m=glow(color),geo=cache('foRing'+size,()=>new T.TorusGeometry(size,.045,8,48));
-   const o=new T.Mesh(geo,m);o.rotation.x=PI/2;o.position.copy(pos);o.position.y=.12;
-   V.add(o,duration,q=>{const k=.55+q*1.5;o.scale.setScalar(k);m.opacity=.95*(1-q)},1);
- };
- const foksInferno=(a,c)=>{
-   const A2=V.u.get(a),C2=V.u.get(c);if(!A2||!C2)return;
-   const p=A2.W.position.clone(),q=C2.W.position.clone();
-   [0,1,2].forEach(i=>{
-     const m=glow(i===1?0xffff65:0xff6418);
-     const geo=cache('foShotRing'+i,()=>new T.TorusGeometry(.32+i*.1,.035,7,32));
-     const o=new T.Mesh(geo,m);o.rotation.x=PI/2;o.position.copy(p);o.position.y=.45+i*.12;
-     V.add(o,.42+i*.07,t=>{
-       o.position.lerpVectors(p,q,t);
-       o.position.y=.4+Math.sin(t*PI)*.42+i*.08;
-       o.scale.setScalar(.45+t*.9);
-       m.opacity=.95*(1-t);
-     },1);
-   });
-   foksRing(q,0xff8a16,.72,.42);
-   V.bs(q,0xff6a10,18,3.8,2);V.bs(q,0xffd23a,10,2.5,2);
- };
- const foksPhoenix=pos=>{
-   if(!V.ok||!pos)return;
-   // Ground ignition ring
-   foksRing(pos,0xff5a10,1.05,.95);
-   foksRing(pos,0xffd23a,.68,.8);
-   // Rising phoenix body and spread wings, built from fiery feather shards
-   const colors=[0xff3b12,0xff7618,0xffbd28,0xffff75];
-   const addFeather=(x,y,z,rot,len,color,delay=0)=>{
-     const m=glow(color),geo=cache('foPhoenixFeather'+len,()=>new T.ConeGeometry(.105,len,6));
-     const o=new T.Mesh(geo,m);
-     o.position.set(pos.x+x,pos.y+y,pos.z+z);
-     o.rotation.z=rot;o.rotation.x=PI/2.8;
-     o.scale.set(.15,.15,.15);
-     V.add(o,1.25+delay,t=>{
-       const rise=t*1.0;
-       o.position.y=pos.y+y+rise;
-       o.scale.set(.75+t*.45,.8+t*.35,.75+t*.45);
-       m.opacity=Math.min(1,t*5)*(1-t);
-     },1);
-   };
-   // Central flame / head
-   addFeather(0,.75,0,0,1.35,0xffff75);
-   addFeather(0,1.2,0,0,1.05,0xff7b18);
-   addFeather(0,1.65,0,.12,.72,0xffe85a);
-   // Broad symmetrical wings
-   for(let side of [-1,1]){
-     for(let j=0;j<6;j++){
-       const x=side*(.22+j*.19),y=1.25+Math.sin(j*.42)*.24,z=0;
-       addFeather(x,y,z,side*(-.45-j*.12),1.35-j*.08,colors[j%colors.length],j*.025);
-     }
-     for(let j=0;j<4;j++){
-       addFeather(side*(.42+j*.18),.65-j*.07,.05,side*(-.9-j*.1),.95,0xff4a12,j*.03);
-     }
-   }
-   V.bs(pos,0xff4a12,34,5.2,4);V.bs(pos,0xffd23a,24,3.5,5);
- };
+ const f1=V.fx;
+ const NB=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false});
+ const mm=()=>{const L=[];const w=(m,o)=>{m.userData={o};L.push(m);return m};return{L,nb:(c,o)=>{o=o==null?.95:o;return w(NB(c,o),o)},ad:(c,o)=>{o=o==null?.9:o;const m=glow(c);m.opacity=o;return w(m,o)},fade:f=>L.forEach(m=>m.opacity=m.userData.o*Math.max(0,f))}};
+ const add2=(o,d,fn,M)=>{V.ug.add(o);V.fl.push({o,d,t:0,fn,end:()=>{V.ug.remove(o);M.L.forEach(m=>m.dispose())}})};
+ const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const cone=(par,M,r,h,col,z,add)=>{const c=CN(r,h,add?M.ad(col,1):M.nb(col,.96));c.rotation.x=PI/2;c.position.z=z;par.add(c);return c};
+ const blade=(L,w,th,m)=>{const o=new T.Mesh(cache('foB'+[L,w],()=>new T.ConeGeometry(w,L,4)),m);o.scale.set(1,1,th/w);return o};
+ const ringAt=(pos,col,size,dur,k,th,add)=>{const M=mm(),o=TR(size,th||.08,add?M.ad(col,.95):M.nb(col,.95));o.rotation.x=PI/2;o.position.set(pos.x,.1,pos.z);add2(o,dur,q=>{o.scale.setScalar(.4+q*(k||2.4));M.fade(1-q*q)},M)};
+ // ---- serangan biasa: Tembakan Beruntun - Gelombang Inferno (bola api + cincin + ledakan)
+ const inferno=(a,c)=>{const A2=V.u.get(a),C2=V.u.get(c);if(!A2||!C2)return;
+  const p=A2.W.position.clone(),q=C2.W.position.clone();p.y=.95;q.y=.6;const ang=Math.atan2(q.x-p.x,q.z-p.z),M=mm(),root=new T.Group();
+  const balls=[0,1,2,3].map(i=>{const g=new T.Group(),k=1.05-i*.12;cone(g,M,.3*k,1.2*k,0x6a0402,-.25*k);cone(g,M,.22*k,1.0*k,0xd01408,-.1*k);cone(g,M,.15*k,.8*k,0xff6a10,0);cone(g,M,.08*k,.55*k,0xffd040,.05*k,1);const t=new T.Mesh(cache('foSph',()=>new T.SphereGeometry(.2,16,12)),M.ad(0xffe890,1));t.position.z=.15*k;g.add(t);g.rotation.y=ang;g.visible=false;root.add(g);return g});
+  const rings=[0,1,2].map(i=>{const o=new T.Mesh(cache('foTR',()=>new T.TorusGeometry(.5,.06,8,30)),M.ad(i==1?0xffe060:0xff9a20,1));o.rotation.y=ang;o.visible=false;root.add(o);return o});
+  const ex=new T.Group();ex.position.copy(q);ex.position.y=.05;ex.visible=false;root.add(ex);
+  const fl=new T.Mesh(cache('foSph',()=>new T.SphereGeometry(.2,16,12)),M.ad(0xfff0a0,1));fl.position.y=.6;ex.add(fl);
+  const sh=[];for(let i=0;i<14;i++){const aa=i/14*PI*2,L=.9+(i%3)*.35,c2=blade(L,.16,.08,i%2?M.nb(0xff6a10,.96):M.nb(0xb00e06,.96));c2.position.set(Math.cos(aa)*.5,L*.35,Math.sin(aa)*.5);c2.rotation.set(Math.sin(aa)*.9,0,-Math.cos(aa)*.9);ex.add(c2);sh.push([c2,L])}
+  const sc=new T.Mesh(cache('foSc',()=>new T.CylinderGeometry(1.1,1.1,.02,24)),M.nb(0x1a0303,.7));sc.position.y=.02;ex.add(sc);
+  const pil=blade(2.6,.5,.4,M.nb(0xff4a10,.8));pil.position.y=1.3;ex.add(pil);let boom=0;
+  add2(root,1.0,t=>{
+   balls.forEach((g,i)=>{const ti=cl((t-i*.05)/.4,0,1);g.visible=ti>0&&ti<1;g.position.lerpVectors(p,q,ti);g.position.y+=Math.sin(ti*PI)*.15});
+   rings.forEach((o,i)=>{const tr=cl((t-.08-i*.07)/.4,0,1);o.visible=tr>0&&tr<1;o.position.lerpVectors(p,q,tr);o.scale.setScalar(.6+tr*1.5)});
+   const e=cl((t-.4)/.6,0,1);ex.visible=e>0;if(e>0){if(!boom){boom=1;ringAt(q,0xd01408,.7,.6,3.4,.1);ringAt(q,0xffc040,.5,.5,2.4,.06,1);V.bs(q,0xff5a10,24,5,3);V.bs(q,0xffd23a,14,3.5,3);V.bs(q,0x8a0804,14,4,2)}
+    fl.scale.setScalar(Math.sin(Math.min(1,e*2)*PI/2)*(1-e)*2.2+.01);sh.forEach(([c2,L])=>c2.scale.set(1,Math.sin(Math.min(1,e*2.5)*PI/2)*(1-e*.6)+.01,1));pil.scale.set(1-e*.6,Math.sin(Math.min(1,e*3)*PI/2)*(1-e*.4)+.01,1-e*.6);sc.scale.setScalar(1+e*.3)}
+  },M);root.visible=true};
+ // ---- serangan pasif mode pesawat: panah api tipis + jejak (beda dari beruntun)
+ const dart=(a,c)=>{const A2=V.u.get(a),C2=V.u.get(c);if(!A2||!C2)return;
+  const p=A2.W.position.clone(),q=C2.W.position.clone();p.y=1.8;q.y=.5;const dx=q.x-p.x,dz=q.z-p.z,dy=q.y-p.y,Lh=Math.hypot(dx,dz)||1,M=mm(),root=new T.Group();
+  const arrow=new T.Group();arrow.rotation.order='YXZ';arrow.rotation.y=Math.atan2(dx,dz);arrow.rotation.x=Math.atan2(-dy,Lh);root.add(arrow);
+  const bl=(L,w,th,col,z,add)=>{const o=blade(L,w,th,add?M.ad(col,1):M.nb(col,.96));o.rotation.x=PI/2;o.position.z=z;arrow.add(o);return o};
+  bl(1.9,.2,.06,0x5a0402,-.1);bl(1.7,.14,.08,0xe01a08,0);bl(1.3,.08,.1,0xff8a14,.1);bl(1.0,.04,.12,0xfff0a0,.2,1);
+  [-1,1].forEach(sd=>{const w=blade(.9,.12,.04,M.nb(0xb00e06,.96));w.rotation.set(PI/2,0,-sd*1.05);w.position.set(sd*.25,0,-.55);arrow.add(w);const w2=blade(.6,.09,.04,M.nb(0xff6a10,.96));w2.rotation.set(PI/2,0,-sd*1.2);w2.position.set(sd*.3,0,-.75);arrow.add(w2)});
+  const tr=[];for(let i=0;i<7;i++){const o=blade(1.2-i*.12,.12-i*.01,.04,i%2?M.nb(0xff6a10,.7):M.nb(0xc01008,.7));o.rotation.x=PI/2;o.visible=false;o.rotation.order='YXZ';root.add(o);tr.push(o)}
+  const el=new T.Mesh(cache('foTR2',()=>new T.TorusGeometry(.9,.05,6,36)),M.ad(0xff7a20,.95));el.rotation.x=PI/2;el.scale.set(1.6,.7,1);el.position.set(p.x,.1,p.z);root.add(el);
+  const ex=new T.Group();ex.position.set(q.x,.1,q.z);ex.visible=false;root.add(ex);
+  const st=[];for(let i=0;i<8;i++){const aa=i/8*PI,o=blade(1.5,.1,.04,i%2?M.nb(0xff5a10,.95):M.nb(0xc01008,.95));o.rotation.set(PI/2,0,aa);ex.add(o);st.push(o)}
+  const v=blade(2.0,.14,.05,M.nb(0xffc030,.9));v.position.y=1.0;ex.add(v);let boom=0;
+  add2(root,.55,t=>{const tt=cl(t/.55,0,1);arrow.visible=tt<1;arrow.position.lerpVectors(p,q,tt);
+   tr.forEach((o,i)=>{const ti=cl(tt-(i+1)*.06,0,1);o.visible=ti>0&&tt<1;o.position.lerpVectors(p,q,ti);o.rotation.y=arrow.rotation.y;o.rotation.x=arrow.rotation.x});
+   el.scale.set(1.6+t,.7+t*.3,1);el.visible=t<.7;
+   const e=cl((t-.5)/.5,0,1);ex.visible=e>0;if(e>0){if(!boom){boom=1;ringAt(q,0xff6a10,.5,.4,2.6,.07,1);V.bs(q,0xff5a10,14,4.5,3);V.bs(q,0xffd23a,8,3,3)}st.forEach(o=>o.scale.set(1,Math.sin(Math.min(1,e*3)*PI/2)*(1-e*.7)+.01,1));v.scale.set(1-e*.5,Math.sin(Math.min(1,e*2)*PI/2)*(1-e*.5)+.01,1)}
+  },M)};
+ // ---- perubahan wujud: pilar cahaya + cincin konsentris + topeng phoenix
+ const transform=pos=>{const M=mm(),root=new T.Group();root.position.set(pos.x,0,pos.z);
+  const pl=[];for(let i=0;i<11;i++){const aa=i/11*PI*2,r=i?.6+(i%2)*.35:0,o=new T.Mesh(cache('foPil',()=>new T.BoxGeometry(.14,1,.14)),i%3?M.nb(0xc01008,.8):M.nb(0xff7a1a,.85));o.position.set(Math.cos(aa)*r,0,Math.sin(aa)*r);root.add(o);pl.push(o)}
+  const core=new T.Mesh(cache('foPil',()=>new T.BoxGeometry(.14,1,.14)),M.ad(0xffe060,.95));core.scale.x=3;core.scale.z=3;root.add(core);
+  const mask=new T.Group();mask.position.y=1.6;root.add(mask);const mk=(L,w,col,x,y,rz)=>{const o=blade(L,w,.06,M.nb(col,.95));o.position.set(x,y,0);o.rotation.z=rz;mask.add(o)};
+  mk(.8,.22,0xb00e06,0,0,PI);[-1,1].forEach(sd=>{mk(1.2,.14,0xe01a08,sd*.55,.2,-sd*1.2);mk(1.0,.12,0xff6a10,sd*.8,.05,-sd*1.35);mk(.8,.1,0xffc030,sd*1.0,-.1,-sd*1.5)});
+  const rg=[0,1,2,3].map(i=>{const o=new T.Mesh(cache('foTR3'+i,()=>new T.TorusGeometry(.5+i*.3,.05,6,40)),i%2?M.ad(0xffc040,.95):M.nb(0xd01408,.95));o.rotation.x=PI/2;o.position.y=.08;root.add(o);return o});
+  ringAt(pos,0xff3a10,.5,.7,3.6,.09);
+  add2(root,1.1,t=>{const g=Math.min(1,t*4);pl.forEach((o,i)=>{const h=(5+i%3)*g;o.scale.set(1-t*.6,h,1-t*.6);o.position.y=h/2});core.scale.set(3*(1-t),7*g,3*(1-t));core.position.y=3.5*g;mask.position.y=1.4+t*1.2;mask.scale.setScalar(.6+t*.8);rg.forEach((o,i)=>{o.scale.setScalar(.6+t*(1.4+i*.3))});M.fade(t<.6?1:(1-t)/.4)},M);
+  V.bs(pos,0xff3a10,26,5,4);V.bs(pos,0xffc030,16,3.5,4)};
+ // ---- phoenix saat kill
+ const phoenix=pos=>{if(!V.ok||!pos)return;const M=mm(),root=new T.Group();root.position.set(pos.x,0,pos.z);
+  const bird=new T.Group();root.add(bird);const sp=(r,m,x,y,z)=>{const o=new T.Mesh(cache('foSph',()=>new T.SphereGeometry(.2,16,12)),m);o.scale.set(r*5*x,r*5*y,r*5*z);return o};
+  const body=sp(.25,M.nb(0xc01008,.95),.8,1.8,.8);body.position.y=1.0;bird.add(body);const hd=sp(.14,M.nb(0xff5a10,.95),1,1,1.1);hd.position.y=1.95;bird.add(hd);const bk=CN(.06,.3,M.nb(0xffc030,1));bk.position.set(0,1.93,.2);bk.rotation.x=PI*.7;bird.add(bk);const ey=sp(.03,M.ad(0xfff0a0,1),1,1,1);ey.position.set(.07,2,.12);bird.add(ey);
+  [-1,1].forEach(sd=>{const cr=blade(.5,.05,.04,M.nb(0xffc030,.95));cr.position.set(sd*.05,2.2,-.1);cr.rotation.z=-sd*.4;bird.add(cr)});
+  for(let i=0;i<7;i++){const L=1.6+(i%3)*.4,o=blade(L,.12,.05,i%2?M.nb(0xff6a10,.92):M.nb(0xa00c06,.95));o.position.set((i-3)*.12,.2-L*.4,-.1);o.rotation.z=PI+(i-3)*.18;bird.add(o)}
+  const wg=[-1,1].map(sd=>{const w=new T.Group();w.position.set(sd*.2,1.5,0);bird.add(w);for(let j=0;j<10;j++){const L=2.2-j*.14,col=j%3==0?0x7a0804:j%3==1?0xd01408:0xff8a14,o=blade(L,.17,.05,M.nb(col,.94));o.position.y=0;const pv=new T.Group();pv.rotation.z=-sd*(.35+j*.17);pv.rotation.x=-.2;o.position.y=L/2;pv.add(o);if(j%2==0){const g2=blade(L*.6,.07,.06,M.ad(0xffd040,.9));g2.position.y=L*.4;pv.add(g2)}w.add(pv)}return[w,sd]});
+  const sw=[0,1].map(i=>{const o=new T.Mesh(cache('foTR4'+i,()=>new T.TorusGeometry(1.3+i*.8,.12,6,44,PI*1.5)),M.nb(i?0xff6a10:0xc01008,.92));o.rotation.x=PI/2;o.position.y=.15+i*.1;root.add(o);return o});
+  const tg=[];for(let i=0;i<16;i++){const aa=i/16*PI*2,o=blade(1.0,.2,.08,i%2?M.nb(0xff5a10,.92):M.nb(0xb00e06,.92));o.position.set(Math.cos(aa)*1.9,.5,Math.sin(aa)*1.9);o.rotation.set(Math.sin(aa)*.5,0,-Math.cos(aa)*.5);root.add(o);tg.push(o)}
+  const pil=new T.Mesh(cache('foPil',()=>new T.BoxGeometry(.14,1,.14)),M.ad(0xffc040,.9));pil.scale.set(5,9,5);pil.position.y=4.5;root.add(pil);
+  ringAt(pos,0xc01008,1.0,.9,3.4,.12);ringAt(pos,0xffc040,.7,.8,2.6,.07,1);ringAt(pos,0xff5a10,.5,1.1,4.2,.1);
+  V.bs(pos,0xff4a12,36,5.5,4);V.bs(pos,0xffd23a,24,3.8,5);V.bs(pos,0x8a0804,20,4.5,3);
+  add2(root,1.7,t=>{const g=Math.min(1,t*3.5);bird.position.y=t*1.1;bird.scale.setScalar(.2+g*.9);wg.forEach(([w,sd])=>{w.rotation.z=sd*(Math.sin(t*14)*.14-.1)});sw.forEach((o,i)=>{o.rotation.z=t*(i?-5:5)});tg.forEach((o,i)=>{const h=Math.sin(Math.min(1,t*3)*PI/2)*(1-t*.5);o.scale.set(1,h+.01,1)});pil.scale.set(5*(1-t),9,5*(1-t));M.fade(t<.65?1:(1-t)/.35)},M)};
  V.fx=(a,c,f)=>{
-   f1(a,c,f);
-   if(a.sk!=='foSS'||!a.mc)return;
-   try{foksInferno(a,c)}catch(e){console.warn('Foks Inferno VFX',e)}
+   if(a.sk!=='foSS'||!a.mc)return f1(a,c,f);
+   try{if(a.fy>0)dart(a,c);else inferno(a,c)}catch(e){console.warn('Foks VFX',e);f1(a,c,f)}
  };
- V.pop=(c,t,col)=>{
-   p1(c,t,col);
-   if(c.sk!=='foSS'||!c.mc)return;
-   try{
-     const s=V.u.get(c);if(!s)return;
-     if(t==='✈️'){
-       // Airplane passive ignition / dash rings
-       foksRing(s.W.position,0xff6a10,.55,.55);
-       foksRing(s.W.position,0xffd23a,.34,.42);
-       V.bs(s.W.position,0xff6a10,24,4.8,3);
-       V.bs(s.W.position,0xffd23a,14,3.2,3);
-     }
-   }catch(e){console.warn('Foks passive VFX',e)}
- };
- // Detect the exact frame when the Foks model switches to airplane mode.
  const dr0=V.dr;
  V.dr=()=>{
    dr0();
-   try{
-     V.u.forEach((s,u)=>{
-       const flying=!!u.fy;
-       if(u.sk==='foSS'&&u.mc&&flying&&!s.foFly){
-         const pos=s.W.position.clone();
-         foksRing(pos,0xff5a12,.8,.72);
-         foksRing(pos,0xffd23a,.48,.58);
-         V.bs(pos,0xff6a10,28,4.6,4);
-         V.bs(pos,0xffd23a,18,3.4,4);
-       }
-       s.foFly=flying;
-     });
-   }catch(e){console.warn('Foks transform VFX',e)}
+   try{V.u.forEach((s,u)=>{const flying=!!u.fy;if(u.sk==='foSS'&&u.mc&&flying&&!s.foFly)transform(s.W.position.clone());s.foFly=flying})}catch(e){console.warn('Foks transform VFX',e)}
  };
  const kc0=kc;
- kc=(u,e)=>{
-   kc0(u,e);
-   if(u&&u.mc&&u.sk==='foSS'&&e&&e.hp<=0){
-     try{const target=V.u.get(e);if(target)foksPhoenix(target.W.position.clone())}catch(err){console.warn('Foks Phoenix Kill VFX',err)}
-   }
- };
+ kc=(u,e)=>{kc0(u,e);if(u&&u.mc&&u.sk==='foSS'&&e&&e.hp<=0){try{const t=V.u.get(e);if(t)phoenix(t.W.position.clone())}catch(err){console.warn('Foks Phoenix Kill VFX',err)}}};
 }
 /* ---- SS Arthur VFX override: install AFTER the generic V.fx handler ---- */
 {const f0=V.fx;V.fx=(a,c,f)=>{if(a.sk!='arSS'||!a.mc||f[0]!='s')return f0(a,c,f);const A2=V.u.get(a),C2=V.u.get(c);if(!A2||!C2)return;
