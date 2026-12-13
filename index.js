@@ -12,6 +12,7 @@ const FILES = {
   '/icon-192.png': ['image/png', 'icon-192.png'], '/icon-512.png': ['image/png', 'icon-512.png'],
   '/icon-maskable.png': ['image/png', 'icon-maskable.png'], '/apple-touch-icon.png': ['image/png', 'apple-touch-icon.png'],
   '/loading.jpg': ['image/jpeg', 'loading.jpg'],
+  '/loading2.jpg': ['image/jpeg', 'loading2.jpg'],
 };
 function serveAudio(req, res, name) {
   const fp = path.join(__dirname, name);
