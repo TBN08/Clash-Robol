@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v109';
+const RULES = 'cr-v110';
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy', 'volcano'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
@@ -37,6 +37,7 @@ function createGameServer(io, opt = {}) {
     o.mown = (Array.isArray(p.mown) ? p.mown : []).filter(i => ci(i, 0, E.MC.length - 1)).slice(0, 20);
     o.mst = {}; o.mown.forEach(i => { const t = p.mst && p.mst[i]; if (t && ci(t.m, 0, 1e6) && ci(t.w, 0, 1e6)) o.mst[i] = { m: t.m, w: t.w }; });
     o.dsk = (p.dsk === 'arSS' || p.dsk === 'foSS') ? p.dsk : '';
+    o.ask = /^[a-z]{3,12}$/.test(p.ask || '') ? p.ask : '';
     return o;
   }
   function cleanBoard(b, max) {
