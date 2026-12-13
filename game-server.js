@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v110';
+const RULES = 'cr-v111';
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy', 'volcano'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 

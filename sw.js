@@ -1,5 +1,5 @@
-const C='cr-pwa-30';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['/loading.jpg','/icon-192.png','/icon-512.png'])).then(()=>self.skipWaiting()).catch(()=>self.skipWaiting()))});
+const C='cr-pwa-31';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['/loading2.jpg','/icon-192.png','/icon-512.png'])).then(()=>self.skipWaiting()).catch(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/socket.io')||/\.mp3$/.test(u.pathname))return;
 if(/\.(jpg|png)$/.test(u.pathname)){e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(x=>{const y=x.clone();caches.open(C).then(c=>c.put(e.request,y));return x})));return}
