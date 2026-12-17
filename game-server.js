@@ -2,7 +2,8 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v114';
+const RULES = 'cr-v116';
+const dgx = p => (p && p.sy && p.sy.diamond) ? 3 : 0;
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy', 'volcano'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
@@ -233,19 +234,19 @@ function createGameServer(io, opt = {}) {
         m.boss.hp = Math.ceil(r.bossHp);
         m.seats.forEach((s, i) => {
           const lost = dead || cleared ? 0 : 20;
-          s.p.hp = Math.max(0, s.p.hp - lost); s.p.dia += 10;
-          Object.assign(you[i], { win: dead, cleared, damage: lost, dia: 10 });
+          s.p.hp = Math.max(0, s.p.hp - lost); s.p.dia += 10 + dgx(s.p);
+          Object.assign(you[i], { win: dead, cleared, damage: lost, dia: 10 + dgx(s.p) });
         });
       });
     } else {
       m.pairs.forEach(([a, b]) => {
-        if (b < 0) return byes.push(a), apply.push(() => { m.seats[a].p.dia += 10; m.seats[a].p.lw = 1; Object.assign(you[a], { win: true, bye: true, dia: 10 }); });
+        if (b < 0) return byes.push(a), apply.push(() => { m.seats[a].p.dia += 10 + dgx(m.seats[a].p); m.seats[a].p.lw = 1; Object.assign(you[a], { win: true, bye: true, dia: 10 + dgx(m.seats[a].p) }); });
         const r = run([a, b]);
         const w = r.win === 1 ? a : b, l = w === a ? b : a;
         apply.push(() => {
           const W = m.seats[w].p, L = m.seats[l].p;
-          W.dia += 10; W.lw = 1; L.dia += 5; L.lw = 0; L.hp = Math.max(0, L.hp - damage);
-          Object.assign(you[w], { win: true, dia: 10 }); Object.assign(you[l], { damage, dia: 5 });
+          W.dia += 10 + dgx(W); W.lw = 1; L.dia += 5 + dgx(L); L.lw = 0; L.hp = Math.max(0, L.hp - damage);
+          Object.assign(you[w], { win: true, dia: 10 + dgx(W) }); Object.assign(you[l], { damage, dia: 5 + dgx(L) });
         });
       });
     }
