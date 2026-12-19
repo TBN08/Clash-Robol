@@ -9,7 +9,7 @@ const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
 
 function createGameServer(io, opt = {}) {
   const cfg = { searchMs: 30000, prepMs: 45000, lockGraceMs: 4000, pauseMs: 7000, riftMs: 45000, aiPickMs: 800,
-    countdownMs: 3000, tickMs: 100, coopHp: 40000, coopRounds: 12, ...opt };
+    countdownMs: 3000, raidSearchMs: 30000, raidPickMs: 30000, tickMs: 100, coopHp: 40000, coopRounds: 12, ...opt };
   cfg.roomSearchMs = cfg.roomSearchMs == null ? cfg.searchMs : cfg.roomSearchMs;
   const E = loadEngine(cfg.gameFile);
   const queues = {}, rooms = new Map(), matches = new Set();
@@ -110,6 +110,89 @@ function createGameServer(io, opt = {}) {
     if (L.code) rooms.delete(L.code); else if (queues[L.qk || L.kind] === L) delete queues[L.qk || L.kind];
     L.members.forEach(s => { s.data.lobby = null; });
     if (L.members.length) startMatch(L.kind, L.members, !!L.code);
+  }
+
+
+  /* ---------- RAID MECHA (server-authoritative, 4 pemain) ---------- */
+  const RD = E.RD, raids = new Map();
+  const raidHumans = r => r.m.filter(x => !x.bot && x.sock);
+  const raidDiff = r => { const h = r.m.filter(x => !x.bot); return Math.max(0, Math.min(9, h.length ? Math.min(...h.map(x => x.c)) : 0)); };
+  function raidState(r) {
+    const members = r.m.map(x => ({ id: x.id, name: x.name, bot: !!x.bot, mi: x.mi, c: x.c, av: x.av, rdy: !!x.rdy }));
+    raidHumans(r).forEach(x => x.sock.emit('raid:state', { code: r.code, phase: r.phase, diff: raidDiff(r), members, me: x.id, deadline: r.deadline || 0, serverNow: Date.now(), host: x.id === r.host }));
+  }
+  function raidDrop(r) {
+    clearTimeout(r.timer); clearInterval(r.iv); raids.delete(r.code);
+  }
+  function raidFill(r) {
+    const names = shuffle(E.AN); let n = 0;
+    while (r.m.length < 4) { const nm = names[n % names.length]; r.m.push({ id: 'ai' + n + '_' + r.code, bot: true, name: nm, c: 0, av: 0, mi: rand(10), rdy: true, inp: {} }); n++; }
+  }
+  function raidToPick(r) {
+    if (r.phase !== 'wait' && r.phase !== 'search') return;
+    clearTimeout(r.timer); raidFill(r);
+    r.phase = 'pick'; r.deadline = Date.now() + cfg.raidPickMs;
+    r.timer = setTimeout(() => raidFight(r), cfg.raidPickMs);
+    raidState(r);
+  }
+  function raidSnap(r) {
+    const R = r.R, q2 = v => Math.round(v * 100) / 100;
+    const b = R.boss;
+    return {
+      t: q2(R.t), over: R.over, tl: R.tl, dm: Math.round(R.dmgTotal),
+      ps: R.ps.map(p => ({ x: q2(p.x), z: q2(p.z), face: q2(p.face), hp: Math.round(p.hp), mh: Math.round(p.mh), dead: p.dead ? 1 : 0, resp: q2(p.resp), cd: p.cd.map(q2), act: p.act.map(q2), sh: Math.round(p.sh), air: p.air ? 1 : 0, cast: q2(p.cast), vx: q2(p.vx), vz: q2(p.vz), dd: Math.round(p.dmgDone), fx: p.fx })),
+      b: { x: q2(b.x), z: q2(b.z), face: q2(b.face), hp: Math.round(b.hp), mh: b.mh, phase: b.phase, stun: q2(b.stun), walk: b.walk ? 1 : 0, dead: b.dead ? 1 : 0, deadT: q2(b.deadT), spin: q2(b.spin), cast: b.cast ? { k: b.cast.k, t: q2(b.cast.t), T: q2(b.cast.T) } : null },
+      pr: R.proj.map(q => ({ id: q.id, x: q2(q.x), z: q2(q.z), dx: q2(q.dx), dz: q2(q.dz), sp: q.sp, k: q.k, w: q.w, o: q.own.id, hm: q.hm })),
+      tl2: R.tel.map(q => ({ id: q.id, k: q.k, x: q2(q.x), z: q2(q.z), r: q.r, dx: q.dx && q2(q.dx), dz: q.dz && q2(q.dz), w: q.w, len: q.len, t: q2(q.t), T: q2(q.T), name: q.name })),
+      mn: R.mn.map(m => ({ id: m.id, x: q2(m.x), z: q2(m.z), face: q2(m.face), hp: Math.round(m.hp), mh: m.mh, r: m.r, dead: m.dead ? 1 : 0, wind: q2(m.wind) })),
+      ev: R.ev.splice(0)
+    };
+  }
+  function raidFight(r) {
+    if (r.phase !== 'pick') return;
+    clearTimeout(r.timer); raidFill(r);
+    r.phase = 'fight'; r.deadline = 0;
+    const team = r.m.map(x => x.mi), diff = raidDiff(r), seed = crypto.randomInt(1, 2 ** 31 - 1);
+    r.R = RD.rdNew(E.MC, team[0], { team, diff, seed }); r.tn = 0; r.overT = 0;
+    r.m.forEach(x => { x.inp = {}; });
+    raidHumans(r).forEach(x => x.sock.emit('raid:go', { team: r.m.map(y => ({ mi: y.mi, name: y.name, bot: !!y.bot })), me: r.m.indexOf(x), diff, seed }));
+    raidState(r);
+    r.iv = setInterval(() => raidTick(r), 50);
+  }
+  function raidTick(r) {
+    const R = r.R, dt = 0.05;
+    const inps = r.m.map((x, i) => {
+      if (x.bot) return RD.rdBot(R, R.ps[i], dt);
+      const o = x.inp || {}, v = { mx: o.mx || 0, mz: o.mz || 0, atk: o.atk ? 1 : 0, s1: o.s1 ? 1 : 0, s2: o.s2 ? 1 : 0, s3: o.s3 ? 1 : 0 };
+      o.s1 = o.s2 = o.s3 = 0; return v;
+    });
+    RD.rdStep(R, dt, inps); r.tn++;
+    if (R.over) r.overT += dt;
+    const fin = R.over && r.overT > (R.over === 'win' ? 5 : 3);
+    if (r.tn % 2 === 0 || fin) { const s = raidSnap(r); raidHumans(r).forEach(x => x.sock.emit('raid:snap', s)); }
+    if (fin) raidEnd(r);
+  }
+  function raidEnd(r) {
+    clearInterval(r.iv); r.iv = null; r.R = null;
+    r.m = r.m.filter(x => !x.bot && x.sock); r.m.forEach(x => { x.rdy = false; });
+    if (!r.m.length) return raidDrop(r);
+    if (!r.m.some(x => x.id === r.host)) r.host = r.m[0].id;
+    r.phase = 'wait'; r.deadline = 0; raidState(r);
+  }
+  function leaveRaid(socket) {
+    const r = socket.data.raid; socket.data.raid = null;
+    if (!r) return;
+    const x = r.m.find(y => y.sock === socket); if (!x) return;
+    if (r.phase === 'fight') { x.bot = true; x.sock = null; x.inp = {}; x.name = x.name; }
+    else r.m = r.m.filter(y => y !== x);
+    if (!raidHumans(r).length) return raidDrop(r);
+    if (r.host === x.id) r.host = raidHumans(r)[0].id;
+    raidState(r);
+  }
+  function raidMember(socket, d) {
+    if (!d || d.v !== RD.RDV) { fail(socket, 'Versi Raid tidak cocok. Muat ulang halaman.'); return null; }
+    if (!int(d.c, 0, 9)) { fail(socket, 'Raid minggu ini sudah selesai (reset Senin).'); return null; }
+    return { id: socket.data.uid, sock: socket, name: cleanName(d.name) || 'Pemain', c: d.c, av: int(d.av, 0, 99) ? d.av : 0, mi: int(d.mi, 0, 9) ? d.mi : 0, rdy: false, inp: {} };
   }
 
   /* ---------- pertandingan ---------- */
@@ -455,6 +538,58 @@ function createGameServer(io, opt = {}) {
       if (!L || !L.code || !me || !v || !me.follows.has(v.id) || !v.follows.has(me.id)) return;
       const t = online.get(v.id); if (t && !t.data.match) t.emit('room:invited', { from: socket.data.name, code: L.code, kind: L.kind });
     });
+
+    socket.on('raid:create', d => {
+      if (socket.data.match) return;
+      const x = raidMember(socket, d); if (!x) return;
+      leaveLobby(socket); leaveRaid(socket);
+      let code; do code = crypto.randomBytes(3).toString('hex').toUpperCase(); while (raids.has(code));
+      const r = { code, m: [x], host: x.id, phase: 'wait', deadline: 0, timer: null, iv: null };
+      raids.set(code, r); socket.data.raid = r; raidState(r);
+    });
+    socket.on('raid:join', d => {
+      if (socket.data.match) return;
+      const r = raids.get(String((d && d.code) || '').toUpperCase());
+      if (!r || (r.phase !== 'wait' && r.phase !== 'search')) return fail(socket, 'Room Raid tidak ditemukan atau sudah mulai.');
+      if (r.m.length >= 4) return fail(socket, 'Room Raid penuh.');
+      if (r.m.some(y => y.sock === socket)) return;
+      const x = raidMember(socket, d); if (!x) return;
+      leaveLobby(socket); leaveRaid(socket);
+      r.m.push(x); socket.data.raid = r; raidState(r);
+      if (r.phase === 'search' && r.m.length >= 4) raidToPick(r);
+    });
+    socket.on('raid:invite', d => {
+      const r = socket.data.raid, me = users.get(socket.data.uid), v = d && users.get(String(d.id));
+      if (!r || r.phase !== 'wait' || r.m.length >= 4 || !me || !v || !me.follows.has(v.id) || !v.follows.has(me.id)) return;
+      const t = online.get(v.id); if (t && !t.data.match && !t.data.raid) t.emit('raid:invited', { from: socket.data.name || me.name, code: r.code });
+    });
+    socket.on('raid:start', () => {
+      const r = socket.data.raid; if (!r || r.phase !== 'wait' || r.host !== socket.data.uid) return;
+      if (r.m.length >= 4) return raidToPick(r);
+      r.phase = 'search'; r.deadline = Date.now() + cfg.raidSearchMs;
+      r.timer = setTimeout(() => raidToPick(r), cfg.raidSearchMs); raidState(r);
+    });
+    socket.on('raid:fill', () => { const r = socket.data.raid; if (r && r.phase === 'search' && r.host === socket.data.uid) raidToPick(r); });
+    socket.on('raid:kick', d => {
+      const r = socket.data.raid; if (!r || r.phase !== 'wait' || r.host !== socket.data.uid) return;
+      const x = r.m.find(y => y.id === String((d && d.id) || '') && y.sock && y.sock !== socket); if (!x) return;
+      r.m = r.m.filter(y => y !== x); x.sock.data.raid = null; x.sock.emit('raid:kicked', {}); raidState(r);
+    });
+    socket.on('raid:pick', d => {
+      const r = socket.data.raid; if (!r || r.phase !== 'pick' || !d) return;
+      const x = r.m.find(y => y.sock === socket); if (!x) return;
+      if (int(d.mi, 0, 9)) x.mi = d.mi; x.rdy = !!d.rdy; raidState(r);
+      if (raidHumans(r).every(y => y.rdy)) raidFight(r);
+    });
+    socket.on('raid:in', d => {
+      const r = socket.data.raid; if (!r || r.phase !== 'fight' || !d) return;
+      const x = r.m.find(y => y.sock === socket); if (!x) return;
+      const n = v => (typeof v === 'number' && isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
+      x.inp.mx = n(d.mx); x.inp.mz = n(d.mz); x.inp.atk = d.atk ? 1 : 0;
+      if (d.s1) x.inp.s1 = 1; if (d.s2) x.inp.s2 = 1; if (d.s3) x.inp.s3 = 1;
+    });
+    socket.on('raid:c', d => { const r = socket.data.raid, x = r && r.m.find(y => y.sock === socket); if (x && d && int(d.c, 0, 10)) x.c = Math.min(9, d.c); });
+    socket.on('raid:leave', () => leaveRaid(socket));
     socket.on('hello', d => {
       const u = users.get(socket.data.uid); if (!u || !d) return;
       u.name = cleanName(d.name) || u.name;
@@ -510,8 +645,8 @@ function createGameServer(io, opt = {}) {
       if (!seat || seat.socket !== socket || !int(d.index, 0, r.blocks.length - 1) || r.blocks[d.index].p !== null) return;
       riftTake(m, d.index);
     });
-    socket.on('disconnect', () => { leaveLobby(socket); leaveMatch(socket, true); if (online.get(gid) === socket) { online.delete(gid); presence(me); } });
+    socket.on('disconnect', () => { leaveLobby(socket); leaveRaid(socket); leaveMatch(socket, true); if (online.get(gid) === socket) { online.delete(gid); presence(me); } });
   });
-  return { queues, rooms, matches, engine: E };
+  return { queues, rooms, raids, matches, engine: E };
 }
 module.exports = { createGameServer, RULES };
