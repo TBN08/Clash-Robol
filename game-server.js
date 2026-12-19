@@ -152,10 +152,10 @@ function createGameServer(io, opt = {}) {
     if (r.phase !== 'pick') return;
     clearTimeout(r.timer); raidFill(r);
     r.phase = 'fight'; r.deadline = 0;
-    const team = r.m.map(x => x.mi), diff = raidDiff(r), seed = crypto.randomInt(1, 2 ** 31 - 1);
-    r.R = RD.rdNew(E.MC, team[0], { team, diff, seed }); r.tn = 0; r.overT = 0;
+    const diff = raidDiff(r), team = r.m.map(x => x.mi), lvs = r.m.map(x => x.bot ? Math.min(10, 3 + diff) : x.lv || 1), seed = crypto.randomInt(1, 2 ** 31 - 1);
+    r.R = RD.rdNew(E.MC, team[0], { team, lvs, diff, seed }); r.tn = 0; r.overT = 0;
     r.m.forEach(x => { x.inp = {}; });
-    raidHumans(r).forEach(x => x.sock.emit('raid:go', { team: r.m.map(y => ({ mi: y.mi, name: y.name, bot: !!y.bot })), me: r.m.indexOf(x), diff, seed }));
+    raidHumans(r).forEach(x => x.sock.emit('raid:go', { team: r.m.map((y, i) => ({ mi: y.mi, name: y.name, bot: !!y.bot, lv: r.R.ps[i].lv })), me: r.m.indexOf(x), diff, seed }));
     raidState(r);
     r.iv = setInterval(() => raidTick(r), 50);
   }
@@ -169,7 +169,7 @@ function createGameServer(io, opt = {}) {
     RD.rdStep(R, dt, inps); r.tn++;
     if (R.over) r.overT += dt;
     const fin = R.over && r.overT > (R.over === 'win' ? 5 : 3);
-    if (r.tn % 2 === 0 || fin) { const s = raidSnap(r); raidHumans(r).forEach(x => x.sock.emit('raid:snap', s)); }
+    if (fin || r.tn % 1 === 0) { const s = raidSnap(r); raidHumans(r).forEach(x => x.sock.emit('raid:snap', s)); }
     if (fin) raidEnd(r);
   }
   function raidEnd(r) {
@@ -192,7 +192,7 @@ function createGameServer(io, opt = {}) {
   function raidMember(socket, d) {
     if (!d || d.v !== RD.RDV) { fail(socket, 'Versi Raid tidak cocok. Muat ulang halaman.'); return null; }
     if (!int(d.c, 0, 9)) { fail(socket, 'Raid minggu ini sudah selesai (reset Senin).'); return null; }
-    return { id: socket.data.uid, sock: socket, name: cleanName(d.name) || 'Pemain', c: d.c, av: int(d.av, 0, 99) ? d.av : 0, mi: int(d.mi, 0, 9) ? d.mi : 0, rdy: false, inp: {} };
+    return { id: socket.data.uid, sock: socket, name: cleanName(d.name) || 'Pemain', c: d.c, av: int(d.av, 0, 99) ? d.av : 0, mi: int(d.mi, 0, 9) ? d.mi : 0, lv: int(d.lv, 1, 10) ? d.lv : 1, rdy: false, inp: {} };
   }
 
   /* ---------- pertandingan ---------- */
@@ -578,7 +578,7 @@ function createGameServer(io, opt = {}) {
     socket.on('raid:pick', d => {
       const r = socket.data.raid; if (!r || r.phase !== 'pick' || !d) return;
       const x = r.m.find(y => y.sock === socket); if (!x) return;
-      if (int(d.mi, 0, 9)) x.mi = d.mi; x.rdy = !!d.rdy; raidState(r);
+      if (int(d.mi, 0, 9)) x.mi = d.mi; x.lv = int(d.lv, 1, 10) ? d.lv : 1; x.rdy = !!d.rdy; raidState(r);
       if (raidHumans(r).every(y => y.rdy)) raidFight(r);
     });
     socket.on('raid:in', d => {
