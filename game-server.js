@@ -157,9 +157,18 @@ function createGameServer(io, opt = {}) {
     r.m.forEach(x => { x.inp = {}; });
     raidHumans(r).forEach(x => x.sock.emit('raid:go', { team: r.m.map((y, i) => ({ mi: y.mi, name: y.name, bot: !!y.bot, lv: r.R.ps[i].lv })), me: r.m.indexOf(x), diff, seed }));
     raidState(r);
-    r.iv = setInterval(() => raidTick(r), 50);
+    r.acc = 0; r.last = Date.now(); r.iv = setInterval(() => raidTick(r), 25);
   }
   function raidTick(r) {
+    const now = Date.now();
+    r.acc = Math.min(300, (r.acc || 0) + (now - (r.last || now))); r.last = now;
+    let n = 0, fin = false;
+    while (r.acc >= 50 && n < 6 && !fin) { r.acc -= 50; n++; fin = raidStep1(r); }
+    if (!n) return;
+    const s = raidSnap(r); raidHumans(r).forEach(x => x.sock.emit('raid:snap', s));
+    if (fin) raidEnd(r);
+  }
+  function raidStep1(r) {
     const R = r.R, dt = 0.05;
     const inps = r.m.map((x, i) => {
       if (x.bot) return RD.rdBot(R, R.ps[i], dt);
@@ -168,9 +177,7 @@ function createGameServer(io, opt = {}) {
     });
     RD.rdStep(R, dt, inps); r.tn++;
     if (R.over) r.overT += dt;
-    const fin = R.over && r.overT > (R.over === 'win' ? 5 : 3);
-    if (fin || r.tn % 1 === 0) { const s = raidSnap(r); raidHumans(r).forEach(x => x.sock.emit('raid:snap', s)); }
-    if (fin) raidEnd(r);
+    return !!(R.over && r.overT > (R.over === 'win' ? 5 : 3));
   }
   function raidEnd(r) {
     clearInterval(r.iv); r.iv = null; r.R = null;
