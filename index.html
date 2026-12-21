@@ -185,6 +185,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:0;background:#323a73;col
 .rdfb{position:absolute;left:8px;right:8px;bottom:62px;text-align:center;font-size:12px}.rdqs{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:4px 0}.rdq{font-size:10px;padding:2px 6px;border:1px solid;border-radius:8px;background:#0a1030cc}
 .rat{margin-top:4px;display:flex;flex-direction:column;gap:2px}.rtm{display:flex;align-items:center;gap:4px;font-size:11px}.rtm .rab{flex:1;height:8px}.rtm.dd{opacity:.5}.rars{position:absolute;top:38%;left:0;right:0;text-align:center;font-weight:900;font-size:22px;color:#ff8a8a;text-shadow:0 0 8px #000;z-index:6;pointer-events:none;opacity:0}.rars.on{opacity:1}
 .rpk{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;margin:4px 0}.rpk span{background:#10204a;border:1px solid #4cf4;border-radius:8px;padding:1px 6px}.rdtm{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;margin:6px 0}
+.racm{position:absolute;inset:0;z-index:4;touch-action:none;user-select:none;-webkit-user-select:none}.rcbs{position:absolute;right:8px;top:44px;z-index:7;display:flex;flex-direction:column;gap:5px}.rcbs button{width:34px;height:34px;padding:0;font-size:16px;border-radius:50%;opacity:.8}.raj{width:36%!important;height:66%!important}
 </style><style>
 body{background:radial-gradient(ellipse at 50% -5%,#1b3a8f 0,#0a1233 45%,#04060f 100%) fixed;font-family:system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:.2px}
 body:before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,#4cf,#4cf 1px,transparent 1px,transparent 3px);opacity:.04;pointer-events:none}
@@ -490,7 +491,7 @@ R.push({n:'Xulax',ro:'mage',ra:2,c:3,d:23,h:86,r:2,zn:1,pa:'Tiap serangan mening
 {n:'Michael',e:'👼',ro:'fighter',ra:2,ai:5,d:9,di:9,h:185,hi:185,r:1,hz:1,pa:'Serangan area 3 petak mendatar',k:'#e8ecf8',fx:['s','⚔️','#fff']},
 {n:'Ventorus',e:'🐲',ro:'fighter',ra:5,ai:10,d:15,di:14,h:200,hi:200,r:2,vt:1,pa:'Tim kill robol +3% energi, kill Mecha +5%, setiap robol/Mecha tim terkena damage +1%. Energi 100% → berubah jadi naga (cooldown serang −40%, damage diterima −30%). Energi 200% → naga teleport & menghantam robol/Mecha terdekat (dmg +300%, area 5×5), lalu kembali & energi 0%. Energi bertahan sampai akhir pertandingan',k:'#e01830',fx:['s','🔥','#f64']}];
 /*RAID-LOGIC*/
-const RDV='raid-4';
+const RDV='raid-5';
 const RDD=[
  {n:'Easy',hp:50000,coin:200,med:0,ph:1,col:'#6fdc7a'},{n:'Normal',hp:100000,coin:400,med:0,ph:1,col:'#7fd0ff'},
  {n:'Medium',hp:150000,coin:600,med:0,ph:2,col:'#ffd24a'},{n:'Hard',hp:200000,coin:800,med:0,ph:2,col:'#ffa040'},
@@ -584,7 +585,7 @@ function rdPlayerStep(R,p,dt,inp){inp=inp||{};const f=p.fx;
  // dash slash (Arthur)
  if(f.ds>0&&p.sk.s2.k=='dslash'){const c=p.sk.s2,el=c.dur-f.ds,tgt=Math.min(c.hits,Math.floor(el/(c.dur/c.hits))+1);while(f.dsN<tgt){f.dsN++;const dir=[Math.sin(p.face),Math.cos(p.face)];rdEv(R,{t:'dslash',id:p.id,x:p.x,z:p.z,dx:dir[0],dz:dir[1],r:c.r,n:f.dsN});rdFoes(R).forEach(e=>{if(rdD(p.x,p.z,e.x,e.z)-e.r<=c.r)rdFoeHit(R,e,p.d*c.dm,p,0)})}}
  const can=f.stun<=0&&!R.over;
- if(can){if(inp.s1)rdSkill(R,p,0,inp);if(inp.s2)rdSkill(R,p,1,inp);if(inp.s3)rdSkill(R,p,2,inp);if(inp.atk&&p.atkCd<=0&&f.dash<=0&&f.charge<=0)rdAttack(R,p,inp)}
+ if(can){if(inp.s1){if(f.dragon>0&&p.sk.s3)rdSkill(R,p,2,inp);else rdSkill(R,p,0,inp)}if(inp.s2)rdSkill(R,p,1,inp);if(inp.s3)rdSkill(R,p,2,inp);if(inp.atk&&p.atkCd<=0&&f.dash<=0&&f.charge<=0)rdAttack(R,p,inp)}
  let tx=0,tz=0,sp=RDC.spd*(f.speed>0||f.fly>0?f.mul:1);
  if(can&&f.tank<=0&&f.dash<=0&&f.charge<=0){const l=Math.hypot(inp.mx||0,inp.mz||0);if(l>.08){const k=Math.min(1,l);tx=(inp.mx/l)*sp*k;tz=(inp.mz/l)*sp*k;p.face=rdAng(p.face,Math.atan2(tx,tz),dt*14)}}
  if(can&&(inp.atk||p.vol)&&f.tank<=0&&f.dash<=0&&f.charge<=0){const tg=rdAuto(R,p);p.face=rdAng(p.face,Math.atan2(tg.x-p.x,tg.z-p.z),dt*18)}
@@ -1714,7 +1715,7 @@ V.fitX=a=>{if(V.gk){V.gk.aspect=a;V.gk.updateProjectionMatrix()}if(V.rac){V.rac.
 V.xs=dt=>{if(V.mode=='gacha'&&V.gs)GX.step(dt);else if(V.mode=='rift'&&V.rs)RX.step(dt);else if(V.mode=='raid'&&V.ra)RA.step(dt)};
 V.rp=()=>V.mode=='gacha'&&V.gs?[V.gs,V.gk]:V.mode=='rift'&&V.rs?[V.rs,V.rk]:V.mode=='raid'&&V.ra?[V.ra,V.rac]:V.mode=='lobby'?[V.ls,V.lc]:[V.sc,V.cam];
 /*RAID-3D*/
-const RA={on:0,fx:[],np:0,in:{mx:0,mz:0,atk:0,s1:0,s2:0,s3:0},shake:0,cx:0,cz:0,me:0,net:0};
+const RA={on:0,fx:[],np:0,in:{mx:0,mz:0,jx:0,jy:0,atk:0,s1:0,s2:0,s3:0},shake:0,cx:0,cz:0,me:0,net:0};
 V.RA=RA;
 const raG={},raGeo=(k,f)=>raG[k]||(raG[k]=f()),raCol=c=>new T.Color(c);
 V.raInit=()=>{if(V.ra)return;const sc=V.ra=new T.Scene();lights(sc);dk(sc);V.rac=new T.PerspectiveCamera(42,1.8,.1,260);bgBuild(sc);const AR=22;
@@ -1725,7 +1726,7 @@ V.raInit=()=>{if(V.ra)return;const sc=V.ra=new T.Scene();lights(sc);dk(sc);V.rac
  RA.root=new T.Group();sc.add(RA.root);V.fitX(V.w&&V.h?V.w/V.h:1.8)};
 RA.dispose=o=>{o.traverse(q=>{if(q.material)[].concat(q.material).forEach(m=>{m.map&&m.map.dispose&&m.map.dispose();m.dispose&&m.dispose()});if(q.userData&&q.userData.mats)q.userData.mats.forEach(m=>m.dispose&&m.dispose())})};
 RA.clr=()=>{if(!RA.root)return;RA.dispose(RA.root);V.ra.remove(RA.root);RA.root=new T.Group();V.ra.add(RA.root);RA.fx=[];RA.tl=new Map();RA.pj=new Map();RA.mm=new Map();RA.pm=[];RA.bm=null;RA.st=new Map()};
-V.raStart=(R,hud,sk,me,net)=>{V.raInit();RA.clr();RA.R=R;RA.hud=hud;RA.on=1;RA.done=0;RA.shake=0;RA.cx=0;RA.cz=10;RA.np=0;RA.me=me||0;RA.net=net?1:0;RA.over_t=0;Object.assign(RA.in,{mx:0,mz:0,atk:0,s1:0,s2:0,s3:0});
+V.raStart=(R,hud,sk,me,net)=>{V.raInit();RA.clr();RA.R=R;RA.hud=hud;RA.on=1;RA.done=0;RA.shake=0;RA.cx=0;RA.cz=10;RA.np=0;RA.me=me||0;RA.net=net?1:0;RA.over_t=0;Object.assign(RA.in,{mx:0,mz:0,jx:0,jy:0,atk:0,s1:0,s2:0,s3:0});{const p=R.ps[RA.me]||R.ps[0];RA.cam={yaw:p.face,ty:p.face,pitch:.62,tp:.62,dist:15,td:15,dm:1,px:p.x,py:1.4,pz:p.z,fov:42}}
  RA.pm=R.ps.map((p,i)=>{const h=new T.Group(),g=V.mec(p.mi,i==RA.me?(sk||'-'):'-');h.add(g);RA.root.add(h);const mk=new T.Mesh(raGeo('mk',()=>new T.RingGeometry(.95,1.15,32)),NBm(i==RA.me?0x40e0ff:0xffffff,i==RA.me?.95:.35,1));mk.rotation.x=-PI/2;mk.position.y=.07;RA.root.add(mk);return{h,g,mk,ph:0,y:0,lean:0,hp:p.hp,tr:0,sh:null}});
  const bg=V.robRD(),bh=new T.Group();bh.add(bg);RA.root.add(bh);RA.bm={h:bh,g:bg,arm:0,slam:0,flash:0,tr:0,wk:0};V.fitX(V.w&&V.h?V.w/V.h:1.8)};
 V.raStop=()=>{RA.on=0;RA.hud=null;RA.R=null;RA.net=0;try{RA.clr()}catch(e){}};
@@ -1820,7 +1821,11 @@ RA.netStep=dt=>{const R=RA.R,k=Math.min(1,dt*14),I=RA.in;R.ps.forEach((p,i)=>{if
    const ex=p.tx-p.x,ez=p.tz-p.z,er=Math.hypot(ex,ez),kc=er>2.5?1:Math.min(1,dt*(l>.08?3:8));p.x+=ex*kc;p.z+=ez*kc;return}
   p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;p.face=rdAng(p.face,p.tf,k)});const b=R.boss;if(b.sync!=null){b.x+=(b.tx-b.x)*k;b.z+=(b.tz-b.z)*k;b.face=rdAng(b.face,b.tf,k)}
  R.proj.forEach(q=>{q.x+=q.dx*q.sp*dt;q.z+=q.dz*q.sp*dt});R.tel.forEach(q=>{q.t=Math.min(q.T,q.t+dt)})};
-RA.step=dt=>{const R=RA.R;if(!R||!V.ra)return;dt=Math.min(dt,.05);const I=RA.in;
+RA.camReset=()=>{const R=RA.R,cm=RA.cam;if(!R||!cm)return;const p=R.ps[RA.me]||R.ps[0];cm.ty=p.face;cm.tp=.62;cm.td=15};
+RA.camDrag=(dx,dy)=>{const cm=RA.cam;if(!cm)return;cm.ty+=dx*.0065;cm.tp=Math.max(.18,Math.min(1.2,cm.tp-dy*.005))};
+RA.camZoom=d=>{const cm=RA.cam;if(cm)cm.td=Math.max(8,Math.min(30,cm.td+d))};
+RA.step=dt=>{const R=RA.R;if(!R||!V.ra)return;dt=Math.min(dt,.05);const I=RA.in,cm=RA.cam;
+ {const sy=Math.sin(cm.yaw),cy=Math.cos(cm.yaw),fw=-I.jy;I.mx=sy*fw-cy*I.jx;I.mz=cy*fw+sy*I.jx}
  if(RA.net){RA.netStep(dt)}
  else if(RA.on&&!R.over){const inp={mx:I.mx,mz:I.mz,atk:I.atk,s1:I.s1,s2:I.s2,s3:I.s3};I.s1=I.s2=I.s3=0;const inps=R.ps.map((p,i)=>i==RA.me?inp:rdBot(R,p,dt));rdStep(R,dt,inps)}else if(R.over&&R.boss.dead){rdStep(R,dt)}
  const ev=R.ev.splice(0);ev.forEach(e=>{try{RA.ev(e)}catch(x){console.error('raEv',x)}});
@@ -1843,8 +1848,18 @@ RA.step=dt=>{const R=RA.R;if(!R||!V.ra)return;dt=Math.min(dt,.05);const I=RA.in;
  if(b.dead&&V.t%.1<dt)RA.burst(b.x+(Math.random()-.5)*4,3,b.z+(Math.random()-.5)*4,0xff8030,3,4,.8,.3);
  RA.telSync();RA.pjSync(dt);RA.mnSync(dt);
  for(let i=RA.fx.length-1;i>=0;i--){const o=RA.fx[i];o.t+=dt;const k=o.t/o.life;if(k>=1){RA.root.remove(o.m);o.m.material&&o.m.material.dispose();RA.fx.splice(i,1)}else o.fn(o.m,k,dt)}
- const mine=R.ps[RA.me],p0=mine&&!mine.dead?mine:(R.ps.find(q=>!q.dead)||R.ps[0]);RA.cx+=((p0.x*.85)-RA.cx)*Math.min(1,dt*4);RA.cz+=((p0.z*.85+1)-RA.cz)*Math.min(1,dt*4);RA.shake=Math.max(0,RA.shake-dt*1.6);const sh=RA.shake,rx=(Math.random()-.5)*sh,rz=(Math.random()-.5)*sh,c=V.rac,a=c.aspect||1.8,D=Math.max(25,13/(Math.tan(21*PI/180)*Math.max(.8,a)));
- c.position.set(RA.cx+rx,D*.78,RA.cz+D*.62+rz);c.lookAt(RA.cx,0,RA.cz-1);
+ const mine=R.ps[RA.me],p0=mine&&!mine.dead?mine:(R.ps.find(q=>!q.dead)||R.ps[0]),m0=RA.pm[R.ps.indexOf(p0)],f0=p0.fx,c=V.rac,a=c.aspect||1.8;
+ const big=!b.dead&&b.cast&&/smash|area|meteor|dozer|thunder|spin|beam8|blast/.test(b.cast.k);
+ const tdm=1+(big?.22:0)+(f0.jump>0||f0.fly>0||f0.dragon>0?.15:0)+(f0.tank>0?.08:0)+(f0.dash>0||f0.charge>0?.06:0);cm.dm+=(tdm-cm.dm)*Math.min(1,dt*3);
+ const ks=Math.min(1,dt*12);cm.yaw=rdAng(cm.yaw,cm.ty,ks);cm.pitch+=(cm.tp-cm.pitch)*ks;cm.dist+=(cm.td-cm.dist)*ks;
+ const bw=!b.dead&&rdD(p0.x,p0.z,b.x,b.z)<34?.2:0,tx=p0.x+(b.x-p0.x)*bw,tz=p0.z+(b.z-p0.z)*bw,ty=1.5+(m0?m0.y*.8:0),kf=Math.min(1,dt*7);
+ cm.px+=(tx-cm.px)*kf;cm.py+=(ty-cm.py)*kf;cm.pz+=(tz-cm.pz)*kf;
+ const D=cm.dist*cm.dm*(a<1.5?1.2:1),cp=Math.cos(cm.pitch),sp=Math.sin(cm.pitch);let cx=cm.px-Math.sin(cm.yaw)*cp*D,cy=cm.py+sp*D,cz=cm.pz-Math.cos(cm.yaw)*cp*D;
+ {const r=Math.hypot(cx,cz),W=RDC.arena+.8;if(r>W){cx*=W/r;cz*=W/r}cy=Math.max(1.4,cy);
+  if(!b.dead){const dx=cx-b.x,dz=cz-b.z,d=Math.hypot(dx,dz),mn=b.r+3;if(d<mn&&cy<10){const s=d>.01?mn/d:1;cx=b.x+(d>.01?dx*s:mn);cz=b.z+(d>.01?dz*s:0)}}}
+ RA.shake=Math.max(0,RA.shake-dt*1.6);const sh=RA.shake,rx=(Math.random()-.5)*sh,rz=(Math.random()-.5)*sh;
+ c.position.set(cx+rx,cy,cz+rz);c.lookAt(cm.px,cm.py,cm.pz);
+ const fv=42+(f0.dash>0||f0.charge>0?5:0)+(f0.fly>0?3:0);if(Math.abs(fv-cm.fov)>.05){cm.fov+=(fv-cm.fov)*Math.min(1,dt*6);c.fov=cm.fov;c.updateProjectionMatrix()}
  RA.hud&&RA.hud.upd&&RA.hud.upd(R,dt);
  if(R.over&&!RA.done){RA.over_t=(RA.over_t||0)+dt;if(RA.over_t>(R.over=='win'?3.2:1.6)){RA.done=1;RA.on=0;RA.hud&&RA.hud.end&&RA.hud.end(R)}}else if(!R.over)RA.over_t=0};
 /*END-RAID-3D*/
@@ -2345,11 +2360,11 @@ function raidFight(R,me,net){if(!V.ok){alert('Mecha Raid membutuhkan 3D (WebGL).
  A.className='fs';A.innerHTML=`<div class=st3d id=ra3d></div>
  <div class=rah><div class=rap><b id=raPn>${m.e} ${m.n}</b><div class=rab><i id=raPh></i><span id=raPt></span></div><div class=rat id=raTm></div></div><div class=rabs><b>👹 ${RDC.boss.name} · ${RDD[R.diff].n}</b><small id=raBp>PHASE 1</small><div class="rab boss"><i id=raBh></i><span id=raBt></span></div></div><button class=rax onclick="raidQuit()">✕</button></div>
  <div class=ramsg id=raMsg></div><div class=raflash id=raFl></div><div class=rars id=raRs></div>
+ <div class=racm id=raCam></div><div class=rcbs><button id=raZi>＋</button><button id=raZo>－</button><button id=raRc>⟲</button></div>
  <div class=raj id=raJ><div class=rajb id=raJb><i id=raJk></i></div></div>
  <div class="rbn rbA" id=raA>⚔️</div>
  <div class="rbn rbS" id=raS1 style="right:112px;bottom:16px"><s>${raIc(sk.s1)}</s><b></b></div>
- <div class="rbn rbS" id=raS2 style="right:92px;bottom:90px"><s>${raIc(sk.s2)}</s><b></b></div>
- ${sk.s3?`<div class="rbn rbS" id=raS3 style="right:14px;bottom:112px;display:none"><s>${raIc(sk.s3)}</s><b></b></div>`:''}`;
+ <div class="rbn rbS" id=raS2 style="right:92px;bottom:90px"><s>${raIc(sk.s2)}</s><b></b></div>`;
  const $=id=>document.getElementById(id);let I=null;
  try{V.attach('ra3d','raid');V.w=0;V.fit()}catch(e){console.error(e);alert('Gagal memulai 3D');raKill();chal();return}
  const hud={flash(){const f=$('raFl');if(!f)return;f.classList.add('on');setTimeout(()=>f&&f.classList.remove('on'),130)},
@@ -2358,22 +2373,26 @@ function raidFight(R,me,net){if(!V.ok){alert('Mecha Raid membutuhkan 3D (WebGL).
    set('bh',Math.round(b.hp/b.mh*400),()=>{$('raBh').style.width=(b.hp/b.mh*100)+'%';$('raBt').textContent=Math.ceil(b.hp)+' / '+Math.round(b.mh)});set('bp',b.phase+(b.stun>0?'s':''),()=>{$('raBp').textContent='PHASE '+b.phase+(b.stun>0?' · 💫 STUN':'')});
    set('tm',R.ps.map((q,i)=>i==me?'':Math.round(q.hp/q.mh*20)+(q.dead?'d'+Math.ceil(q.resp):'')).join(','),()=>{$('raTm').innerHTML=R.ps.map((q,i)=>i==me?'':`<div class="rtm${q.dead?' dd':''}"><span>${MC[q.mi].e}</span><div class=rab><i style="width:${q.hp/q.mh*100}%"></i></div>${q.dead?`<small>${Math.ceil(q.resp)}</small>`:''}</div>`).join('')});
    set('rs',p.dead?Math.ceil(p.resp):-1,v=>{const e=$('raRs');if(!e)return;e.textContent=v>=0?`💀 Respawn dalam ${v} dtk`:'';e.className='rars'+(v>=0?' on':'')});
-   [[0,p.sk.s1],[1,p.sk.s2],[2,p.sk.s3]].forEach(([i,c])=>{const el=$('raS'+(i+1));if(!el||!c)return;
-    if(i==2){set('s3v',p.fx.dragon>0?1:0,v=>{el.style.display=v?'':'none'})}
-    const act=p.act[i],rem=c.after?(act>0?c.cd:p.cd[i]):p.cd[i];const lab=act>0?act.toFixed(1):rem>0?String(Math.ceil(rem)):'',ang=act>0?0:Math.round(rem/c.cd*360/6)*6,dis=p.dead||p.fx.stun>0||(c.need&&!(p.fx[c.need]>0));
-    set('l'+i,lab+'|'+ang+'|'+(act>0?1:0)+(dis?'d':''),()=>{el.lastChild.textContent=lab;el.style.setProperty('--p',ang+'deg');el.classList.toggle('act',act>0);el.classList.toggle('cd',rem>0&&act<=0);el.classList.toggle('dis',!!dis)})})},
+   const dg=p.fx.dragon>0&&p.sk.s3;
+   [[1,dg?2:0,dg?p.sk.s3:p.sk.s1],[2,1,p.sk.s2]].forEach(([bi,si,c])=>{const el=$('raS'+bi);if(!el||!c)return;set('ic'+bi,c.n,()=>{el.firstChild.textContent=raIc(c)});
+    const act=p.act[si],rem=c.after?(act>0?c.cd:p.cd[si]):p.cd[si];const lab=act>0?act.toFixed(1):rem>0?String(Math.ceil(rem)):'',ang=act>0?0:Math.round(rem/c.cd*360/6)*6,dis=p.dead||p.fx.stun>0||(c.need&&!(p.fx[c.need]>0));
+    set('l'+bi,lab+'|'+ang+'|'+(act>0?1:0)+(dis?'d':''),()=>{el.lastChild.textContent=lab;el.style.setProperty('--p',ang+'deg');el.classList.toggle('act',act>0);el.classList.toggle('cd',rem>0&&act<=0);el.classList.toggle('dis',!!dis)})})},
   end(R){raEnd(R,me)}};
  const cache={};const set=(k,v,fn)=>{if(cache[k]!==v){cache[k]=v;fn(v)}};let mt=0;
  V.raStart(R,hud,(typeof skinFor=='function'&&skinFor(RAS))||'-',me,net);I=V.RA.in;
  // joystick (floating, multitouch)
  {const z=$('raJ'),b=$('raJb'),k=$('raJk');let pid=null,ox=0,oy=0;const R0=46;b.style.left='24px';b.style.bottom='22px';
-  const set2=(x,y)=>{const dx=x-ox,dy=y-oy,l=Math.hypot(dx,dy),c=Math.min(1,l/R0);I.mx=l>4?dx/l*c:0;I.mz=l>4?dy/l*c:0;k.style.transform=`translate(${I.mx*R0}px,${I.mz*R0}px)`};
+  const set2=(x,y)=>{const dx=x-ox,dy=y-oy,l=Math.hypot(dx,dy),c=Math.min(1,l/R0);I.jx=l>4?dx/l*c:0;I.jy=l>4?dy/l*c:0;k.style.transform=`translate(${I.jx*R0}px,${I.jy*R0}px)`};
   z.addEventListener('pointerdown',e=>{if(pid!=null)return;pid=e.pointerId;const r=z.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;b.style.left=(ox-56)+'px';b.style.top=(oy-56)+'px';b.style.bottom='auto';b.classList.add('on');z.setPointerCapture(pid);set2(e.clientX-r.left,e.clientY-r.top);e.preventDefault()});
   z.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const r=z.getBoundingClientRect();set2(e.clientX-r.left,e.clientY-r.top)});
-  const up=e=>{if(e.pointerId!==pid)return;pid=null;I.mx=I.mz=0;k.style.transform='';b.classList.remove('on');b.style.top='auto';b.style.left='24px';b.style.bottom='22px'};z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up)}
+  const up=e=>{if(e.pointerId!==pid)return;pid=null;I.jx=I.jy=0;k.style.transform='';b.classList.remove('on');b.style.top='auto';b.style.left='24px';b.style.bottom='22px'};z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up)}
  {const hold=(el,fn,off)=>{let pid=null;el.addEventListener('pointerdown',e=>{if(pid!=null)return;pid=e.pointerId;el.setPointerCapture(pid);el.classList.add('pr');fn();e.preventDefault()});const up=e=>{if(e.pointerId!==pid)return;pid=null;el.classList.remove('pr');off&&off()};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)};
-  hold($('raA'),()=>{I.atk=1},()=>{I.atk=0});hold($('raS1'),()=>{I.s1=1});hold($('raS2'),()=>{I.s2=1});if($('raS3'))hold($('raS3'),()=>{I.s3=1})}
- if(!RAK.on){RAK.on=1;const kd={};const map=()=>{const I=V.RA.in;I.mx=(kd.KeyD||kd.ArrowRight?1:0)-(kd.KeyA||kd.ArrowLeft?1:0);I.mz=(kd.KeyS||kd.ArrowDown?1:0)-(kd.KeyW||kd.ArrowUp?1:0);const l=Math.hypot(I.mx,I.mz);if(l>1){I.mx/=l;I.mz/=l}I.atk=kd.Space||kd.KeyJ?1:0};
+  hold($('raA'),()=>{I.atk=1},()=>{I.atk=0});hold($('raS1'),()=>{I.s1=1});hold($('raS2'),()=>{I.s2=1})}
+ {const L=$('raCam'),ps=new Map();let pd=0;L.addEventListener('pointerdown',e=>{ps.set(e.pointerId,[e.clientX,e.clientY]);L.setPointerCapture(e.pointerId);if(ps.size==2){const v=[...ps.values()];pd=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])}e.preventDefault()});
+  L.addEventListener('pointermove',e=>{const o=ps.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];o[0]=e.clientX;o[1]=e.clientY;if(ps.size==1)V.RA.camDrag(dx,dy);else if(ps.size==2){const v=[...ps.values()],d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);V.RA.camZoom((pd-d)*.05);pd=d}});
+  const up=e=>{ps.delete(e.pointerId);pd=0};L.addEventListener('pointerup',up);L.addEventListener('pointercancel',up);
+  const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{fn();e.preventDefault();e.stopPropagation()});tap('raZi',()=>V.RA.camZoom(-3));tap('raZo',()=>V.RA.camZoom(3));tap('raRc',()=>V.RA.camReset())}
+ if(!RAK.on){RAK.on=1;const kd={};const map=()=>{const I=V.RA.in;I.jx=(kd.KeyD||kd.ArrowRight?1:0)-(kd.KeyA||kd.ArrowLeft?1:0);I.jy=(kd.KeyS||kd.ArrowDown?1:0)-(kd.KeyW||kd.ArrowUp?1:0);const l=Math.hypot(I.jx,I.jy);if(l>1){I.jx/=l;I.jy/=l}I.atk=kd.Space||kd.KeyJ?1:0};
   addEventListener('keydown',e=>{if(!V.RA.on||V.mode!='raid')return;if(!kd[e.code]){kd[e.code]=1;if(e.code=='KeyK')V.RA.in.s1=1;if(e.code=='KeyL')V.RA.in.s2=1;if(e.code=='KeyI')V.RA.in.s3=1}map();if(/^(Space|Arrow)/.test(e.code))e.preventDefault()});addEventListener('keyup',e=>{kd[e.code]=0;if(V.RA.on&&V.mode=='raid')map()})}
  if(net){clearInterval(RM.iv);let last='',lt=0;RM.iv=setInterval(()=>{const q=V.RA.in,f=q.s1|q.s2|q.s3,s=[+q.mx.toFixed(2),+q.mz.toFixed(2),q.atk].join();const now=Date.now();if(f||s!==last||now-lt>150){last=s;lt=now;CR_SOCKET.emit('raid:in',{mx:q.mx,mz:q.mz,atk:q.atk,s1:q.s1,s2:q.s2,s3:q.s3});q.s1=q.s2=q.s3=0}},50)}}
 function raEnd(R,me){if(RAR)return;RAR=true;const win=R.over=='win',df=R.diff,D=RDD[df],mine=rdProg(),adv=df==mine;let coins=0,med=0,xp=win?60:10;
