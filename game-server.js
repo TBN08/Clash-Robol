@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const { loadEngine } = require('./engine');
-const RULES = 'cr-v116';
+const RULES = 'cr-v117';
 const dgx = p => (p && p.sy && p.sy.diamond) ? 3 : 0;
 const AS_LIST = ['', 'snow', 'pirate', 'sakura', 'galaxy', 'volcano'];
 const SIZE = { pvp1: 2, coop: 2, ffa8: 8 };
@@ -140,12 +140,11 @@ function createGameServer(io, opt = {}) {
     const b = R.boss;
     return {
       t: q2(R.t), over: R.over, tl: R.tl, dm: Math.round(R.dmgTotal),
-      ps: R.ps.map(p => ({ x: q2(p.x), z: q2(p.z), face: q2(p.face), hp: Math.round(p.hp), mh: Math.round(p.mh), dead: p.dead ? 1 : 0, resp: q2(p.resp), cd: p.cd.map(q2), act: p.act.map(q2), sh: Math.round(p.sh), air: p.air ? 1 : 0, cast: q2(p.cast), vx: q2(p.vx), vz: q2(p.vz), dd: Math.round(p.dmgDone), fx: p.fx })),
+      ps: R.ps.map(p => ({ x: q2(p.x), z: q2(p.z), face: q2(p.face), hp: Math.round(p.hp), mh: Math.round(p.mh), dead: p.dead ? 1 : 0, resp: q2(p.resp), cd: p.cd.map(q2), act: p.act.map(q2), sh: Math.round(p.sh), air: p.air ? 1 : 0, cast: q2(p.cast), vx: q2(p.vx), vz: q2(p.vz), dd: Math.round(p.dmgDone), fx: Object.fromEntries(Object.entries(p.fx).map(([k, v]) => [k, q2(v)])) })),
       b: { x: q2(b.x), z: q2(b.z), face: q2(b.face), hp: Math.round(b.hp), mh: b.mh, phase: b.phase, stun: q2(b.stun), walk: b.walk ? 1 : 0, dead: b.dead ? 1 : 0, deadT: q2(b.deadT), spin: q2(b.spin), cast: b.cast ? { k: b.cast.k, t: q2(b.cast.t), T: q2(b.cast.T) } : null },
       pr: R.proj.map(q => ({ id: q.id, x: q2(q.x), z: q2(q.z), dx: q2(q.dx), dz: q2(q.dz), sp: q.sp, k: q.k, w: q.w, o: q.own.id, hm: q.hm })),
       tl2: R.tel.map(q => ({ id: q.id, k: q.k, x: q2(q.x), z: q2(q.z), r: q.r, dx: q.dx && q2(q.dx), dz: q.dz && q2(q.dz), w: q.w, len: q.len, t: q2(q.t), T: q2(q.T), name: q.name })),
-      mn: R.mn.map(m => ({ id: m.id, x: q2(m.x), z: q2(m.z), face: q2(m.face), hp: Math.round(m.hp), mh: m.mh, r: m.r, dead: m.dead ? 1 : 0, wind: q2(m.wind) })),
-      ev: R.ev.splice(0)
+      mn: R.mn.map(m => ({ id: m.id, x: q2(m.x), z: q2(m.z), face: q2(m.face), hp: Math.round(m.hp), mh: m.mh, r: m.r, dead: m.dead ? 1 : 0, wind: q2(m.wind) }))
     };
   }
   function raidFight(r) {
@@ -157,22 +156,27 @@ function createGameServer(io, opt = {}) {
     r.m.forEach(x => { x.inp = {}; });
     raidHumans(r).forEach(x => x.sock.emit('raid:go', { team: r.m.map((y, i) => ({ mi: y.mi, name: y.name, bot: !!y.bot, lv: r.R.ps[i].lv })), me: r.m.indexOf(x), diff, seed }));
     raidState(r);
-    r.acc = 0; r.last = Date.now(); r.iv = setInterval(() => raidTick(r), 25);
+    r.acc = 0; r.last = Date.now(); r.iv = setInterval(() => raidTick(r), 16);
   }
+  const R2ev = r => r.R.ev.splice(0);
   function raidTick(r) {
     const now = Date.now();
     r.acc = Math.min(300, (r.acc || 0) + (now - (r.last || now))); r.last = now;
     let n = 0, fin = false;
-    while (r.acc >= 50 && n < 6 && !fin) { r.acc -= 50; n++; fin = raidStep1(r); }
+    while (r.acc >= 33.3 && n < 9 && !fin) { r.acc -= 33.3; n++; fin = raidStep1(r); }
     if (!n) return;
-    const s = raidSnap(r); raidHumans(r).forEach(x => x.sock.emit('raid:snap', s));
+    const s = raidSnap(r), ev = R2ev(r); raidHumans(r).forEach(x => {
+      if (ev.length) x.sock.emit('raid:ev', ev);
+      (fin || r.R.over ? x.sock : x.sock.volatile || x.sock).emit('raid:snap', s); // volatile: paket lama dibuang bila jaringan tersendat
+    });
     if (fin) raidEnd(r);
   }
   function raidStep1(r) {
-    const R = r.R, dt = 0.05;
+    const R = r.R, dt = 0.0333;
     const inps = r.m.map((x, i) => {
       if (x.bot) return RD.rdBot(R, R.ps[i], dt);
       const o = x.inp || {}, v = { mx: o.mx || 0, mz: o.mz || 0, atk: o.atk ? 1 : 0, s1: o.s1 ? 1 : 0, s2: o.s2 ? 1 : 0, s3: o.s3 ? 1 : 0 };
+      if (typeof o.yaw === 'number') v.yaw = o.yaw;
       o.s1 = o.s2 = o.s3 = 0; return v;
     });
     RD.rdStep(R, dt, inps); r.tn++;
@@ -592,11 +596,13 @@ function createGameServer(io, opt = {}) {
       const r = socket.data.raid; if (!r || r.phase !== 'fight' || !d) return;
       const x = r.m.find(y => y.sock === socket); if (!x) return;
       const n = v => (typeof v === 'number' && isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
+      if (typeof d.yaw === 'number' && isFinite(d.yaw)) x.inp.yaw = d.yaw;
       x.inp.mx = n(d.mx); x.inp.mz = n(d.mz); x.inp.atk = d.atk ? 1 : 0;
       if (d.s1) x.inp.s1 = 1; if (d.s2) x.inp.s2 = 1; if (d.s3) x.inp.s3 = 1;
     });
     socket.on('raid:c', d => { const r = socket.data.raid, x = r && r.m.find(y => y.sock === socket); if (x && d && int(d.c, 0, 10)) x.c = Math.min(9, d.c); });
     socket.on('raid:leave', () => leaveRaid(socket));
+    socket.on('raid:ping', cb => { if (typeof cb === 'function') cb(); });
     socket.on('hello', d => {
       const u = users.get(socket.data.uid); if (!u || !d) return;
       u.name = cleanName(d.name) || u.name;
