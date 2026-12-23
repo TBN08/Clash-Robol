@@ -508,7 +508,7 @@ R.push({n:'Xulax',ro:'mage',ra:2,c:3,d:23,h:86,r:2,zn:1,pa:'Tiap serangan mening
 {n:'Ventorus',e:'🐲',ro:'fighter',ra:5,ai:10,d:15,di:14,h:200,hi:200,r:2,vt:1,pa:'Tim kill robol +3% energi, kill Mecha +5%, setiap robol/Mecha tim terkena damage +1%. Energi 100% → berubah jadi naga (cooldown serang −40%, damage diterima −30%). Energi 200% → naga teleport & menghantam robol/Mecha terdekat (dmg +300%, area 5×5), lalu kembali & energi 0%. Energi bertahan sampai akhir pertandingan',k:'#e01830',fx:['s','🔥','#f64']}];
 R.forEach(r=>{r.c=[2,2,4,5,3,6,7][r.ra]});
 /*RAID-LOGIC*/
-const RDV='raid-8';
+const RDV='raid-9';
 const RDD=[
  {n:'Easy',hp:50000,coin:200,med:0,ph:1,col:'#6fdc7a'},{n:'Normal',hp:100000,coin:400,med:0,ph:1,col:'#7fd0ff'},
  {n:'Medium',hp:150000,coin:600,med:0,ph:2,col:'#ffd24a'},{n:'Hard',hp:200000,coin:800,med:0,ph:2,col:'#ffa040'},
@@ -522,20 +522,20 @@ const RDC={mult:25,arena:22,pr:.7,spd:5.4,acc:12,limit:420,
   list:[['basic','smash'],['blast','summon','leap'],['area'],['meteor','dozer'],['thunder','spin','beam8']]},
  dash:{k:'dash',n:'Dash',dur:.5,cd:5,sp:22},
  sk:{
-  FireFox:{s1:{k:'dash',n:'Dash + Shield',dur:.3,cd:7,sp:19,shield:5,sh:.35},s2:{k:'volley',n:'Rocket Barrage',dur:1.3,cd:10,cnt:10,gap:.12,dm:.14,sp:30,life:1.3,pk:'missile'}},
+  FireFox:{s1:{k:'dash',n:'Dash + Shield',dur:.3,cd:7,sp:19,shield:5,sh:.35},s2:{k:'volley',n:'Rocket Barrage',dur:3,cd:10,cnt:10,gap:.3,dm:1,sp:45,life:.9,pk:'missile'}},
   Arthur:{s1:'dash',s2:{k:'dslash',n:'Slash Dash',dur:.75,cd:9,sp:11,dm:.75,hits:3,r:4.8},ba:{dm:.45,sp:20,w:1.5,life:.4},pa:{every:8,stun:1.75,t:'Setiap serangan ke-8: stun target 1,75 dtk'}},
   Skylark:{s1:{k:'speed',n:'Movement Speed',dur:5,cd:12,mul:1.6},s2:{k:'heal',n:'Team Heal 20%',dur:1.5,cd:15,pct:.2,rad:8}},
-  Hotsteal:{s1:{k:'charge',n:'Bulldozer Stun',dur:1.5,cd:8,sp:9,dm:3.5,hit:.5,stun:1.2},s2:{k:'proj',n:'Heat Orb',dur:.8,cd:9,dm:6,sp:17,ex:6,burn:{t:4,dps:.8},pk:'heat'}},
-  Kuma:{s1:{k:'jump',n:'High Jump',dur:1.8,cd:7,vy:21},s2:{k:'tank',n:'Tank Mode (jarak jauh)',dur:6,cd:16,after:1,dr:.3,dmg:2,far:26}},
-  Andromeda:{s1:{k:'fly',n:'Flight',dur:5,cd:14,mul:1.15},s2:{k:'proj',n:'Spear',dur:1,cd:10,dm:5,sp:18,stun:1.5,pk:'spear'}},
+  Hotsteal:{s1:{k:'charge',n:'Bulldozer Stun',dur:1.5,cd:8,sp:9,dm:3.5,hit:.5,stun:1.2},s2:{k:'proj',n:'Heat Orb',dur:.8,cd:9,dm:12,sp:22,life:1.25,ex:6,burn:{t:4,dps:.8},pk:'heat'}},
+  Kuma:{s1:{k:'jump',n:'High Jump',dur:1.8,cd:7,vy:21},s2:{k:'tank',n:'Tank Mode (jarak jauh)',dur:6,cd:16,after:1,dr:.3,dmg:4,far:26}},
+  Andromeda:{s1:{k:'fly',n:'Flight',dur:8,cd:14,mul:1.15},s2:{k:'proj',n:'Spear',dur:1,cd:10,dm:5,sp:26,life:1.05,stun:1.5,pk:'spear'}},
   Michael:{s1:{k:'jump',n:'Jump',dur:1.3,cd:7,vy:16},s2:{k:'fan',n:'Dagger Fan',dur:.8,cd:8,cnt:10,ang:56,dm:.5,sp:25,life:.75,pk:'dagger'}},
   Lioz:{s1:{k:'dash',n:'Shadow Step',dur:.3,cd:8,sp:18,van:3},s2:{k:'fan',n:'Shuriken',dur:.8,cd:7,cnt:3,ang:34,dm:.5,sp:21,life:.85,pk:'shuriken'}},
-  Foks:{s1:{k:'plane',n:'Airplane Mode',dur:6,cd:15,mul:1.8},s2:{k:'multi',n:'Missile Swarm',dur:1,cd:10,cnt:4,dm:.35,sp:15,hm:1,pk:'missile'}},
-  Ventorus:{s1:{k:'dash',n:'Dash',dur:.3,cd:6,sp:19},s2:{k:'dragon',n:'Dragon Mode',dur:8,cd:20,after:1,dr:.2,atk:{rng:16,iv:.6}},s3:{k:'proj',n:'Dragon Fireball',dur:.8,cd:4,dm:7,sp:20,ex:6,burn:{t:3,dps:.6},pk:'heat',need:'dragon'}}}};
+  Foks:{s1:{k:'plane',n:'Airplane Mode',dur:8,cd:15,mul:1.8},s2:{k:'multi',n:'Missile Swarm',dur:1,cd:10,cnt:6,dm:.525,sp:15,hm:1,pk:'missile'}},
+  Ventorus:{s1:{k:'dash',n:'Dash',dur:.3,cd:6,sp:19},s2:{k:'dragon',n:'Dragon Mode',dur:8,cd:20,after:1,dr:.2,atk:{rng:16,iv:.6}},s3:{k:'proj',n:'Dragon Fireball',dur:.8,cd:4,dm:14,sp:24,life:1.15,ex:6,burn:{t:3,dps:.6},pk:'heat',need:'dragon'}}}};
 /* basic attack: rng = jarak, punch = pukulan area di depan bidikan */
-const RDBA={FireFox:{rng:38,sp:48,k:'basic'},Foks:{rng:38,sp:46,k:'basic'},
- Skylark:{rng:27,sp:36,k:'basic'},Andromeda:{rng:27,sp:36,k:'basic'},
- Arthur:{rng:16,sp:28,k:'slash',w:1.5,r:1.3,pierce:1},Michael:{rng:16,sp:30,k:'dagger',r:.65},Lioz:{rng:16,sp:28,k:'shuriken',r:.7},
+const RDBA={FireFox:{rng:38,sp:62,k:'basic',iv:.08},Foks:{rng:38,sp:62,k:'basic',iv:.05},
+ Skylark:{rng:27,sp:36,k:'basic'},Andromeda:{rng:27,sp:48,k:'basic',iv:.2},
+ Arthur:{rng:16,sp:28,k:'slash',w:1.5,r:1.3,pierce:1,mark:1},Michael:{rng:16,sp:30,k:'dagger',r:.65},Lioz:{rng:16,sp:28,k:'shuriken',r:.7},
  Hotsteal:{punch:1,rng:5.5,off:2.6,rad:3,dm:1.6},Kuma:{punch:1,rng:5.5,off:2.6,rad:3,dm:1.6},Ventorus:{punch:1,rng:5.5,off:2.6,rad:3,dm:1.6}};
 const RDTANK={rng:27,sp:30,k:'shell',r:.7,ex:4.2};
 function rdBA(p){if(p.fx.tank>0)return RDTANK;if(p.fx.dragon>0&&p.sk.s2.atk)return{rng:p.sk.s2.atk.rng,sp:28,k:'heat',r:.7,iv:p.sk.s2.atk.iv};return RDBA[p.n]}
@@ -558,6 +558,13 @@ function rdFront(R,x,z,dx,dz,mc){let best=null,bd=1e9;rdFoes(R).forEach(e=>{if(R
 function rdBossHit(R,dm,p,stun,x,z){const b=R.boss;if(b.dead||R.over)return;b.hp=Math.max(0,b.hp-dm);R.dmgTotal+=dm;if(p)p.dmgDone+=dm;rdEv(R,{t:'bhit',v:dm,x:x==null?b.x:x,z:z==null?b.z:z});
  if(stun>0&&b.stunImm<=0){b.leap=null;b.y=0;b.stun=stun;b.stunImm=stun+RDC.boss.stunImm;b.cast=null;b.dzr=null;b.spin=0;R.tel=R.tel.filter(q=>q.own!=='boss');rdEv(R,{t:'bstun',x:b.x,z:b.z,d:stun})}
  if(b.hp<=0){b.dead=true;b.cast=null;b.spin=0;R.tel=[];R.mn.forEach(m=>{m.dead=true});R.over='win';rdEv(R,{t:'bdead',x:b.x,z:b.z})}}
+/* Mark Arthur: 5 Mark = stun 1,5 dtk (menunggu kalau target sedang kebal stun) */
+const RDMARK={n:5,stun:1.5};
+function rdMark(R,e,p){if(e.dead||R.over||R.duel&&(p.team==e.team||e.fx.inv>0||dlRoom(e.x,e.z)==e.team))return;e.mk=Math.min(RDMARK.n,(e.mk|0)+1);rdEv(R,{t:'mark',x:e.x,z:e.z,y:rdEY(e),n:e.mk});
+ if(e.mk<RDMARK.n)return;const d=RDMARK.stun;
+ if(R.duel){if(e.stunImm>0)return;e.fx.stun=d;e.stunImm=d+2;e.vol=null;e.fx.dash=0;e.fx.charge=0;rdEv(R,{t:'bstun',x:e.x,z:e.z,d})}
+ else if(e===R.boss){if(e.stunImm>0)return;e.leap=null;e.y=0;e.stun=d;e.stunImm=d+RDC.boss.stunImm;e.cast=null;e.dzr=null;e.spin=0;R.tel=R.tel.filter(q=>q.own!=='boss');rdEv(R,{t:'bstun',x:e.x,z:e.z,d})}
+ else e.stun=d;e.mk=0}
 function rdFoeHit(R,e,dm,p,stun,x,z){if(R.duel)return dlHit(R,e,dm,p,stun);if(e===R.boss)return rdBossHit(R,dm,p,stun,x,z);if(e.dead||R.over)return;e.hp-=dm;if(p)p.dmgDone+=dm;rdEv(R,{t:'bhit',v:dm,x:x==null?e.x:x,z:z==null?e.z:z,m:1});if(e.hp<=0){e.dead=true;rdEv(R,{t:'mdead',x:e.x,z:e.z})}}
 function rdHurt(R,p,dm,ground,x,z){if(p.dead||R.over)return 0;if(p.fx.inv>0)return 0;if(ground&&p.air)return 0;let k=1;if(p.fx.tank>0)k*=1-(p.sk.s2.dr||.3);if(p.fx.dragon>0)k*=1-(p.sk.s2.dr||.2);let v=dm*k;
  if(p.sh>0){const a=Math.min(p.sh,v);p.sh-=a;v-=a;p.taken+=a;rdEv(R,{t:'shabs',id:p.id,x:p.x,z:p.z});if(v<=0)return 0}
@@ -577,7 +584,7 @@ function rdSkill(R,p,slot,inp){const c=slot==0?p.sk.s1:slot==1?p.sk.s2:p.sk.s3;i
   case 'fan':{p.face=Math.atan2(dir[0],dir[1]);const n=c.cnt,sp=(c.ang||40)*Math.PI/180,a0=Math.atan2(dir[0],dir[1]);for(let i=0;i<n;i++){const a=a0+(n>1?(i/(n-1)-.5)*sp:0),ex=Math.sin(a),ez=Math.cos(a);rdMk(R,p,p.x+ex*1,p.z+ez*1,ex,ez,c,{dm:dmBase*c.dm,r:.45,spin:c.pk=='shuriken'})}rdEv(R,{t:'shoot',id:p.id,x:p.x,z:p.z,dx:dir[0],dz:dir[1],mi:p.mi,k:c.pk,fan:1});p.cast=.3;break}
   case 'volley':{p.vol={c,left:c.cnt,t:0,n:0};p.face=Math.atan2(dir[0],dir[1]);break}
   case 'multi':{p.face=Math.atan2(dir[0],dir[1]);const foes=rdFoes(R).filter(e=>((e.x-p.x)*dir[0]+(e.z-p.z)*dir[1])/(rdD(p.x,p.z,e.x,e.z)||.01)>.6).sort((a,b)=>rdD(p.x,p.z,a.x,a.z)-rdD(p.x,p.z,b.x,b.z)),n=c.cnt,a0=Math.atan2(dir[0],dir[1]);
-   for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.55,ex=Math.sin(a),ez=Math.cos(a);rdMk(R,p,p.x+ex,p.z+ez,ex,ez,c,{dm:dmBase*c.dm,tg:foes.length?foes[i%foes.length]:null,r:.6,life:2.6})}
+   for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.36,ex=Math.sin(a),ez=Math.cos(a);rdMk(R,p,p.x+ex,p.z+ez,ex,ez,c,{dm:dmBase*c.dm,tg:foes.length?foes[i%foes.length]:null,r:.6,life:2.6})}
    rdEv(R,{t:'shoot',id:p.id,x:p.x,z:p.z,dx:dir[0],dz:dir[1],mi:p.mi,k:'missile',fan:1});p.cast=.3;break}
   case 'dslash':{const d=mvd||dir;f.dash=c.dur;f.dashX=d[0]*c.sp;f.dashZ=d[1]*c.sp;f.inv=Math.max(f.inv,c.dur);f.ds=c.dur;f.dsN=0;p.face=Math.atan2(d[0],d[1]);break}
   case 'speed':f.speed=c.dur;f.mul=c.mul;break;
@@ -590,12 +597,12 @@ function rdSkill(R,p,slot,inp){const c=slot==0?p.sk.s1:slot==1?p.sk.s2:p.sk.s3;i
   case 'dragon':f.dragon=c.dur;p.air=true;rdEv(R,{t:'morph',id:p.id,k:'dragon',x:p.x,z:p.z});break}
  if(c.k=='fly'||c.k=='plane')rdEv(R,{t:'morph',id:p.id,k:c.k,x:p.x,z:p.z});
  return true}
-function rdAttack(R,p,inp){const dir=[Math.sin(p.face),Math.cos(p.face)],B=rdBA(p),cp=Math.cos(p.pitch),sy=Math.sin(p.pitch);p.atkCd=B.iv||p.iv;p.cast=.2;p.atkN++;
+function rdAttack(R,p,inp){const dir=[Math.sin(p.face),Math.cos(p.face)],B=rdBA(p),cp=Math.cos(p.pitch),sy=Math.sin(p.pitch);p.atkCd=Math.max(p.atkCd||0,-.034)+(B.iv||p.iv);p.cast=.2;p.atkN++;
  const tk=p.fx.tank>0,dm=p.d*(tk?(p.sk.s2.dmg||2):1)*(B.dm||1),pa=p.sk.pa,pst=pa&&p.atkN%pa.every==0?pa.stun:0,my=p.y+1.4;
  if(B.punch){const cx=p.x+dir[0]*cp*B.off,cz=p.z+dir[1]*cp*B.off,cy=my+sy*B.off;
   rdEv(R,{t:'punch',id:p.id,x:cx,y:cy,z:cz,r:B.rad,mi:p.mi});
   rdFoes(R).forEach(e=>{if(rdD(cx,cz,e.x,e.z)<=B.rad+e.r&&rdVert(cy,B.rad,e)&&(!R.duel||dlSight(p.x,p.z,e.x,e.z,Math.max(my,rdEY(e)+1.4))))rdFoeHit(R,e,dm,p,e===R.boss||R.duel?pst:0,e.x,e.z)});return}
- const o={ba:1,dm,stun:pst,r:B.r||.5,pierce:!!B.pierce,ex:B.ex||0,w:B.w||0};
+ const o={ba:1,mk:B.mark||0,dm,stun:pst,r:B.r||.5,pierce:!!B.pierce,ex:B.ex||0,w:B.w||0};
  rdMk(R,p,p.x+dir[0]*cp*.9,p.z+dir[1]*cp*.9,dir[0],dir[1],{sp:B.sp,life:B.rng/B.sp,pk:B.k},o);rdEv(R,{t:'shoot',id:p.id,x:p.x,y:p.y,z:p.z,dx:dir[0]*cp,dz:dir[1]*cp,mi:p.mi,k:B.k,ba:1})}
 function rdPlayerStep(R,p,dt,inp){inp=inp||{};const f=p.fx;
  if(p.dead){p.vx=p.vz=0;if(R.duel){if(!R.over){p.resp-=dt;if(p.resp<=0)dlSpawn(R,p,true)}return}if(!R.over&&R.ps.some(q=>!q.dead)){p.resp-=dt;if(p.resp<=0){const a=R.ps.find(q=>!q.dead);p.dead=false;p.hp=p.mh;p.resp=0;p.x=a.x+1.5;p.z=Math.min(RDC.arena-2,a.z+1.5);p.y=0;p.vy=0;f.inv=2.5;f.stun=0;rdEv(R,{t:'respawn',id:p.id,x:p.x,z:p.z})}}return}
@@ -636,7 +643,7 @@ function rdProj(R,dt){for(const q of R.proj){if(q.dead)continue;if(R.duel)R.act=
   if(q.hm){let tg=q.tg;if(!tg||tg.dead)tg=q.tg=rdFront(R,q.x,q.z,q.dx,q.dz,.6);if(tg){const tx=tg.x-q.x,tz=tg.z-q.z,ty=rdEY(tg)+1.3-q.y,l=Math.hypot(tx,tz,ty)||1,k=Math.min(1,dt*6);q.dx+=(tx/l-q.dx)*k;q.dz+=(tz/l-q.dz)*k;q.dy+=(ty/l-q.dy)*k;const m=Math.hypot(q.dx,q.dz,q.dy)||1;q.dx/=m;q.dz/=m;q.dy/=m}}
   q.life-=dt;const n=Math.max(1,Math.ceil(q.sp*dt/.7)),h=dt/n;
   for(let i=0;i<n&&!q.dead;i++){q.x+=q.dx*q.sp*h;q.z+=q.dz*q.sp*h;q.y+=q.dy*q.sp*h;
-   for(const e of rdFoes(R)){if(q.dead)break;if(q.hs.indexOf(e)>=0)continue;if(rdD(q.x,q.z,e.x,e.z)<=e.r+q.r&&rdVert(q.y,q.r,e)){q.hs.push(e);if(q.ex){rdExplode(R,q,q.x,q.z);q.dead=true}else{rdFoeHit(R,e,q.dm,q.own,e===R.boss||R.duel?q.stun:0,q.x,q.z);rdEv(R,{t:'pimpact',x:q.x,y:q.y,z:q.z,k:q.k});if(!q.pierce)q.dead=true}}}
+   for(const e of rdFoes(R)){if(q.dead)break;if(q.hs.indexOf(e)>=0)continue;if(rdD(q.x,q.z,e.x,e.z)<=e.r+q.r&&rdVert(q.y,q.r,e)){q.hs.push(e);if(q.ex){rdExplode(R,q,q.x,q.z);q.dead=true}else{rdFoeHit(R,e,q.dm,q.own,e===R.boss||R.duel?q.stun:0,q.x,q.z);rdEv(R,{t:'pimpact',x:q.x,y:q.y,z:q.z,k:q.k});if(q.mk)rdMark(R,e,q.own);if(!q.pierce)q.dead=true}}}
    if(q.dead)break;
    const wall=R.duel&&(dlBlocked(q.x,q.z,q.r*.3,q.y)||Math.abs(q.x)>DL.hw||Math.abs(q.z)>DL.hd||dlRoom(q.x,q.z)>=0&&dlRoom(q.x,q.z)!=q.own.team);
    if(wall||q.y<=0){q.dead=true;if(q.y<0)q.y=0;if(q.ex)rdExplode(R,q,q.x,q.z);else rdEv(R,{t:'pimpact',x:q.x,y:q.y,z:q.z,k:q.k})}}
@@ -724,12 +731,11 @@ function rdStep(R,dt,inps){if(R.duel)return dlStep(R,dt,inps);if(R.over&&R.boss.
 /*END-RAID-LOGIC*/
 /*DUEL-LOGIC*/
 /* Duel Mecha 5v5: tim biru (0) vs tim merah (1). Arena persegi, x = kiri-kanan, z = atas-bawah. */
-const DL={hw:52,hd:32,kills:50,limit:600,resp:3,dmu:25,reward:400,spd:6.8,jump:13.5,grav:24,room:{x:43,z:10.5},
+const DL={hw:74,hd:45,kills:50,limit:600,resp:3,botDm:.6,dmu:25,reward:400,spd:7.6,jump:13.5,grav:24,room:{x:65,z:10.5},
  /* h = tinggi: rumah (3) bisa dinaiki dengan lompat, tembok (4,6) hanya bisa dilewati dengan terbang / lompat dari atap */
  box:(()=>{const a=[],add=(x,z,hw,hd,h,t)=>a.push({x,z,hw,hd,h,t});
-  [-1,1].forEach(s=>{add(s*32,0,3,3.5,3,'house');add(0,s*22,5,3,3,'house');add(0,s*8,3.5,.8,4.6,'wall');
-   [-1,1].forEach(u=>{add(s*17,u*14,3.5,3.5,3,'house');add(s*24,u*7,4,.8,4.6,'wall');add(s*28,u*23,.8,5,4.6,'wall');add(s*10,u*27,4,.8,4.6,'wall');add(s*39,u*18,.8,5,4.6,'wall');add(s*47.5,u*11,4.5,.5,6,'room')});
-   add(s*9,0,.8,4,4.6,'wall')});return a})()};
+  [-1,1].forEach(s=>{add(s*46,0,3,3.5,3,'house');add(0,s*31,5,3,3,'house');add(0,s*11,3.5,.8,4.6,'wall');add(s*13,0,.8,5,4.6,'wall');
+   [-1,1].forEach(u=>{add(s*24,u*20,3.5,3.5,3,'house');add(s*52,u*30,3.5,3.5,3,'house');add(s*34,u*10,5,.8,4.6,'wall');add(s*40,u*33,.8,6,4.6,'wall');add(s*14,u*38,5,.8,4.6,'wall');add(s*56,u*18,.8,6,4.6,'wall');add(s*69.5,u*11,4.5,.5,6,'room')})});return a})()};
 /* kamar respawn: -1 = bukan, 0 = milik tim biru, 1 = milik tim merah */
 function dlRoom(x,z){return Math.abs(z)<DL.room.z&&Math.abs(x)>DL.room.x?(x<0?0:1):-1}
 function dlBlocked(x,z,r,y){return DL.box.some(b=>(y==null||b.h>y)&&Math.abs(x-b.x)<b.hw+r&&Math.abs(z-b.z)<b.hd+r)}
@@ -739,14 +745,14 @@ function dlClamp(p){const r=RDC.pr;for(const b of DL.box){if(p.y>=b.h-.5)continu
  /* kamar respawn lawan tidak bisa dimasuki (termasuk lewat udara) */
  {const sg=p.team?1:-1,ex=p.x*sg,X=DL.room.x-r,Z=DL.room.z+r;if(ex<-X&&Math.abs(p.z)<Z){if(-X-ex<Z-Math.abs(p.z))p.x=-X*sg;else p.z=p.z<0?-Z:Z}}
  p.x=Math.max(-DL.hw+r,Math.min(DL.hw-r,p.x));p.z=Math.max(-DL.hd+r,Math.min(DL.hd-r,p.z))}
-function dlHome(p){return{x:p.team?48:-48,z:(p.id%5-2)*3}}
-function dlSpawn(R,p,re){const h=dlHome(p);p.x=h.x;p.z=h.z;p.y=0;p.vy=0;p.pitch=0;p.jcd=0;p.face=p.team?-Math.PI/2:Math.PI/2;p.dead=false;p.hp=p.mh;p.resp=0;p.vx=p.vz=0;p.brn=null;p.vol=null;p.sh=0;p.shT=0;p.air=false;p.hitBy={};
+function dlHome(p){return{x:p.team?DL.hw-4:4-DL.hw,z:(p.id%5-2)*3}}
+function dlSpawn(R,p,re){const h=dlHome(p);p.x=h.x;p.z=h.z;p.y=0;p.vy=0;p.pitch=0;p.jcd=0;p.face=p.team?-Math.PI/2:Math.PI/2;p.dead=false;p.hp=p.mh;p.resp=0;p.vx=p.vz=0;p.brn=null;p.vol=null;p.sh=0;p.shT=0;p.air=false;p.hitBy={};p.mk=0;
  for(const k in p.fx)if(k!='mul'&&typeof p.fx[k]=='number')p.fx[k]=0;p.fx.mul=1;p.fx.inv=2;if(re)rdEv(R,{t:'respawn',id:p.id,x:p.x,z:p.z})}
 function dlNew(MC,opt){const R={duel:1,t:0,over:null,win:null,score:[0,0],ev:[],proj:[],tel:[],mn:[],rng:rdRng(opt.seed||1234),ps:[],tl:opt.limit||DL.limit,dmgTotal:0,tid:0,pid:0,mid:0,diff:0,act:null,
   boss:{dead:true,x:0,z:0,r:0,face:0,hp:0,mh:1,phase:1,spin:0,deadT:0,stun:0}};
  for(let i=0;i<10;i++){const p=rdPlayer(MC,opt.team[i],0,0,i,opt.lvs&&opt.lvs[i],DL.dmu);p.team=i<5?0:1;p.r=.8;p.stunImm=0;R.ps.push(p);dlSpawn(R,p)}
  return R}
-function dlHit(R,e,dm,p,stun){if(e.dead||R.over||p&&p.team==e.team||e.fx.inv>0||dlRoom(e.x,e.z)==e.team)return;const before=e.hp+e.sh;if(p){R.act=p;e.hitBy[p.id]=R.t}const v=rdHurt(R,e,dm,false)||0;if(p)p.dmgDone+=Math.min(before,dm);
+function dlHit(R,e,dm,p,stun){if(e.dead||R.over||p&&p.team==e.team||e.fx.inv>0||dlRoom(e.x,e.z)==e.team)return;if(p&&p.bt&&!e.bt)dm*=DL.botDm;const before=e.hp+e.sh;if(p){R.act=p;e.hitBy[p.id]=R.t}const v=rdHurt(R,e,dm,false)||0;if(p)p.dmgDone+=Math.min(before,dm);
  if(stun>0&&!e.dead&&e.stunImm<=0){e.fx.stun=stun;e.stunImm=stun+2;e.vol=null;e.fx.dash=0;e.fx.charge=0;rdEv(R,{t:'bstun',x:e.x,z:e.z,d:stun})}return v}
 function dlDie(R,p){p.dead=true;p.hp=0;p.resp=DL.resp;p.vol=null;p.brn=null;p.deaths++;const k=R.act&&R.act.team!=p.team?R.act:null;if(k)k.kills++;
  /* assist: lawan lain yang ikut melukai dalam 10 detik terakhir */
@@ -774,31 +780,34 @@ function dlPath(team,x,z,tx,tz){const g=dlGrid(team),c=DLN.c,nx=DL.hw*2/c,nz=DL.
  for(let h=0;h<Q.length&&!found;h++){const u=Q[h],ux=u%nx,uz=(u/nx)|0;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const vx=ux+dx,vz=uz+dz;if(vx<0||vz<0||vx>=nx||vz>=nz)continue;const v=vz*nx+vx;if(par[v]>=0||g[v]&&v!=e||dx&&dz&&(g[uz*nx+vx]||g[vz*nx+ux]))continue;par[v]=u;Q.push(v);const d=Math.abs(vx-e%nx)+Math.abs(vz-((e/nx)|0));if(d<nd){nd=d;near=v}if(v==e){found=true;break}}}
  const P=[];for(let u=found?e:near;u!=s;u=par[u])P.push({x:-DL.hw+(u%nx+.5)*c,z:-DL.hd+(((u/nx)|0)+.5)*c});return P.reverse()}
 function dlBot(R,p,dt){const inp={mx:0,mz:0,atk:0,s1:0,s2:0,s3:0,jump:0};if(p.dead||R.over)return inp;R.act=p;
- const B=p.bt||(p.bt={sd:R.rng()<.5?1:-1,sw:0,th:R.rng()*.3,ex:0,ey:0,px:p.x,pz:p.z,stuck:0,path:null,pt:0,hp:p.hp,hurt:0,lane:((p.id%5)-2)*9,tg:-1});
- B.sw-=dt;if(B.sw<=0){B.sw=.35+R.rng()*.7;B.sd=-B.sd;B.ex=(R.rng()-.5)*.05;B.ey=(R.rng()-.5)*.04}B.th-=dt;B.pt-=dt;
+ const B=p.bt||(p.bt={sd:R.rng()<.5?1:-1,sw:0,th:R.rng()*.3,ex:0,ey:0,px:p.x,pz:p.z,stuck:0,path:null,pt:0,hp:p.hp,hurt:0,lane:((p.id%5)-2)*13,tg:-1,react:0,burst:1,rest:0,dodge:0});
+ B.sw-=dt;if(B.sw<=0){B.sw=.6+R.rng()*.9;B.sd=-B.sd;B.ex=(R.rng()-.5)*.22;B.ey=(R.rng()-.5)*.14;B.dodge=R.rng()<.25}B.th-=dt;B.pt-=dt;
  if(p.hp<B.hp-1)B.hurt=1.2;B.hp=p.hp;if(B.hurt>0)B.hurt-=dt;
  const BA=rdBA(p),hp=p.hp/p.mh,safe=dlRoom(p.x,p.z)==p.team;
  /* target: yang dekat, sekarat, terlihat, dan sedang dikeroyok teman */
  let t=null,best=1e9,see=false;for(const e of rdFoes(R)){if(e.fx.van>0||dlRoom(e.x,e.z)==e.team)continue;const v=dlSight(p.x,p.z,e.x,e.z,Math.max(p.y,e.y)+1.4);
-  let s=rdD(p.x,p.z,e.x,e.z)+e.hp/e.mh*14+(v?0:14)+(e.id==B.tg?-3:0);R.ps.forEach(q=>{if(q!==p&&q.team==p.team&&!q.dead&&q.bt&&q.bt.tg==e.id)s-=2.5});if(s<best){best=s;t=e;see=v}}
+  let s=rdD(p.x,p.z,e.x,e.z)+e.hp/e.mh*14+(v?0:14)+(e.id==B.tg?-3:0);R.ps.forEach(q=>{if(q!==p&&q.team==p.team&&!q.dead&&q.bt&&q.bt.tg==e.id)s-=.5});if(s<best){best=s;t=e;see=v}}
+ if(t&&t.id!=B.tg)B.react=.45+R.rng()*.4;if(B.react>0)B.react-=dt;
+ /* tembak bergantian: menembak sebentar lalu berhenti */
+ if(B.burst>0){B.burst-=dt;if(B.burst<=0)B.rest=.7+R.rng()*.9}else{B.rest-=dt;if(B.rest<=0)B.burst=.6+R.rng()*1}
  B.tg=t?t.id:-1;
  let gx=null,gz=null,mx=0,mz=0,direct=false;
- if(!t){gx=p.team?-30:30;gz=B.lane}
+ if(!t){gx=p.team?-43:43;gz=B.lane}
  else{const d=rdD(p.x,p.z,t.x,t.z)||.01,ux=(t.x-p.x)/d,uz=(t.z-p.z)/d,want=BA.punch?3:Math.min(17,BA.rng*.62);
   /* bidikan memimpin gerak target */
-  const lead=BA.punch?0:d/BA.sp,ax=t.x+t.vx*lead*.9,az=t.z+t.vz*lead*.9;
+  const lead=BA.punch?0:d/BA.sp,ax=t.x+t.vx*lead*.35,az=t.z+t.vz*lead*.35;
   inp.yaw=Math.atan2(ax-p.x,az-p.z)+B.ex;inp.pitch=Math.atan2(t.y+1.2-(p.y+1.4),Math.max(.6,rdD(p.x,p.z,ax,az)))+B.ey;
   const mate=R.ps.filter(q=>q!==p&&q.team==p.team&&!q.dead).sort((a,b)=>rdD(a.x,a.z,p.x,p.z)-rdD(b.x,b.z,p.x,p.z))[0];
   if(hp<.22&&d<18&&t.hp/t.mh>hp){if(mate&&rdD(mate.x,mate.z,t.x,t.z)>d){gx=mate.x;gz=mate.z}else{const h=dlHome(p);gx=h.x;gz=h.z}}
   else if(!see||d>want+2){gx=t.x;gz=t.z}
   else{direct=true;const k=BA.punch?(d>2.6?1:0):(d<want-3?-1:0);mx=ux*k-uz*B.sd*(BA.punch&&d>5?.35:1);mz=uz*k+ux*B.sd*(BA.punch&&d>5?.35:1)}
-  const reach=BA.punch?BA.rng+.2:BA.rng*.9+.8,dv=Math.abs(t.y-p.y);if(see&&!safe&&Math.hypot(d,BA.punch?dv:0)<=reach)inp.atk=1;
+  const reach=BA.punch?BA.rng+.2:BA.rng*.9+.8,dv=Math.abs(t.y-p.y);if(see&&!safe&&B.react<=0&&B.burst>0&&Math.hypot(d,BA.punch?dv:0)<=reach)inp.atk=1;
   /* lompat: menghindar saat diserang, atau mengejar musuh yang di atas */
-  if(p.jcd<=0&&(B.hurt>0&&R.rng()<dt*1.6||t.y>p.y+1.5&&d<8&&R.rng()<dt*4))inp.jump=1;
-  if(B.th<=0&&!safe){const c1=p.sk.s1,c2=p.sk.s2,c3=p.sk.s3,fly=c=>c&&(c.k=='fly'||c.k=='plane'||c.k=='dragon');
-   if(c1&&p.cd[0]<=0&&(c1.shield&&(B.hurt>0||d>10&&d<20)||c1.k=='charge'&&d>3&&d<13&&see||c1.k=='dash'&&(B.hurt>0||BA.punch&&d>6&&d<18)||c1.k=='jump'&&(BA.punch&&d>5&&d<14||B.hurt>0&&hp<.5)||c1.k=='speed'&&(hp<.5||d>14)||fly(c1)&&d<30)){inp.s1=1;B.th=.3}
-   else if(c2&&p.cd[1]<=0){if(c2.k=='heal'){if(R.ps.some(q=>q.team==p.team&&!q.dead&&q.hp/q.mh<.7&&rdD(q.x,q.z,p.x,p.z)<=c2.rad)){inp.s2=1;B.th=.3}}else if(c2.k=='tank'||c2.k=='dragon'){if(d<22&&see){inp.s2=1;B.th=.3}}else if(see&&d<(c2.k=='dslash'?c2.r+1:c2.k=='fan'?15:c2.ex?22:18)){inp.s2=1;B.th=.3}}
-   if(c3&&p.cd[2]<=0&&p.fx.dragon>0&&see&&d<26){inp.s3=1;B.th=.3}}
+  if(p.jcd<=0&&(B.hurt>0&&R.rng()<dt*.5||t.y>p.y+1.5&&d<8&&R.rng()<dt*4))inp.jump=1;
+  if(B.th<=0&&!safe&&B.react<=0){const c1=p.sk.s1,c2=p.sk.s2,c3=p.sk.s3,fly=c=>c&&(c.k=='fly'||c.k=='plane'||c.k=='dragon');
+   if(c1&&p.cd[0]<=0&&(c1.shield&&(B.hurt>0||d>10&&d<20)||c1.k=='charge'&&d>3&&d<13&&see||c1.k=='dash'&&(B.hurt>0||BA.punch&&d>6&&d<18)||c1.k=='jump'&&(BA.punch&&d>5&&d<14||B.hurt>0&&hp<.5)||c1.k=='speed'&&(hp<.5||d>14)||fly(c1)&&d<30)){inp.s1=1;B.th=1.4+R.rng()*1.4}
+   else if(c2&&p.cd[1]<=0){if(c2.k=='heal'){if(R.ps.some(q=>q.team==p.team&&!q.dead&&q.hp/q.mh<.7&&rdD(q.x,q.z,p.x,p.z)<=c2.rad)){inp.s2=1;B.th=1.4+R.rng()*1.4}}else if(c2.k=='tank'||c2.k=='dragon'){if(d<22&&see){inp.s2=1;B.th=1.4+R.rng()*1.4}}else if(see&&d<(c2.k=='dslash'?c2.r+1:c2.k=='fan'?15:c2.ex?22:18)){inp.s2=1;B.th=1.4+R.rng()*1.4}}
+   if(c3&&p.cd[2]<=0&&p.fx.dragon>0&&see&&d<26){inp.s3=1;B.th=1.4+R.rng()*1.4}}
   /* mode terbang: naik di atas musuh lalu menembak */
   if(p.fx.fly>0||p.fx.dragon>0)inp.climb=p.y<Math.max(t.y+5,6)?1:p.y>Math.max(t.y+9,10)?-1:0}
  if(!direct&&gx!=null){if(p.fx.fly>0||p.fx.dragon>0){mx=gx-p.x;mz=gz-p.z}else{if(!B.path||B.pt<=0){B.pt=.45;B.path=dlPath(p.team,p.x,p.z,gx,gz)}
@@ -806,7 +815,7 @@ function dlBot(R,p,dt){const inp={mx:0,mz:0,atk:0,s1:0,s2:0,s3:0,jump:0};if(p.de
    let w=B.path[0];for(let i=Math.min(4,B.path.length-1);i>0;i--)if(dlSight(p.x,p.z,B.path[i].x,B.path[i].z,p.y+.8)){w=B.path[i];break}
    if(w){mx=w.x-p.x;mz=w.z-p.z}else{mx=gx-p.x;mz=gz-p.z}}}
  /* menghindari proyektil yang datang */
- for(const q of R.proj){if(q.own.team==p.team)continue;const rx=p.x-q.x,rz=p.z-q.z,al=rx*q.dx+rz*q.dz,pe=rx*q.dz-rz*q.dx;if(al>0&&al<q.sp*.35&&Math.abs(pe)<1.5){const sg=pe>=0?1:-1,l=Math.hypot(mx,mz)||1;mx=mx/l*.4+q.dz*sg;mz=mz/l*.4-q.dx*sg;break}}
+ if(B.dodge)for(const q of R.proj){if(q.own.team==p.team)continue;const rx=p.x-q.x,rz=p.z-q.z,al=rx*q.dx+rz*q.dz,pe=rx*q.dz-rz*q.dx;if(al>0&&al<q.sp*.35&&Math.abs(pe)<1.5){const sg=pe>=0?1:-1,l=Math.hypot(mx,mz)||1;mx=mx/l*.4+q.dz*sg;mz=mz/l*.4-q.dx*sg;break}}
  R.ps.forEach(q=>{if(q===p||q.dead||q.team!=p.team)return;const dd=rdD(p.x,p.z,q.x,q.z);if(dd<2.2&&dd>.01){mx+=(p.x-q.x)/dd*.5;mz+=(p.z-q.z)/dd*.5}});
  let l=Math.hypot(mx,mz);if(l>.01){mx/=l;mz/=l}
  /* jangan menyamping ke tembok; lompat kalau tersangkut */
@@ -1869,7 +1878,7 @@ RA.clr=()=>{if(!RA.root)return;RA.dispose(RA.root);V.ra.remove(RA.root);RA.root=
 /* ---------- arena Duel Mecha 5v5 ---------- */
 V.duInit=()=>{if(V.du)return V.du;const sc=V.du=new T.Scene(),HW=DL.hw,HD=DL.hd;lights(sc);
  const cv2=(w,h,fn)=>{const c=cn(w,h),x=c.getContext('2d');fn(x,w,h);return tex(c)};
- sc.add(new T.Mesh(new T.SphereGeometry(220,20,14),new T.MeshBasicMaterial({side:T.BackSide,map:cv2(512,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2f6fd6');g.addColorStop(.45,'#7cc0f5');g.addColorStop(.55,'#cfeaff');g.addColorStop(.62,'#8fb4dc');g.addColorStop(1,'#3a5a8c');x.fillStyle=g;x.fillRect(0,0,w,h);
+ sc.add(new T.Mesh(new T.SphereGeometry(300,20,14),new T.MeshBasicMaterial({side:T.BackSide,map:cv2(512,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2f6fd6');g.addColorStop(.45,'#7cc0f5');g.addColorStop(.55,'#cfeaff');g.addColorStop(.62,'#8fb4dc');g.addColorStop(1,'#3a5a8c');x.fillStyle=g;x.fillRect(0,0,w,h);
   x.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<22;i++){const cx=(i*97)%w,cy=60+(i*53)%70;for(let k=0;k<6;k++){x.beginPath();x.ellipse(cx+k*11-28,cy+(k%2)*4,15,7,0,0,7);x.fill()}}})})));
  const floor=cv2(1040,640,(x,w,h)=>{const S=w/(HW*2),X=v=>(v+HW)*S,Z=v=>(v+HD)*S;x.fillStyle='#2b3550';x.fillRect(0,0,w,h);
   for(let i=0;i<13;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?'#2f3a58':'#27314b';x.fillRect(i*80+2,j*80+2,76,76)}
@@ -1884,7 +1893,7 @@ V.duInit=()=>{if(V.du)return V.du;const sc=V.du=new T.Scene(),HW=DL.hw,HD=DL.hd;
  /* dinding keliling + blok bercahaya */
  const wm=STm(0x3a456a,0x101838,.3,.5,.55),gb=NBm(0x35b8ff,.95,1),gr=NBm(0xff3a52,.95,1);
  [-1,1].forEach(s=>{[-1,1].forEach(h=>{sc.add(bxm(HW,7,.8,wm,h*HW/2,3.5,s*(HD+.45)));sc.add(bxm(HW,.22,.9,h<0?gb:gr,h*HW/2,7.1,s*(HD+.45)));sc.add(bxm(HW,.14,.85,h<0?gb:gr,h*HW/2,2.2,s*(HD+.45)))});sc.add(bxm(.8,7,HD*2+1.7,wm,s*(HW+.45),3.5,0));sc.add(bxm(.9,.22,HD*2+1.7,s<0?gb:gr,s*(HW+.45),7.1,0))});
- for(let i=-6;i<=6;i++)[-1,1].forEach(s=>{const x=i*8.4;if(!i)return;sc.add(bxm(1.4,8.4,1.4,wm,x,4.2,s*(HD+.9)));sc.add(bxm(1,.6,1,x<0?gb:gr,x,8.6,s*(HD+.9)))});
+ for(let i=-8;i<=8;i++)[-1,1].forEach(s=>{const x=i*8.8;if(!i)return;sc.add(bxm(1.4,8.4,1.4,wm,x,4.2,s*(HD+.9)));sc.add(bxm(1,.6,1,x<0?gb:gr,x,8.6,s*(HD+.9)))});
  /* rintangan: sama persis dengan DL.box (tabrakan) */
  const hz=cv2(128,32,(x,w,h)=>{x.fillStyle='#ffd21e';x.fillRect(0,0,w,h);x.fillStyle='#1b1b22';for(let i=-32;i<w;i+=32){x.beginPath();x.moveTo(i,h);x.lineTo(i+16,h);x.lineTo(i+48,0);x.lineTo(i+32,0);x.closePath();x.fill()}}),hm=new T.MeshBasicMaterial({map:hz}),cm=STm(0x4a557a,0x141c3c,.3,.5,.5),hw_=STm(0x6a77a0,0x1a2244,.35,.4,.6),rb=STm(0x2a5a9c,0x0c2450,.4,.4,.5),rr_=STm(0x9c3244,0x4a0c18,.4,.4,.5),gl=NBm(0xffe6a0,.9,1);
  DL.box.forEach(b=>{const tm=b.x<0?gb:gr,tr=b.x<0?rb:rr_,W2=b.hw*2,D2=b.hd*2;
@@ -1905,9 +1914,9 @@ V.duInit=()=>{if(V.du)return V.du;const sc=V.du=new T.Scene(),HW=DL.hw,HD=DL.hd;
  const h1=holo('#3fb0ff'),h2=holo('#ff5066');h1.position.set(-HW-3,4.6,0);h2.position.set(HW+3,4.6,0);sc.add(h1,h2);
  /* kota futuristik */
  const win=cv2(64,128,(x,w,h)=>{x.fillStyle='#5f7fae';x.fillRect(0,0,w,h);for(let i=4;i<w;i+=12)for(let j=4;j<h;j+=10){x.fillStyle=(i*7+j*3)%11<6?'#d8f2ff':'#3f5a86';x.fillRect(i,j,7,6)}}),bmat=new T.MeshBasicMaterial({map:win}),rr=rdRng(77);
- for(let i=0;i<64;i++){const a=i/64*PI*2+rr()*.08,r=80+rr()*60,hh=14+rr()*36,w=3+rr()*5;sc.add(bxm(w,hh,w,bmat,Math.sin(a)*r,-22+hh/2,Math.cos(a)*r*.75))}
+ for(let i=0;i<64;i++){const a=i/64*PI*2+rr()*.08,r=108+rr()*70,hh=14+rr()*36,w=3+rr()*5;sc.add(bxm(w,hh,w,bmat,Math.sin(a)*r,-22+hh/2,Math.cos(a)*r*.72))}
  const ships=[];for(let i=0;i<5;i++){const g=new T.Group();g.add(bxm(2.6,.5,.9,STm(0xdde8ff,0x304870,.4,.6,.4)),bxm(.7,.14,2.6,STm(0x9db0d8,0x203050,.3,.6,.4),-.3),bxm(.5,.24,.24,NBm(0x50d8ff,1,1),-1.6));sc.add(g);ships.push(g)}
- V.duAn=t=>{ships.forEach((g,i)=>{const a=t*(.05+i*.012)+i*1.3,r=70+i*6;g.position.set(Math.sin(a)*r,16+i*3,Math.cos(a)*r);g.rotation.y=a});h1.position.y=h2.position.y=4.6+Math.sin(t*1.4)*.3;bm.material.opacity=.3+Math.sin(t*3)*.08};
+ V.duAn=t=>{ships.forEach((g,i)=>{const a=t*(.05+i*.012)+i*1.3,r=96+i*7;g.position.set(Math.sin(a)*r,16+i*3,Math.cos(a)*r);g.rotation.y=a});h1.position.y=h2.position.y=4.6+Math.sin(t*1.4)*.3;bm.material.opacity=.3+Math.sin(t*3)*.08};
  return sc};
 /* bar HP di atas kepala (tim biru / merah) */
 RA.tag=()=>{const c=cn(160,48),t=tex(c),s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(2.6,.78,1);s.position.y=3.5;s.renderOrder=9;return{s,c,t,k:''}};
@@ -1935,6 +1944,7 @@ RA.ev=e=>{const R=RA.R,H=RA.hud,ey=e.y!=null?e.y:e.id>=0&&R.ps[e.id]&&e.t!='pdea
  case 'skill':{if(e.k=='dash'){RA.ring(e.x,e.z,2.2,0x80e0ff,.4,ey+.08)}else if(e.k=='jump'){RA.ring(e.x,e.z,2,0xffffff,.4,ey+.08)}if(e.id==RA.me)H&&H.msg&&e.n&&H.msg(e.n,e.id);break}
  case 'shield':RA.ring(e.x,e.z,2.4,0x60d0ff,.6,ey+.08);break;
  case 'punch':{const c=RA.col(e.mi),y=Math.max(.2,e.y);RA.ring(e.x,e.z,e.r,c,.28,y);RA.ring(e.x,e.z,e.r*.65,0xffffff,.22,y+.5);RA.orb(e.x,y,e.z,c,e.r*.55,.22);RA.burst(e.x,y,e.z,0xffffff,10,e.r*2.4,.3,.2);RA.shake=Math.max(RA.shake,.1);break}
+ case 'mark':RA.pop(e.x,(e.y||0)+3.2,e.z,'◆'+e.n,'#d08cff');break;
  case 'hop':RA.ring(e.x,e.z,1.6,0xffffff,.3,ey+.08);break;
  case 'shabs':RA.burst(e.x,ey+1.2,e.z,0x80e0ff,5,3,.3,.15);break;
  case 'vanish':RA.smoke(e.x,ey+.8,e.z,1.6,.8);RA.smoke(e.x+.4,ey+1.2,e.z,1.2,.7);RA.burst(e.x,ey+1,e.z,0xaa88ff,10,3,.6,.15);break;
@@ -2001,9 +2011,9 @@ RA.mnSync=dt=>{const R=RA.R,seen=new Set();R.mn.forEach(q=>{seen.add(q.id);let o
 RA.stunSp=(h,on,key,y)=>{let s=RA.st.get(key);if(on&&!s){s=spr(emTex('💫'),1.3);s.position.y=y;h.add(s);RA.st.set(key,s)}if(s){s.visible=!!on;if(on)s.position.x=Math.sin(V.t*8)*.5}};
 /* ---- sinkron online: terapkan snapshot server ke state lokal ---- */
 RA.snap=s=>{const R=RA.R;if(!R)return;R.t=s.t;R.over=s.over||null;R.tl=s.tl;R.dmgTotal=s.dm;if(R.duel){R.score=s.sc;R.win=s.w;R.act=R.ps[RA.me]}const lag=Math.min(.15,(RA.rtt||.1)/2);
- s.ps.forEach((q,i)=>{const p=R.ps[i];if(!p)return;p.tx=q.x;p.tz=q.z;p.tf=q.face;if(p.sync==null){p.x=q.x;p.z=q.z;p.face=q.face;p.sync=1}p.hp=q.hp;p.mh=q.mh;p.dead=!!q.dead;p.resp=q.resp;p.cd=q.cd;p.act=q.act;p.sh=q.sh;p.air=!!q.air;p.cast=q.cast;p.vx=q.vx;p.vz=q.vz;p.dmgDone=q.dd;p.ty=q.y||0;if(p.dead||Math.abs(p.ty-(p.y||0))>6)p.y=p.ty;p.kills=q.k|0;p.deaths=q.de|0;p.assists=q.as|0;p.taken=q.tk|0;if(i!=RA.me)p.pitch=q.pt||0;for(const k in p.fx)p.fx[k]=q.fx[k]||0;
+ s.ps.forEach((q,i)=>{const p=R.ps[i];if(!p)return;p.tx=q.x;p.tz=q.z;p.tf=q.face;if(p.sync==null){p.x=q.x;p.z=q.z;p.face=q.face;p.sync=1}p.hp=q.hp;p.mh=q.mh;p.dead=!!q.dead;p.resp=q.resp;p.cd=q.cd;p.act=q.act;p.sh=q.sh;p.air=!!q.air;p.cast=q.cast;p.vx=q.vx;p.vz=q.vz;p.dmgDone=q.dd;p.ty=q.y||0;if(p.dead||Math.abs(p.ty-(p.y||0))>6)p.y=p.ty;p.mk=q.mk|0;p.kills=q.k|0;p.deaths=q.de|0;p.assists=q.as|0;p.taken=q.tk|0;if(i!=RA.me)p.pitch=q.pt||0;for(const k in p.fx)p.fx[k]=q.fx[k]||0;
   if(i==RA.me){const H=RA.hist,at=V.t-(RA.rtt||.1);let k=H.length-1;while(k>0&&H[k][0]>at)k--;if(H.length){const ex=q.x-H[k][1],ez=q.z-H[k][2],er=Math.hypot(ex,ez),c=er>3?1:er<.15?0:.25;if(c){p.x+=ex*c;p.z+=ez*c;H.forEach(o=>{o[1]+=ex*c;o[2]+=ez*c})}}}});
- const b=R.boss,qb=s.b;b.tx=qb.x;b.tz=qb.z;b.tf=qb.face;if(b.sync==null){b.x=qb.x;b.z=qb.z;b.face=qb.face;b.sync=1}b.hp=qb.hp;b.mh=qb.mh;b.phase=qb.phase;b.stun=qb.stun;b.walk=!!qb.walk;b.dead=!!qb.dead;b.deadT=qb.deadT;b.spin=qb.spin;b.cast=qb.cast;b.ty=qb.y||0;
+ const b=R.boss,qb=s.b;b.tx=qb.x;b.tz=qb.z;b.tf=qb.face;if(b.sync==null){b.x=qb.x;b.z=qb.z;b.face=qb.face;b.sync=1}b.hp=qb.hp;b.mh=qb.mh;b.phase=qb.phase;b.stun=qb.stun;b.walk=!!qb.walk;b.dead=!!qb.dead;b.deadT=qb.deadT;b.spin=qb.spin;b.cast=qb.cast;b.ty=qb.y||0;b.mk=qb.mk|0;
  /* proyektil: posisi server dimajukan sebesar latensi, lalu dikejar halus (tidak mundur) */
  const pm=new Map(R.proj.map(q=>[q.id,q]));R.proj=s.pr.map(q=>{let o=pm.get(q.id);const X=q.x+q.dx*q.sp*lag,Z=q.z+q.dz*q.sp*lag,Y=(q.y||0)+(q.dy||0)*q.sp*lag;if(!o){o=q;o.x=X;o.z=Z;o.y=Y}else{o.dx=q.dx;o.dz=q.dz;o.dy=q.dy||0;o.sp=q.sp}o.tx=X;o.tz=Z;o.ty=Y;o.own=R.ps[q.o]||R.ps[0];return o});
  const tm=new Map(R.tel.map(q=>[q.id,q]));R.tel=s.tl2.map(q=>{let o=tm.get(q.id);if(!o){o=q;o.t=Math.min(o.T,o.t+lag)}else{const t=Math.max(o.t,q.t+lag);Object.assign(o,q);o.t=Math.min(o.T,t)}return o});
@@ -2026,7 +2036,7 @@ RA.netStep=dt=>{const R=RA.R,k=Math.min(1,dt*18),I=RA.in;R.ps.forEach((p,i)=>{if
  const c=Math.min(1,dt*10);R.proj.forEach(q=>{const vx=q.dx*q.sp*dt,vz=q.dz*q.sp*dt,vy=(q.dy||0)*q.sp*dt;q.tx+=vx;q.tz+=vz;q.ty+=vy;q.x+=vx+(q.tx-q.x)*c;q.z+=vz+(q.tz-q.z)*c;q.y+=vy+(q.ty-q.y)*c});
  R.mn.forEach(q=>{q.x+=(q.tx-q.x)*k;q.z+=(q.tz-q.z)*k});R.tel.forEach(q=>{q.t=Math.min(q.T,q.t+dt)});
  /* umpan balik serangan langsung di HP sendiri, tanpa menunggu server */
- const me=R.ps[RA.me];if(RA.lc>0)RA.lc-=dt;if(RA.cdl>0)RA.cdl-=dt;if((I.atk||I.tap)&&me&&!me.dead&&me.fx.stun<=0&&me.fx.dash<=0&&me.fx.charge<=0&&!(RA.cdl>0)&&!(R.duel&&dlRoom(me.x,me.z)==me.team)){RA.predict(me);RA.cdl=rdBA(me).iv||me.iv;RA.lc=.15;RA.orb(me.x+Math.sin(I.yaw)*1.1,(me.y||0)+1.3,me.z+Math.cos(I.yaw)*1.1,RA.col(me.mi),.45,.12)}};
+ const me=R.ps[RA.me];if(RA.lc>0)RA.lc-=dt;if(RA.cdl>0)RA.cdl-=dt;if((I.atk||I.tap)&&me&&!me.dead&&me.fx.stun<=0&&me.fx.dash<=0&&me.fx.charge<=0&&!(RA.cdl>0)&&!(R.duel&&dlRoom(me.x,me.z)==me.team)){RA.predict(me);RA.cdl=Math.max(RA.cdl||0,-.034)+(rdBA(me).iv||me.iv);RA.lc=.15;RA.orb(me.x+Math.sin(I.yaw)*1.1,(me.y||0)+1.3,me.z+Math.cos(I.yaw)*1.1,RA.col(me.mi),.45,.12)}};
 RA.SH=1.5;/* geser kamera ke kanan: Mecha tampak sedikit di kiri */
 /* kamera orbit: pitch positif = melihat ke bawah. Crosshair (tengah layar) = arah tembakan, tanpa auto lock. */
 RA.rig=()=>{const R=RA.R,cm=RA.cam,p=R.ps[RA.me]&&(!R.ps[RA.me].dead||R.duel)?R.ps[RA.me]:(R.ps.find(q=>!q.dead)||R.ps[0]),a=(V.rac&&V.rac.aspect)||1.8;
@@ -2060,7 +2070,7 @@ RA.aimSync=()=>{const R=RA.R,p=R.ps[RA.me],a=RA.aim;let g=RA.am;if(!a||!p||p.dea
  if(a.k=='line'){u.l.scale.set(a.w,a.len,1);u.l.position.z=a.len/2+.8}else if(a.k=='ring')u.c.scale.set(a.len,a.len,1);else u.f.scale.set(a.len,a.len,1)};
 /* serangan biasa hanya memakai crosshair; skill tetap menampilkan indikator */
 RA.aimFor=(sl)=>{const R=RA.R,p=R&&R.ps[RA.me];if(!p||sl<0)return null;
- const c=sl==2?p.sk.s3:p.sk.s2;return c.k=='dslash'?{k:'ring',len:c.r}:c.k=='fan'?{k:'fan',len:c.sp*c.life}:{k:'line',len:14,w:c.k=='proj'?1.4:2.6}};
+ const c=sl==2?p.sk.s3:p.sk.s2;return c.k=='dslash'?{k:'ring',len:c.r}:c.k=='fan'?{k:'fan',len:c.sp*c.life}:{k:'line',len:c.k=='proj'?c.sp*(c.life||c.dur):c.k=='volley'?c.sp*c.life:14,w:c.k=='proj'?1.4:2.6}};
 RA.step=dt=>{const R=RA.R;if(!R||!V.ra)return;const rdt=Math.min(dt,.1);dt=Math.min(dt,.05);const I=RA.in,cm=RA.cam;RA.aimYaw();
  {const sy=Math.sin(cm.yaw),cy=Math.cos(cm.yaw),fw=-I.jy;I.mx=sy*fw-cy*I.jx;I.mz=cy*fw+sy*I.jx}
  if(RA.net){RA.netStep(dt)}
@@ -2072,7 +2082,7 @@ RA.step=dt=>{const R=RA.R;if(!R||!V.ra)return;const rdt=Math.min(dt,.1);dt=Math.
   if(ud.alt)ud.alt(f.tank>0,f.fly>0);if(ud.dr2)ud.dr2(f.dragon>0);
   const tl=p.cast>0||(i==RA.me&&RA.lc>0)?-.28:0;m.lean+=(tl-m.lean)*Math.min(1,dt*18);m.g.rotation.x=p.dead?-1.4:m.lean+(f.dash>0||f.charge>0?.3:0);
   if(p.dead){m.h.position.y=gy-.2}
-  m.h.visible=!(f.van>0&&i!=RA.me&&(!R.duel||p.team!=R.ps[RA.me].team));if(m.tg){m.tg.s.visible=!p.dead;m.tg.s.position.y=3.5;RA.tagDraw(m.tg,RA.hud&&RA.hud.nm?RA.hud.nm(i):p.n,p.hp/p.mh,p.team)}if(f.van>0&&i==RA.me&&V.t%.12<dt)RA.smoke(p.x,.8,p.z,.9,.5);
+  m.h.visible=!(f.van>0&&i!=RA.me&&(!R.duel||p.team!=R.ps[RA.me].team));if(m.tg){m.tg.s.visible=!p.dead;m.tg.s.position.y=3.5;RA.tagDraw(m.tg,(p.mk>0?'◆'.repeat(p.mk)+' ':'')+(RA.hud&&RA.hud.nm?RA.hud.nm(i):p.n),p.hp/p.mh,p.team)}if(f.van>0&&i==RA.me&&V.t%.12<dt)RA.smoke(p.x,.8,p.z,.9,.5);
   if(p.sh>0){if(!m.sh){m.sh=new T.Mesh(raGeo('shd',()=>new T.SphereGeometry(1.7,14,10)),NBm(0x60d0ff,.28,1));m.sh.position.y=1.2;m.h.add(m.sh)}m.sh.visible=true;m.sh.material.opacity=.2+Math.sin(V.t*8)*.08}else if(m.sh)m.sh.visible=false;
   RA.stunSp(m.h,f.stun>0,'p'+i,3);
   if(f.dash>0&&V.t%.04<dt)RA.orb(p.x,m.y+.9,p.z,RA.col(p.mi),.7,.3);if((f.fly>0||f.dragon>0)&&V.t%.05<dt)RA.burst(p.x,m.y+.4,p.z,f.dragon>0?0xff7030:0x9fe0ff,2,1.2,.5,.2);if(f.charge>0&&V.t%.05<dt)RA.burst(p.x,m.y+.2,p.z,0xd0c0a0,2,2,.5,.25);
@@ -2613,13 +2623,13 @@ function raToPick(){if(!RM||RM.net||RM.phase=='pick')return;raFillBots();RM.phas
 function raLv(mi){return Math.max(1,Math.min(10,(S.mlv||{})[mi]|0||1))}
 function raPickUI(i){if(!RM)return;if(i!=null){RAS=i;const me=RM.m.find(x=>x.id==RM.me||!RM.net&&!x.bot);if(me){me.mi=i;me.rdy=false}if(RM.net)CR_SOCKET.emit('raid:pick',{mi:i,lv:raLv(i),rdy:0})}else{const me=RM.m.find(x=>x.id==RM.me||!RM.net&&!x.bot);RAS=me?me.mi:0}
  const du=RM.duel,myTm=(RM.m.find(q=>q.id==RM.me)||{}).tm||0,mult=du?DL.dmu:RDC.mult,mates=()=>RM.m.filter(q=>(q.tm||0)==myTm);
- const m=MC[RAS],lv=raLv(RAS),x=RDC.mult*(1+.1*(lv-1)),xd=mult*(1+.1*(lv-1)),sk=rdSk(m.n),iv=Math.max(.2,(m.ai||10)/10),d=RDD[raDiffOf()],me=RM.m.find(q=>q.id==RM.me||!RM.net&&!q.bot);try{V.raStop&&V.raStop()}catch(e){}
+ const m=MC[RAS],lv=raLv(RAS),x=RDC.mult*(1+.1*(lv-1)),xd=mult*(1+.1*(lv-1)),sk=rdSk(m.n),iv=(RDBA[m.n]&&RDBA[m.n].iv)||Math.max(.2,(m.ai||10)/10),d=RDD[raDiffOf()],me=RM.m.find(q=>q.id==RM.me||!RM.net&&!q.bot);try{V.raStop&&V.raStop()}catch(e){}
  A.className='';A.innerHTML=`<div class="row sp2"><button class=g onclick="raExit()">← Keluar</button><b>${du?`⚔️ Pilih Mecha · <span style="color:${myTm?'#ff6a78':'#5ab8ff'}">${myTm?'Tim Merah':'Tim Biru'}</span>`:`🛡️ Pilih Mecha · <span style="color:${d.col}">${d.n}</span>`}</b><b id=raCd style="color:#ffd24a">30</b></div>
  <div class=rdw><div class=rdl>${MC.slice(0,10).map((q,k)=>`<button class="rdc ${k==RAS?'on':''}" onclick="raPickUI(${k})"><span>${q.e}</span><b>${q.n}</b></button>`).join('')}</div>
  <div class=rdr><div class=rdv id=rdv>${V.ok?'':`<div style="font-size:70px;text-align:center">${m.e}</div>`}</div><div class=rdi>
  <b style="color:${RCOL[m.ra]}">${m.e} ${m.n}</b> <small>${MRL[m.ro]||m.ro} · Lv ${lv} · HP ×${RDC.mult} · DMG ×${mult}</small>
  <div class=mds><div>❤️ HP <b>${Math.round(m.h*x)}</b></div><div>⚔️ DMG <b>${Math.round(m.d*xd)}</b></div><div>🎯 Range <b>${m.r}</b></div><div>⏱ Serang <b>${String(iv).replace('.',',')} dtk</b></div></div>
- <div class=rds><div>🅢1 ${raSkTxt(sk.s1)}</div><div>🅢2 ${raSkTxt(sk.s2)}</div>${sk.s3?`<div>🅢3 ${raSkTxt(sk.s3)} <small>(hanya saat Dragon Mode)</small></div>`:''}${sk.ba?`<div>✨ Serangan utama: tebasan energi</div>`:''}${sk.pa?`<div>✨ Pasif: ${sk.pa.t}</div>`:''}</div>
+ <div class=rds><div>🅢1 ${raSkTxt(sk.s1)}</div><div>🅢2 ${raSkTxt(sk.s2)}</div>${sk.s3?`<div>🅢3 ${raSkTxt(sk.s3)} <small>(hanya saat Dragon Mode)</small></div>`:''}${sk.ba?`<div>✨ Serangan utama: tebasan energi</div>`:''}${sk.pa?`<div>✨ Pasif: ${sk.pa.t}</div>`:''}${m.n=='Arthur'?'<div>✨ Serangan biasa memberi Mark ◆ · 5 Mark = stun 1,5 dtk</div>':''}</div>
  <div class=rpk id=raPk>${mates().map(q=>`<span>${q.bot?'🤖':''}${crEsc(q.name)}: ${MC[q.mi].e}${q.rdy?'✔':''}</span>`).join(' ')}</div>
  <button class=r onclick="raReady()">${me&&me.rdy?'✔ Siap':'✅ SIAP'}</button></div></div></div>`;
  clearInterval(RM.tk);RM.tk=setInterval(raPickTick,250);raPickTick();
@@ -2647,7 +2657,7 @@ function raidFight(R,me,net){if(!V.ok){alert('Mecha Raid membutuhkan 3D (WebGL).
  const hud={flash(){const f=$('raFl');if(!f)return;f.classList.add('on');setTimeout(()=>f&&f.classList.remove('on'),130)},
   msg(t,id){const e=$('raMsg');if(!e)return;e.textContent=t;e.className='ramsg on'+(id<0?' w':'');clearTimeout(mt);mt=setTimeout(()=>{e.className='ramsg'},id<0?1100:800)},
   upd(R){const p=R.ps[me],b=R.boss;set('ph',Math.round(p.hp/p.mh*200)+(p.sh>0?'s':''),()=>{$('raPh').style.width=(p.hp/p.mh*100)+'%';$('raPt').textContent=Math.ceil(p.hp)+' / '+Math.round(p.mh)+(p.sh>0?' 🛡':'')});
-   if(du){set('du',R.score[0]+'|'+R.score[1],()=>{$('duS0').textContent=R.score[0];$('duS1').textContent=R.score[1]});set('dt',Math.max(0,Math.ceil(R.tl-R.t)),v=>{$('duT').textContent=Math.floor(v/60)+':'+String(v%60).padStart(2,'0')})}else{set('bh',Math.round(b.hp/b.mh*400),()=>{$('raBh').style.width=(b.hp/b.mh*100)+'%';$('raBt').textContent=Math.ceil(b.hp)+' / '+Math.round(b.mh)});set('bp',b.phase+(b.stun>0?'s':''),()=>{$('raBp').textContent='PHASE '+b.phase+(b.stun>0?' · 💫 STUN':'')})}
+   if(du){set('du',R.score[0]+'|'+R.score[1],()=>{$('duS0').textContent=R.score[0];$('duS1').textContent=R.score[1]});set('dt',Math.max(0,Math.ceil(R.tl-R.t)),v=>{$('duT').textContent=Math.floor(v/60)+':'+String(v%60).padStart(2,'0')})}else{set('bh',Math.round(b.hp/b.mh*400),()=>{$('raBh').style.width=(b.hp/b.mh*100)+'%';$('raBt').textContent=Math.ceil(b.hp)+' / '+Math.round(b.mh)});set('bp',b.phase+(b.stun>0?'s':'')+(b.mk|0),()=>{$('raBp').textContent='PHASE '+b.phase+(b.mk>0?' · ◆ Mark '+b.mk+'/5':'')+(b.stun>0?' · 💫 STUN':'')})}
    if(du){const sb=$('duSb');if(sb&&sb.classList.contains('on'))set('sb',R.ps.map(q=>q.kills+'.'+q.deaths+'.'+q.assists).join(),()=>{sb.innerHTML=duTable(R,me,false)+'<small>ketuk untuk menutup</small>'})}
    set('tm',R.ps.map((q,i)=>i==me||du&&q.team!=p.team?'':Math.round(q.hp/q.mh*20)+(q.dead?'d'+Math.ceil(q.resp):'')).join(','),()=>{$('raTm').innerHTML=R.ps.map((q,i)=>i==me||du&&q.team!=p.team?'':`<div class="rtm${q.dead?' dd':''}"><span>${MC[q.mi].e}</span><div class=rtmb><small>${crEsc(raPName(i))} · ${MC[q.mi].n} Lv${q.lv}</small><div class=rab><i style="width:${q.hp/q.mh*100}%"></i></div></div>${q.dead?`<small>${Math.ceil(q.resp)}</small>`:''}</div>`).join('')});
    set('rs',p.dead?Math.ceil(p.resp):-1,v=>{const e=$('raRs');if(!e)return;e.textContent=v>=0?`💀 Respawn dalam ${v} dtk`:'';e.className='rars'+(v>=0?' on':'')});
