@@ -155,7 +155,7 @@ function createGameServer(io, opt = {}) {
     const b = R.boss;
     return {
       t: q2(R.t), over: R.over, tl: R.tl, sc: R.score, w: R.win, dm: Math.round(R.dmgTotal),
-      ps: R.ps.map(p => ({ x: q2(p.x), z: q2(p.z), face: q2(p.face), hp: Math.round(p.hp), mh: Math.round(p.mh), dead: p.dead ? 1 : 0, resp: q2(p.resp), cd: p.cd.map(q2), act: p.act.map(q2), sh: Math.round(p.sh), air: p.air ? 1 : 0, y: q2(p.y || 0), pt: q2(p.pitch || 0), mk: p.mk | 0, k: p.kills | 0, de: p.deaths | 0, as: p.assists | 0, tk: Math.round(p.taken || 0), cast: q2(p.cast), vx: q2(p.vx), vz: q2(p.vz), dd: Math.round(p.dmgDone), fx: Object.fromEntries(Object.entries(p.fx).map(([k, v]) => [k, q2(v)]).filter(e => e[1])) })),
+      ps: R.ps.map(p => ({ x: q2(p.x), z: q2(p.z), face: q2(p.face), hp: Math.round(p.hp), mh: Math.round(p.mh), dead: p.dead ? 1 : 0, resp: q2(p.resp), cd: p.cd.map(q2), act: p.act.map(q2), sh: Math.round(p.sh), air: p.air ? 1 : 0, y: q2(p.y || 0), pt: q2(p.pitch || 0), mk: p.mk | 0, jc: q2(p.jcd || 0), ch: p.chg, k: p.kills | 0, de: p.deaths | 0, as: p.assists | 0, tk: Math.round(p.taken || 0), cast: q2(p.cast), vx: q2(p.vx), vz: q2(p.vz), dd: Math.round(p.dmgDone), fx: Object.fromEntries(Object.entries(p.fx).map(([k, v]) => [k, q2(v)]).filter(e => e[1])) })),
       b: { mk: b.mk | 0, x: q2(b.x), z: q2(b.z), y: q2(b.y || 0), face: q2(b.face), hp: Math.round(b.hp), mh: b.mh, phase: b.phase, stun: q2(b.stun), walk: b.walk ? 1 : 0, dead: b.dead ? 1 : 0, deadT: q2(b.deadT), spin: q2(b.spin), cast: b.cast ? { k: b.cast.k, t: q2(b.cast.t), T: q2(b.cast.T) } : null },
       pr: R.proj.map(q => ({ id: q.id, x: q2(q.x), z: q2(q.z), y: q2(q.y || 0), dx: q2(q.dx), dz: q2(q.dz), dy: q2(q.dy || 0), sp: q.sp, k: q.k, w: q.w, o: q.own.id, hm: q.hm, ba: q.ba ? 1 : 0 })),
       tl2: R.tel.map(q => ({ id: q.id, k: q.k, x: q2(q.x), z: q2(q.z), r: q.r, dx: q.dx && q2(q.dx), dz: q.dz && q2(q.dz), w: q.w, len: q.len, t: q2(q.t), T: q2(q.T), name: q.name })),
@@ -194,7 +194,7 @@ function createGameServer(io, opt = {}) {
       if (x.bot) return RD.rdBot(R, R.ps[i], dt);
       const o = x.inp || {}, v = { mx: o.mx || 0, mz: o.mz || 0, atk: o.atk || o.tap ? 1 : 0, s1: o.s1 ? 1 : 0, s2: o.s2 ? 1 : 0, s3: o.s3 ? 1 : 0 };
       if (typeof o.yaw === 'number') v.yaw = o.yaw;
-      v.pitch = o.pitch || 0; v.jump = o.jump ? 1 : 0;
+      v.pitch = o.pitch || 0; v.ad = o.ad || 0; v.jump = o.jump ? 1 : 0;
       o.s1 = o.s2 = o.s3 = o.tap = o.jump = 0; return v;
     });
     RD.rdStep(R, dt, inps); r.tn++;
@@ -627,6 +627,7 @@ function createGameServer(io, opt = {}) {
       if (typeof d.yaw === 'number' && isFinite(d.yaw)) x.inp.yaw = d.yaw;
       if (typeof d.pitch === 'number' && isFinite(d.pitch)) x.inp.pitch = Math.max(-1.3, Math.min(1.3, d.pitch));
       if (d.jump) x.inp.jump = 1;
+      if (typeof d.ad === 'number' && isFinite(d.ad)) x.inp.ad = Math.max(0, Math.min(40, d.ad));
       x.inp.mx = n(d.mx); x.inp.mz = n(d.mz); x.inp.atk = d.atk ? 1 : 0; if (d.tap) x.inp.tap = 1;
       if (d.s1) x.inp.s1 = 1; if (d.s2) x.inp.s2 = 1; if (d.s3) x.inp.s3 = 1;
     });
